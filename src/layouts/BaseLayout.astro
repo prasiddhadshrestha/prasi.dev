@@ -1,0 +1,78 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: "home" | "work" | "now" | "about";
+}
+
+const {
+  title = "Prasiddha Das Shrestha | prasi.dev",
+  description = "AI Engineering & Systems Builder. Investigating where intelligent systems fail, building reproducible benchmarks, and explaining what the evidence changes.",
+  active = "home",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Onest:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      const saved = localStorage.getItem("prasi_theme");
+      if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
+    </script>
+  </head>
+  <body>
+    <div class="frame">
+      <header class="topbar">
+        <a class="brand" href="/">prasi<span class="brand-dot">.</span>dev</a>
+        <nav class="nav">
+          <a href="/" class={active === "home" ? "active" : ""}>Home</a>
+          <a href="/work" class={active === "work" ? "active" : ""}>Work</a>
+          <a href="/now" class={active === "now" ? "active" : ""}>Now</a>
+          <a href="/about" class={active === "about" ? "active" : ""}>About</a>
+          <button class="theme-btn" id="theme-toggle" type="button">Theme</button>
+        </nav>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="footer">
+        <span>Prasiddha Das Shrestha · CS @ Knox '29</span>
+        <div class="footer-links">
+          <a href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="/work">Evidence</a>
+          <a href="/now">Now</a>
+        </div>
+      </footer>
+    </div>
+
+    <script is:inline>
+      const btn = document.getElementById("theme-toggle");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          const isLight = document.documentElement.getAttribute("data-theme") === "light";
+          if (isLight) {
+            document.documentElement.removeAttribute("data-theme");
+            localStorage.setItem("prasi_theme", "dark");
+          } else {
+            document.documentElement.setAttribute("data-theme", "light");
+            localStorage.setItem("prasi_theme", "light");
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

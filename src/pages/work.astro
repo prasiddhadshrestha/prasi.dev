@@ -1,0 +1,130 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Work & Evidence | prasi.dev" active="work">
+  <section class="section">
+    <p class="kicker">Shipped Evidence Portfolio</p>
+    <h1>Work</h1>
+    <p class="lead">
+      Every repository here is structured around five questions:
+      <span class="dim">why the problem matters, how the mechanism works, what was built, what the evidence showed, and what changes because of it.</span>
+    </p>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <article class="work-item" id="rlhf">
+      <div class="work-header">
+        <div>
+          <span class="tag">Research &amp; Eval · v0.3.0</span>
+          <h2>rlhf-mode-collapse-bench</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/releases/tag/v0.3.0" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Intuition</span>
+          <span>RLHF makes models polite and helpful, but compresses their prose into repetitive corporate templates. Can we recover natural cadence without breaking math reasoning (GSM8K-50)?</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Mechanism</span>
+          <span>Benchmarks decoding physics (Temperature, Min-P, Logit Bias), in-context steering (KV), fast weights (In-Place-TTT), and slow adapters (QLoRA + DPO-286 with entropy/cliche regularizers).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>49/49 pytest green. On Qwen3-8B, KV steering cut clichés ~75.6% at &lt;= 1/50 GSM8K drop, while DPO-286 broke math (-3/50, FN-04) or collapsed MATTR-50 (0.722) and neither transferred to Mistral-7B (FN-05).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">So What?</span>
+          <span>A 30-pair blind human check (FN-06) proved automated counters can lie (Goodhart's Law): Sentence Flow rose to 65.0%, yet Naturalness split 50/50 (failing the 65% gate) and Specificity stayed 40.9%.</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="work-item" id="sieve">
+      <div class="work-header">
+        <div>
+          <span class="tag">Deterministic Infra · v0.1.0</span>
+          <h2>sieve</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/sieve" target="_blank" rel="noreferrer">GitHub Repo</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Intuition</span>
+          <span>Comparing STEM exam PDFs sounds like a 10-line text diff, until variable swaps (x^2 vs. t^2) and identical-prompt / different-graph traps fool raw string matching.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Mechanism</span>
+          <span>Cross-doc boilerplate pruning, Unicode math normalization + alpha-renaming, TF-IDF cosine, and a 64-bit Pillow dHash veto (DIAGRAM_CONFLICT) via PyMuPDF.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>14/14 pytest, 0 ruff. On a controlled 6-PDF synthetic suite, reached F1=1.000 at 22.55 ms/page with 0 boilerplate/diagram false positives (vs. 0.286 raw TF-IDF).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">So What?</span>
+          <span>Fixes base-level structural traps offline for $0 before an LLM ever sees the document, preventing downstream Vision-LLM hallucinations.</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="work-item" id="spadio">
+      <div class="work-header">
+        <div>
+          <span class="tag">Applied Systems · NASA Space Apps 2026</span>
+          <h2>spadio</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/spadio/" target="_blank" rel="noreferrer">Live Site</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Intuition</span>
+          <span>Satellite Earth-observation layers (CO2, night lights, canopy, SST, precipitation) are almost exclusively visual. Sonification lets users explore spatial data by ear.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Mechanism</span>
+          <span>Maps raster Earth imagery pixels in real time across 2D and 3D Three.js/WebGL globe views into synthesized Web Audio API soundscapes with spoken narration and keyboard controls.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>Shipped browser prototype with WCAG AAA accessibility focus and 15 passing unit tests.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">So What?</span>
+          <span>Turns multi-layer scientific imagery into an interactive, zero-install exploratory tool usable by both visual and non-visual audiences.</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="work-item" id="strata">
+      <div class="work-header">
+        <div>
+          <span class="tag">Applied Tooling · v0.1.0</span>
+          <h2>strata</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/strata/" target="_blank" rel="noreferrer">Live Runner Demo</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Intuition</span>
+          <span>Practice exams drift out of sync when print PDFs, answer keys, and timed web runners are maintained separately.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Mechanism</span>
+          <span>Single Pydantic v2 YAML schema compiling 1/2-column ReportLab print PDFs, zero-CDN offline HTML timed runners with Web Audio chimes, and stateless mastery-streak triage.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>23/23 pytest green, CI verified, live GitHub Pages runner.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">So What?</span>
+          <span>One deterministic source file produces both paper-faithful print layouts and offline browser practice with zero external server dependency.</span>
+        </div>
+      </div>
+    </article>
+  </section>
+</BaseLayout>

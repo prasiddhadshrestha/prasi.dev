@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Now | prasi.dev" active="now">
+  <section class="section">
+    <p class="kicker">Updated December 2026</p>
+    <h1>Now</h1>
+    <div class="prose">
+      <p>
+        <strong>Current focus:</strong> Winter Break engineering sprint between my first and second terms at Knox College, preparing for the <strong>Jan 8 UChicago DSI Summer Lab</strong> application.
+      </p>
+      <ul>
+        <li>
+          <strong>Just Shipped (<a class="inline-link" href="/work#rlhf">rlhf-mode-collapse-bench v0.3.0</a>):</strong> Locked Stage 5 blind human evaluation (FN-06), plain-English project story, and vocabulary guide.
+        </li>
+        <li>
+          <strong>Active Build (tailbench):</strong> Running large-scale Monte Carlo sweeps comparing textbook Gaussian assumptions against Student-t fat tails, Poisson goals, and overfitting grids.
+        </li>
+        <li>
+          <strong>Queued Next (writing-alignment-bench):</strong> Pure-Python CPU harness testing why LLMs lose user intent and context across multi-turn essay edits, using a Cold Receiver Critic instead of brittle regex bans.
+        </li>
+        <li>
+          <strong>Phase B for prasi.dev (Dec 26 - Jan 6):</strong> Adding dedicated <code>/research</code> and <code>/notes</code> (Field Notes) MDX pages plus an interactive Qwen3 next-token probability slider.
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

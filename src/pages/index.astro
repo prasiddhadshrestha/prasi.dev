@@ -1,0 +1,116 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout active="home">
+  <section class="section">
+    <div class="split-badge">
+      <span>AI Engineering</span>
+      <span>Systems Builder</span>
+    </div>
+    <h1>Build. Investigate. Understand.</h1>
+    <p class="lead">
+      I investigate where intelligent systems fail, build reproducible harnesses and deterministic tools to measure them,
+      <span class="dim">and explain what the evidence actually changes. CS @ Knox College '29.</span>
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/work">Inspect Evidence</a>
+      <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub Profile</a>
+      <a class="btn btn-secondary" href="/now">What I'm Exploring Now</a>
+    </div>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <p class="kicker">Questions I'm Exploring</p>
+    <div class="grid-2">
+      <a class="card" href="/work#rlhf">
+        <div>
+          <span class="tag">Active Evidence · v0.3.0</span>
+          <h3>Does preference tuning compress writing variety, and do surface counters fool us?</h3>
+          <p>
+            Context prompting cut AI clichés and lifted Sentence Flow to 65%, yet blind human ratings split 50/50 on Naturalness (Goodhart's Law).
+          </p>
+        </div>
+        <span class="meta">rlhf-mode-collapse-bench -&gt;</span>
+      </a>
+
+      <a class="card" href="/work#sieve">
+        <div>
+          <span class="tag">Shipped Infra · v0.1.0</span>
+          <h3>Why do text diffs and Vision LLMs miss obvious STEM document traps?</h3>
+          <p>
+            Variable renames (x^2 vs. t^2) and identical-text / different-diagram problems make PDF comparison a visual + symbolic problem first.
+          </p>
+        </div>
+        <span class="meta">sieve -&gt;</span>
+      </a>
+
+      <a class="card" href="/now">
+        <div>
+          <span class="tag">Next Build · Post-Dec 9</span>
+          <h3>Why do LLMs lose user intent and context across multi-turn edits?</h3>
+          <p>
+            Measuring real revision rounds and intent preservation on essays and applications instead of chasing zero-cliché regex bans.
+          </p>
+        </div>
+        <span class="meta">writing-alignment-bench -&gt;</span>
+      </a>
+
+      <a class="card" href="/now">
+        <div>
+          <span class="tag">Active Study · Dec 2026</span>
+          <h3>Where do textbook Gaussian assumptions break under real-world fat tails?</h3>
+          <p>
+            Comparing Normal vs. Student-t tails, Poisson sports outcomes, and overfitting grids across large simulation sweeps.
+          </p>
+        </div>
+        <span class="meta">tailbench -&gt;</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <p class="kicker">Selected Evidence</p>
+    <div class="grid-2">
+      <a class="card" href="/work#rlhf">
+        <div>
+          <span class="tag">Research &amp; Eval</span>
+          <h3>rlhf-mode-collapse-bench</h3>
+          <p>49/49 pytest · Qwen3-4B/8B + Mistral-7B · Stage 5 blind human eval (FN-01 to FN-06)</p>
+        </div>
+        <span class="meta">v0.3.0 Released -&gt;</span>
+      </a>
+
+      <a class="card" href="/work#sieve">
+        <div>
+          <span class="tag">Deterministic Infra</span>
+          <h3>sieve</h3>
+          <p>14/14 pytest · 22.55 ms/page · $0 offline PDF + diagram conflict detector</p>
+        </div>
+        <span class="meta">v0.1.0 Published -&gt;</span>
+      </a>
+
+      <a class="card" href="/work#spadio">
+        <div>
+          <span class="tag">Applied Systems</span>
+          <h3>spadio</h3>
+          <p>NASA Space Apps 2026 · Three.js + Web Audio Earth sonification · 15 unit tests</p>
+        </div>
+        <span class="meta">Live Web App -&gt;</span>
+      </a>
+
+      <a class="card" href="/work#strata">
+        <div>
+          <span class="tag">Applied Tooling</span>
+          <h3>strata</h3>
+          <p>23/23 pytest · Declarative YAML to print PDFs + zero-CDN offline HTML exam runner</p>
+        </div>
+        <span class="meta">v0.1.0 Live -&gt;</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
