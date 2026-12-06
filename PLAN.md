@@ -27,8 +27,13 @@
    - *Post 2:* Why comparing two PDFs is a visual and symbolic problem, not a text-diff problem (`sieve`).
    - *Post 3 (Later):* Harness energy rebound on a GPU watt-meter (`jevons-compute-telemetry`, `Post-Feb 2027`).
 
-## 4. Pre-Launch Checklist (When Unlocked Dec 26)
-- [ ] Point Namecheap DNS (`prasi.dev`) to Vercel / Cloudflare Pages (keep `PremiumDNS` unchecked).
-- [ ] Select & strip down human-designed Astro/Next.js minimal template.
-- [ ] Wire 5-Layer Evidence Grid, MDX blog series, and interactive probability widget.
-- [ ] Verify `1024px+` desktop + mobile, Lighthouse, zero 404s, and `$0` F-1 compliance.
+## 4. Pre-Launch Checklist (Phase A Live `2026-12-05`)
+- [x] Initialize Astro + MDX editorial scaffold in `C:\Users\pds88\dev\prasi.dev` (`3e5b3cf`, `4 page(s) built in 3.00s`).
+- [x] Push live GitHub repo `https://github.com/prasiddhadshrestha/prasi.dev`.
+- [x] Set Namecheap custom nameservers (`izabella.ns.cloudflare.com`, `julian.ns.cloudflare.com`) and deploy via Cloudflare Workers Static Assets (`wrangler.jsonc`).
+- [x] Live on `https://prasi.dev` (QA verified across desktop/mobile, `0` console/network errors, `4f0737a`).
+- [ ] **Phase B (`Dec 26 - Jan 6` — Non-Generic Revamp):**
+  - [ ] Interactive `Qwen3` next-token probability / burstiness slider + `JCT` ($r_e$ vs. $\varepsilon$) rebound visualizer.
+  - [ ] Monochrome `1px` SVG architecture schematics (`sieve`, `rlhf` `65%` vs. `50%` Goodhart chart).
+  - [ ] `stephango`-style typed MDX `src/content/notes/` Field Notes + Astro View Transitions + lightweight `⌘K` quick-jump (`markhorn-dev/astro-nano` / `rauno.me` restraint).
+  - [ ] CAD `+` hairline grid corner ticks + dynamic `og:image` link cards + RSS feed.
