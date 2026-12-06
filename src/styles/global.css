@@ -707,3 +707,92 @@ h2 {
     transition: none;
   }
 }
+
+/* Hero Identity & Portrait */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: start;
+}
+
+.hero-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  margin-bottom: 0.9rem;
+}
+
+.hero-name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hero-sep {
+  color: var(--accent);
+}
+
+.hero-status {
+  color: var(--muted);
+}
+
+.portrait-wrap {
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.portrait-img {
+  display: block;
+  width: 156px;
+  height: 156px;
+  object-fit: cover;
+  object-position: center top;
+  filter: contrast(1.03);
+}
+
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.about-head .kicker {
+  margin-bottom: 0.45rem;
+}
+
+.about-head h1 {
+  margin-bottom: 0;
+}
+
+.portrait-sm {
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--border-strong);
+  padding: 3px;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+
+@media (max-width: 700px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .portrait-wrap {
+    width: fit-content;
+    order: -1;
+  }
+  .portrait-img {
+    width: 112px;
+    height: 112px;
+  }
+  .about-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

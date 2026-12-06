@@ -4,20 +4,38 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout active="home">
   <section class="section">
-    <div class="split-badge">
-      <span>AI Engineering</span>
-      <span>Systems Builder</span>
-    </div>
-    <h1>I build systems that measure and reduce AI failure.</h1>
-    <p class="lead">
-      I build reproducible evaluation harnesses, deterministic guardrails, and statistical stress tests that catch where models, data pipelines, and agents silently break,
-      <span class="dim">then document what failed and what the numbers change in plain English. CS @ Knox College '29.</span>
-    </p>
-    <div class="cta-row">
-      <a class="btn btn-primary" href="/work">Inspect Evidence</a>
-      <a class="btn btn-secondary" href="/notes">Read Field Notes</a>
-      <a class="btn btn-secondary" href="/research">Failure Logs</a>
-      <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub</a>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="hero-id">
+          <span class="hero-name">Prasiddha Das Shrestha</span>
+          <span class="hero-sep">/</span>
+          <span class="hero-status">CS @ Knox '29</span>
+        </div>
+        <div class="split-badge">
+          <span>AI Engineering</span>
+          <span>Systems Builder</span>
+        </div>
+        <h1>I build systems that measure and reduce AI failure.</h1>
+        <p class="lead">
+          I build reproducible evaluation harnesses, deterministic guardrails, and statistical stress tests that catch where models, data pipelines, and agents silently break,
+          <span class="dim">then document what failed and what the numbers change in plain English.</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/work">Inspect Evidence</a>
+          <a class="btn btn-secondary" href="/notes">Read Field Notes</a>
+          <a class="btn btn-secondary" href="/research">Failure Logs</a>
+          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </div>
+      <div class="portrait-wrap">
+        <img
+          src="/images/prasiddha.jpg"
+          alt="Prasiddha Das Shrestha"
+          class="portrait-img"
+          width="160"
+          height="160"
+        />
+      </div>
     </div>
   </section>
 
