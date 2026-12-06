@@ -1,0 +1,57 @@
+---
+title: "Why -46.4% GPU Compute Savings Shrank to -6.6% at the Wall (N = 3 Pilot)"
+date: "2026-12-06"
+tag: "Field Note 04 · Hardware Telemetry & Econ"
+summary: "Note: N = 3 pilot currently expanding to N = 5. On L4, 4-bit NF4 cut pure compute energy 46.4% yet ran 28.9% slower at batch=1, leaving wall-plug savings at just 6.6%."
+repo: "jevons-compute-telemetry (N = 3 Pilot)"
+repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
+readTime: "4 min read"
+question: "Does shrinking Qwen3-4B from BF16 to NF4 4-bit still leave wide Jevons rebound headroom once batch=1 latency and idle GPU power are counted?"
+baseline: "Counterbalanced AB/BA/AB BF16 vs. NF4 runs on NVIDIA L4 (60 math questions x 3 pairs, thermal slope <= 0.1 C/s, idle spread <= 5%)."
+whatBroke: "Unpacking 4-bit weights at batch=1 ran 28.9% slower, keeping idle hardware awake so wall-plug energy dropped only 6.6% instead of 46.4%."
+whatChanges: "Total wall-plug savings vanish after +7% extra traffic (1.07x), far sooner than the +86.5% (1.86x) margin predicted from compute-only energy. N = 5 expansion is underway."
+---
+
+> **Pilot Status:** This note covers the archived **`N = 3` counterbalanced pair pilot** (`60` math questions across `3` paired rounds, `360` total evaluations). A full **`N = 5` pair run** is currently running and will replace these pilot numbers once archived.
+
+---
+
+## Intuition
+
+It stemmed from **Jevons Paradox**: in 1865, making steam engines more efficient actually caused Britain to burn *more* coal because engines became cheaper and everyone used more of them.
+
+My initial assumption for AI was similar: shrinking a model from `16-bit` (`BF16`) to `4-bit` (`NF4`) should cut electricity way down per answer, so total power would only go back up if usage exploded.
+
+---
+
+## Complication (Idle Power vs. Compute Power)
+
+Think of a laptop sitting idle on your desk: just keeping the screen, fans, and board alive burns electricity every minute, even when you do zero work.
+
+When you run an AI model, there are two completely different bills:
+* **Compute Energy (`incremental`):** Only the extra electricity the GPU burned to actually solve the problems.
+* **Wall-Plug Energy (`gross`):** Everything paid at the outlet (the compute effort **plus** the idle hardware sitting awake the whole time you wait).
+
+If a "more efficient" mode runs slower, the hardware stays awake longer burning idle power.
+
+---
+
+## Mechanism & Pilot Measurements (`N = 3` on NVIDIA `L4`)
+
+To make sure leftover heat or boost-clock drift from one run could not spoil the next run, every block passed a strict **cooldown bouncer (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), paired in counterbalanced `AB / BA / AB` order on `Qwen3-4B`:
+
+* **Pooled Accuracy (`GSM8K-40 + MATH-20`):** Exact tie at **`76.67%` (`46/60`)** (`10/10` local pytest checks pass).
+* **Pure Compute Energy:** Dropped **`46.4%`** (`921.4 J` to `494.1 J` per correct answer, ratio `0.5363`).
+* **Runtime:** Unpacking `4-bit` weights one question at a time (`batch=1`) ran **`28.9%` slower** (`4,957.2s` vs. `3,846.5s`).
+* **Total Wall-Plug Energy:** Because the `L4` stayed awake burning idle power longer, total wall-plug savings shrank to just **`6.6%`** (`247.2 kJ` to `230.8 kJ`, ratio `0.934`).
+
+---
+
+## So What? (Sensitivity Model Boundary)
+
+Plugging those two measured ratios into our Jevons break-even calculator (`econ.py`) flips the conclusion:
+
+* **Compute-only view (`-46.4%`):** Looks like usage can grow **`+86.5%` (`1.86x`)** before all savings disappear.
+* **Real wall-plug view (`-6.6%`):** Just **`+7%` more usage (`1.07x`)** puts total electricity right back where it started.
+
+*(Boundary note: The `L4` runs measure per-inference energy at `batch=1` on `N = 3` pairs while `N = 5` finishes. The rebound multiplier is a sensitivity calculation, not an empirical measurement of market-wide AI demand.)*
