@@ -57,4 +57,4 @@ Even worse, extreme burstiness (`0.75` on one prompt) produced choppy, slogan-li
 **Goodhart's Law applies directly to AI writing evals:** when a benchmark optimizes for "low cliché count + high sentence variance," the model can hit both targets while still feeling unnatural to a human reader.
 
 * **What changes for builders:** Never ship an alignment or style intervention on automated proxy counters alone. Always pair proxy metrics with a blind human sanity check and a reasoning guardrail (`GSM8K-50`).
-* **Where this goes next:** This exact finding drove `writing-alignment-bench`, shifting the target from banning surface buzzwords to measuring **intent preservation and revision rounds** across multi-turn edits.
+* **Where this goes next:** Shifting the evaluation target from banning surface buzzwords to measuring **intent preservation and revision rounds** across multi-turn edits.
