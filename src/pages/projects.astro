@@ -53,7 +53,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="jct">
       <div class="work-header">
         <div>
-          <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 3 Pilot</span>
+          <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 5 Phase 1</span>
           <h2>jevons-compute-telemetry</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
@@ -65,15 +65,15 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Ran 60 math questions across 3 counterbalanced AB/BA/AB pairs (360 evals) on L4 under thermal/idle stability gates, verified the incremental-vs-gross energy split, and built the Layer B sensitivity calculator (m*, eps*).</span>
+          <span>Ran 60 math questions across 5 counterbalanced AB/BA/AB/BA/AB pairs (600 evals) on L4 under thermal/idle stability gates, verified the incremental-vs-gross energy split, and built the Layer B sensitivity calculator (m*, eps*).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Pooled accuracy tied (76.67%, 46/60). Pure compute energy dropped 46.4% (921.4 J to 494.1 J), yet batch=1 4-bit unpacking ran 28.9% slower (4,957s vs. 3,847s), leaving total wall-plug savings at only 6.6%.</span>
+          <span>Pooled accuracy tied (76.67%, 46/60). Pure compute energy dropped 42.8% (925.4 J to 529.8 J), yet batch=1 4-bit unpacking ran 29.1% slower (8,322.8s vs. 6,449.1s), leaving total wall-plug savings at only 5.7%.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>L4 measures per-inference energy (N = 3 pilot, expanding to N = 5, batch=1 only). The interactive chart below models hypothetical demand responses and does not measure actual market-wide rebound.</span>
+          <span>L4 measures per-inference energy (N = 5 pairs, 600 evals, batch=1 only). The interactive chart below models hypothetical demand responses and does not measure actual market-wide rebound.</span>
         </div>
       </div>
       <JevonsLab />
