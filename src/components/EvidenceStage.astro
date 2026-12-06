@@ -1,0 +1,157 @@
+<div class="stage-grid" id="evidence-stage">
+  <div class="stage-tabs" role="tablist" aria-label="Featured Investigations">
+    <button
+      type="button"
+      class="stage-tab active"
+      role="tab"
+      aria-selected="true"
+      data-stage="0"
+    >
+      <div class="stage-bar"></div>
+      <span class="tag">01 · rlhf-mode-collapse-bench · v0.3.0</span>
+      <h3>When style counters disagreed with human judgment</h3>
+      <p>KV steering cut clichés 75.6% and hit 65.0% on decisive Sentence Flow (13/20), yet blind Naturalness split 11-11 (50.0% of 22).</p>
+    </button>
+
+    <button
+      type="button"
+      class="stage-tab"
+      role="tab"
+      aria-selected="false"
+      data-stage="1"
+    >
+      <div class="stage-bar"></div>
+      <span class="tag">02 · jevons-compute-telemetry · N = 3 Pilot</span>
+      <h3>Why -46.4% compute savings shrank to -6.6% at the wall</h3>
+      <p>Unpacking 4-bit NF4 at batch=1 ran 28.9% slower on L4, keeping idle hardware awake and shrinking break-even traffic headroom from +86.5% to +7%.</p>
+    </button>
+
+    <button
+      type="button"
+      class="stage-tab"
+      role="tab"
+      aria-selected="false"
+      data-stage="2"
+    >
+      <div class="stage-bar"></div>
+      <span class="tag">03 · sieve · v0.1.0</span>
+      <h3>Catching variable swaps and plot mismatches offline</h3>
+      <p>Alpha-renaming plus a 64-bit dHash diagram veto hit F1 = 1.000 at 22.55 ms/page on a controlled 6-PDF trap suite (vs. 0.286 raw TF-IDF).</p>
+    </button>
+  </div>
+
+  <div class="stage-viewport">
+    <img
+      src="/images/dither-backdrop.jpg"
+      alt=""
+      aria-hidden="true"
+      class="stage-bg"
+      loading="lazy"
+    />
+    <div class="stage-window">
+      <div class="stage-win-bar">
+        <div class="win-dots"><span></span><span></span><span></span></div>
+        <span class="win-title" id="stage-win-title">qwen3-8b · stage5_human_eval.json</span>
+        <a class="win-link" id="stage-win-link" href="/notes/rlhf-goodhart-gap">Read Note -&gt;</a>
+      </div>
+      <pre class="stage-code" id="stage-code"></pre>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const PANELS = [
+      {
+        title: "qwen3-8b · stage5_human_eval.json (v0.3.0)",
+        href: "/notes/rlhf-goodhart-gap",
+        linkLabel: "Read Field Note 01 ->",
+        lines: [
+          "$ pytest -q   # 49 passed, 0 ruff warnings",
+          "",
+          "> Intervention : kv_high_burstiness (token-matched vs. shuffled)",
+          "  cliche / 1k  : -75.6%  (2.629)",
+          "  gsm8k_50     : <= 1/50 tolerance (operational guardrail)",
+          "",
+          "> Stage 5 Blind Pairwise Eval (30 pairs, n=1 rater):",
+          "  Sentence Flow : 13 wins |  7 loss | 10 ties  (65.0% decisive)",
+          "  Specificity   :  9 wins | 13 loss |  8 ties  (40.9% decisive)",
+          "  Naturalness   : 11 wins | 11 loss |  8 ties  (50.0% decisive -> GATE FAIL)",
+          "",
+          "! Lesson: Optimizing automated style proxies hit Goodhart's Law.",
+        ],
+      },
+      {
+        title: "nvidia-l4 · reports/phase01_clean/ (N = 3 Pilot)",
+        href: "/work#jct",
+        linkLabel: "Inspect & Play JevonsLab ->",
+        lines: [
+          "$ pytest -q   # 10 passed (telemetered AB/BA/AB blocks)",
+          "",
+          "> Model: Qwen3-4B | 60 questions x 3 pairs (360 evals) | Cooldown <= 0.1 C/s",
+          "  Accuracy (Pooled) : BF16 76.67% (46/60) == NF4 76.67% (46/60)",
+          "  Runtime (3 blocks): 3,846.5s (BF16) -> 4,957.2s (NF4, +28.9% slower)",
+          "",
+          "> Energy Per Correct Answer (E_success):",
+          "  Compute Only (inc): 921.4 J -> 494.1 J   (-46.4% | m* = 1.86x)",
+          "  Wall-Plug (gross) : 247.2 kJ -> 230.8 kJ (-6.6%  | m* = 1.07x)",
+          "",
+          "! Caveat: N = 3 pilot expanding to N = 5; batch=1 dequantization overhead.",
+        ],
+      },
+      {
+        title: "sieve · tests/test_trap_suite.py (v0.1.0)",
+        href: "/notes/sieve-visual-pdf-traps",
+        linkLabel: "Read Field Note 02 ->",
+        lines: [
+          "$ pytest -q   # 14 passed, 0 ruff warnings | 22.55 ms/page",
+          "",
+          "> Trap 1 (Variable Swap)  : x^2 + 3x  vs.  t^2 + 3t",
+          "  Raw TF-IDF : MISS       | Sieve : alpha-rename -> v0^2 + 3*v0",
+          "",
+          "> Trap 2 (Graph Mismatch) : identical wording, different plot",
+          "  Raw TF-IDF : 1.00 MATCH | Sieve : VETO -> DIAGRAM_CONFLICT (64-bit dHash)",
+          "",
+          "> Controlled 6-PDF Suite  : F1 = 1.000 (Sieve) vs. 0.286 (Raw TF-IDF)",
+          "",
+          "! Scope: Initial controlled synthetic check, not arbitrary real PDFs.",
+        ],
+      },
+    ];
+
+    function initStage() {
+      const root = document.getElementById("evidence-stage");
+      if (!root) return;
+      const tabs = root.querySelectorAll(".stage-tab");
+      const titleEl = document.getElementById("stage-win-title");
+      const linkEl = document.getElementById("stage-win-link");
+      const codeEl = document.getElementById("stage-code");
+      if (!titleEl || !linkEl || !codeEl) return;
+
+      function select(idx) {
+        const p = PANELS[idx] || PANELS[0];
+        tabs.forEach((btn, i) => {
+          const active = i === idx;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        titleEl.textContent = p.title;
+        linkEl.setAttribute("href", p.href);
+        linkEl.textContent = p.linkLabel;
+        codeEl.textContent = p.lines.join("\n");
+      }
+
+      tabs.forEach((btn) => {
+        btn.onclick = () => {
+          const idx = parseInt(btn.getAttribute("data-stage") || "0", 10);
+          select(idx);
+        };
+      });
+
+      select(0);
+    }
+
+    document.addEventListener("astro:page-load", initStage);
+    initStage();
+  })();
+</script>
