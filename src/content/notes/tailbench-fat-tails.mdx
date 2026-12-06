@@ -1,0 +1,50 @@
+---
+title: "Why 'Safe' Portfolios and Betting Models Snap in the Tail"
+date: "2026-12-05"
+tag: "Field Note 03 · Tail Risk & Calibration"
+summary: "10,000 random SPY rules looked smart in-sample and bombed forward, aggressive Kelly bets lost money, and 2022 flipped the stock-bond shield upside down."
+repo: "tailbench v0.3.0"
+repoUrl: "https://github.com/prasiddhadshrestha/tailbench"
+readTime: "4 min read"
+---
+
+## Intuition
+
+Almost any quantitative model looks clean on a quiet Tuesday. The real test is what happens out in the **tail**: rare market crashes, regime flips, and noisy edges where textbook averages snap.
+
+`tailbench` puts two different worlds inside the same wind tunnel: **Premier League match odds (`1,520` matches)** and **multi-asset market risk (`SPY`, `QQQ`, `TLT`, `GLD`)**.
+
+---
+
+## Complication
+
+Before writing anything fancy, we ran a sanity check on a `T4` GPU:
+
+1. **Frozen football ratings failed immediately (`FN-01`).** Using `23/24` ratings for `24/25` predicted Liverpool at `75.7` points (actual Champions: `84`) and Nottingham Forest at `37.9` (actual 7th: `65`).
+2. **In-sample trading rules lied.** Out of `10,000` completely random rules on `SPY`, the best-looking rule scored `+1.4542` Sharpe in-sample and crashed to `-0.5544` out-of-sample.
+
+---
+
+## Mechanism & Evidence
+
+Across both domains, replacing static textbook assumptions with adaptive memory and honest uncertainty revealed three sharp lessons:
+
+### 1. Bet Sizing Beats Raw Accuracy (`prem/market.py`)
+After fixing half-life decay (`180` days) and shrinkage (`shrink_k = 2.5`), our Dixon-Coles goal model (`0.5744` Brier across `4` seasons) still trailed Pinnacle (`0.5566`). When we separated flat `1`-unit bets from compounded Kelly sizing (`FN-03`):
+* **Flat 1-unit bets:** `+2.43%` vs. Pinnacle (`[-16.42%, +24.09%]` 7-day block CI), which is noisy and indistinguishable from luck.
+* **Compounded Kelly:** **`-10.47%` vs. Pinnacle** and `-3.14%` vs. Bet365. Over-betting a shaky edge blows up a bankroll faster.
+
+### 2. Adaptive Memory + Fat Tails Survive Crashes (`quant/tail_risk.py`)
+In `2022` (`251` trading days, ~`2.51` expected `99%` VaR breaks), a textbook Normal model broke **`15` times**. Switching to `EWMA + Student-t(df=4)` cut breaks to **`3` times** with zero clustered wipeouts (`p_cc = 0.9214`, not rejected).
+
+### 3. Safety Rules Flip Mid-Game (`core/regimes.py` & `quant/synthetic.py`)
+Normally, bonds (`TLT`) cushion stock drops (`SPY`). From `2015-2019`, their correlation was `-0.3510`. In `2022`, inflation and rate hikes pushed both down together (`+0.0848`, a `+0.4358` swing).
+
+And in our `300`-seed synthetic regime lab (`1% -> 3% -> 1%` volatility + spikes), memory speed (`lambda`) proved to be a strict U-shaped tradeoff: fast memory (`0.80`) spots storms in `3.8` days but overreacts `+1.20%` to single-day fakeouts, while slow memory (`0.99`) takes `48.5` days just to notice the storm started.
+
+---
+
+## So What?
+
+* **Never trust an un-paired, un-bootstrapped backtest.** Use block bootstrapping (`core/calibration.py`) when events cluster in time.
+* **Respect sizing and regime shifts.** Most real-world blowups come from over-sizing noisy edges or assuming yesterday's diversification shield still holds tomorrow.

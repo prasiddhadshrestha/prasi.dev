@@ -1,0 +1,116 @@
+<div class="diagram-box" id="qwen-lab">
+  <div class="diagram-caption">Interactive Explorer: Qwen3 Style Interventions vs. Reasoning &amp; Goodhart Reality</div>
+  <div class="controls-grid">
+    <label class="slider-label">
+      <span>Intervention Tier: <strong id="qwen-tier-name">KV High Burstiness (Qwen3-8B)</strong></span>
+      <input type="range" id="qwen-tier-slider" min="0" max="4" step="1" value="4" />
+    </label>
+    <div class="readout-bar" id="qwen-verdict" style="margin-bottom:0; align-self:end;"></div>
+  </div>
+  <div class="readout-bar" id="qwen-readout"></div>
+  <div id="qwen-plot" class="plot-host"></div>
+</div>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+
+  const TIERS = [
+    {
+      name: "Instruct Baseline (Qwen3-4B)",
+      burstiness: 0.284,
+      cliches: 3.03,
+      gsm8k: "Baseline (0 drop)",
+      verdict: "Polite RLHF template: half the cadence of Base (0.541).",
+    },
+    {
+      name: "Decoding Min-P (T=1.1, min_p=0.08)",
+      burstiness: 0.279,
+      cliches: 2.58,
+      gsm8k: "No weight change",
+      verdict: "Hit 0.28 ceiling: sampling knobs cannot fix weight-level cadence.",
+    },
+    {
+      name: "Logit Bias (-3.0 on 58 BPE tokens)",
+      burstiness: 0.281,
+      cliches: 2.67,
+      gsm8k: "No weight change",
+      verdict: "Swapped synonyms, still wrote identical antithesis templates.",
+    },
+    {
+      name: "DPO-286 + Regularizers (Qwen3-4B)",
+      burstiness: 0.292,
+      cliches: 6.64,
+      gsm8k: "FAIL (-3/50, FN-04)",
+      verdict: "Cut cliches 46.7% vs baseline, but tripped math guardrail (-3/50).",
+    },
+    {
+      name: "KV High Burstiness (Qwen3-8B)",
+      burstiness: 0.325,
+      cliches: 2.63,
+      gsm8k: "PASS (<= 1/50 drop)",
+      verdict: "Automated -75.6% cliches, yet blind human Naturalness split 50/50 (FN-06).",
+    },
+  ];
+
+  function updateQwenSlider() {
+    const slider = document.getElementById("qwen-tier-slider") as HTMLInputElement | null;
+    const tierName = document.getElementById("qwen-tier-name");
+    const verdict = document.getElementById("qwen-verdict");
+    const readout = document.getElementById("qwen-readout");
+    const host = document.getElementById("qwen-plot");
+    if (!slider || !tierName || !verdict || !readout || !host) return;
+
+    const idx = Math.max(0, Math.min(TIERS.length - 1, parseInt(slider.value, 10) || 0));
+    const t = TIERS[idx];
+    tierName.textContent = t.name;
+    verdict.textContent = `GSM8K-50: ${t.gsm8k}`;
+    readout.textContent = `cv_burstiness: ${t.burstiness.toFixed(3)} (Human ref 0.547) | cliches/1k: ${t.cliches.toFixed(2)} | ${t.verdict}`;
+
+    const bars = TIERS.map((row, i) => ({
+      tier: row.name.split(" (")[0],
+      burstiness: row.burstiness,
+      selected: i === idx ? "Selected" : "Other",
+    }));
+
+    const plot = Plot.plot({
+      width: 640,
+      height: 195,
+      marginLeft: 135,
+      marginRight: 28,
+      marginTop: 22,
+      marginBottom: 32,
+      style: {
+        background: "transparent",
+        color: "var(--text)",
+        fontFamily: "var(--mono)",
+        fontSize: "10.5px",
+      },
+      x: { label: "Sentence-Length Burstiness (cv_burstiness)", domain: [0, 0.6], grid: true },
+      y: { label: null, domain: bars.map((b) => b.tier) },
+      marks: [
+        Plot.ruleX([0.547], { stroke: "var(--muted)", strokeDasharray: "4,3", strokeWidth: 1.2 }),
+        Plot.barX(bars, {
+          x: "burstiness",
+          y: "tier",
+          fill: (d) => (d.selected === "Selected" ? "var(--accent)" : "var(--border-strong)"),
+        }),
+        Plot.text(
+          [{ x: 0.547, y: bars[0].tier, txt: "Human 0.547" }],
+          { x: "x", y: "y", text: "txt", dx: -4, textAnchor: "end", fill: "var(--muted)" }
+        ),
+      ],
+    });
+    host.replaceChildren(plot);
+  }
+
+  function initQwenSlider() {
+    const slider = document.getElementById("qwen-tier-slider");
+    if (!slider) return;
+    slider.removeEventListener("input", updateQwenSlider);
+    slider.addEventListener("input", updateQwenSlider);
+    updateQwenSlider();
+  }
+
+  document.addEventListener("astro:page-load", initQwenSlider);
+  initQwenSlider();
+</script>

@@ -1,4 +1,6 @@
 ---
+import { ClientRouter } from "astro:transitions";
+import CommandPalette from "../components/CommandPalette.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -21,6 +23,8 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="alternate" type="application/rss+xml" title="Prasiddha Das Shrestha | Field Notes" href="/rss.xml" />
+    <ClientRouter />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -43,6 +47,7 @@ const {
           <a href="/notes" class={active === "notes" ? "active" : ""}>Notes</a>
           <a href="/now" class={active === "now" ? "active" : ""}>Now</a>
           <a href="/about" class={active === "about" ? "active" : ""}>About</a>
+          <button class="theme-btn" id="cmd-trigger" type="button" title="Quick Jump (Ctrl/Cmd+K)">⌘K</button>
           <button class="theme-btn" id="theme-toggle" type="button">Theme</button>
         </nav>
       </header>
@@ -58,24 +63,35 @@ const {
           <a href="/work">Work</a>
           <a href="/notes">Notes</a>
           <a href="/research">Research</a>
+          <a href="/rss.xml">RSS</a>
         </div>
       </footer>
     </div>
 
+    <CommandPalette />
+
     <script is:inline>
-      const btn = document.getElementById("theme-toggle");
-      if (btn) {
-        btn.addEventListener("click", () => {
-          const isLight = document.documentElement.getAttribute("data-theme") === "light";
-          if (isLight) {
-            document.documentElement.removeAttribute("data-theme");
-            localStorage.setItem("prasi_theme", "dark");
-          } else {
-            document.documentElement.setAttribute("data-theme", "light");
-            localStorage.setItem("prasi_theme", "light");
-          }
-        });
+      function bindThemeToggle() {
+        const savedTheme = localStorage.getItem("prasi_theme");
+        if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
+        else document.documentElement.removeAttribute("data-theme");
+
+        const btn = document.getElementById("theme-toggle");
+        if (btn) {
+          btn.onclick = () => {
+            const isLight = document.documentElement.getAttribute("data-theme") === "light";
+            if (isLight) {
+              document.documentElement.removeAttribute("data-theme");
+              localStorage.setItem("prasi_theme", "dark");
+            } else {
+              document.documentElement.setAttribute("data-theme", "light");
+              localStorage.setItem("prasi_theme", "light");
+            }
+          };
+        }
       }
+      document.addEventListener("astro:page-load", bindThemeToggle);
+      bindThemeToggle();
     </script>
   </body>
 </html>

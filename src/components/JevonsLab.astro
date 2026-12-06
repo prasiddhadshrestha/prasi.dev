@@ -68,7 +68,17 @@
     host.replaceChildren(plot);
   }
 
-  document.getElementById("re-slider")?.addEventListener("input", updateJevons);
-  document.getElementById("p-slider")?.addEventListener("input", updateJevons);
-  updateJevons();
+  function initJevons() {
+    const re = document.getElementById("re-slider");
+    const p = document.getElementById("p-slider");
+    if (!re || !p) return;
+    re.removeEventListener("input", updateJevons);
+    p.removeEventListener("input", updateJevons);
+    re.addEventListener("input", updateJevons);
+    p.addEventListener("input", updateJevons);
+    updateJevons();
+  }
+
+  document.addEventListener("astro:page-load", initJevons);
+  initJevons();
 </script>

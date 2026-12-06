@@ -1,0 +1,142 @@
+<div class="cmd-backdrop" id="cmd-backdrop" hidden>
+  <div class="cmd-modal" role="dialog" aria-modal="true" aria-label="Quick Jump">
+    <div class="cmd-head">
+      <input
+        type="text"
+        id="cmd-input"
+        class="cmd-input"
+        placeholder="Jump to page, note, or repo..."
+        autocomplete="off"
+      />
+      <span class="cmd-esc">ESC</span>
+    </div>
+    <ul class="cmd-list" id="cmd-list"></ul>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const ITEMS = [
+      { label: "Home", sub: "Identity & Questions", href: "/" },
+      { label: "Work & Evidence", sub: "rlhf, tailbench, sieve, spadio, strata", href: "/work" },
+      { label: "Work -> tailbench v0.3.0", sub: "Fat tails, VaR/CVaR & Kelly sizing", href: "/work#tailbench" },
+      { label: "Work -> rlhf-mode-collapse-bench", sub: "v0.3.0 Goodhart & GSM8K-50", href: "/work#rlhf" },
+      { label: "Research & Failure Logs", sub: "FN-01 to FN-06 & tailbench failures", href: "/research" },
+      { label: "Field Notes", sub: "Plain-English engineering writeups", href: "/notes" },
+      { label: "Note 01 -> Goodhart's Law in RLHF", sub: "75% fewer cliches, 50/50 blind human split", href: "/notes/rlhf-goodhart-gap" },
+      { label: "Note 02 -> Visual PDF Traps (sieve)", sub: "Alpha-renaming + 64-bit dHash veto", href: "/notes/sieve-visual-pdf-traps" },
+      { label: "Note 03 -> Snap in the Tail (tailbench)", sub: "Kelly sizing, 2022 VaR & regime flips", href: "/notes/tailbench-fat-tails" },
+      { label: "Now", sub: "Winter Break sprint & DSI Jan 8", href: "/now" },
+      { label: "About", sub: "Knox '29 & Code Ownership Protocol", href: "/about" },
+      { label: "RSS Feed", sub: "/rss.xml", href: "/rss.xml" },
+    ];
+
+    let activeIdx = 0;
+
+    function getFiltered(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return ITEMS;
+      return ITEMS.filter(
+        (it) => it.label.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q)
+      );
+    }
+
+    function renderList() {
+      const list = document.getElementById("cmd-list");
+      const input = document.getElementById("cmd-input");
+      if (!list || !input) return;
+      const filtered = getFiltered(input.value);
+      if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
+
+      list.innerHTML = "";
+      if (!filtered.length) {
+        const empty = document.createElement("li");
+        empty.className = "cmd-empty";
+        empty.textContent = "No matching route.";
+        list.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((it, idx) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = it.href;
+        a.className = idx === activeIdx ? "cmd-item selected" : "cmd-item";
+        a.innerHTML = `<span>${it.label}</span><span class="cmd-sub">${it.sub}</span>`;
+        a.addEventListener("click", () => closePalette());
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+    }
+
+    function openPalette() {
+      const backdrop = document.getElementById("cmd-backdrop");
+      const input = document.getElementById("cmd-input");
+      if (!backdrop || !input) return;
+      backdrop.hidden = false;
+      input.value = "";
+      activeIdx = 0;
+      renderList();
+      input.focus();
+    }
+
+    function closePalette() {
+      const backdrop = document.getElementById("cmd-backdrop");
+      if (backdrop) backdrop.hidden = true;
+    }
+
+    function bindPalette() {
+      const backdrop = document.getElementById("cmd-backdrop");
+      const input = document.getElementById("cmd-input");
+      const trigger = document.getElementById("cmd-trigger");
+      if (trigger) trigger.onclick = openPalette;
+      if (backdrop) {
+        backdrop.onclick = (e) => {
+          if (e.target === backdrop) closePalette();
+        };
+      }
+      if (input) {
+        input.oninput = () => {
+          activeIdx = 0;
+          renderList();
+        };
+        input.onkeydown = (e) => {
+          const filtered = getFiltered(input.value);
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            activeIdx = (activeIdx + 1) % Math.max(1, filtered.length);
+            renderList();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            activeIdx = (activeIdx - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length);
+            renderList();
+          } else if (e.key === "Enter" && filtered[activeIdx]) {
+            e.preventDefault();
+            const href = filtered[activeIdx].href;
+            closePalette();
+            window.location.href = href;
+          } else if (e.key === "Escape") {
+            closePalette();
+          }
+        };
+      }
+    }
+
+    if (!window.__prasiCmdKeyBound) {
+      window.__prasiCmdKeyBound = true;
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          const backdrop = document.getElementById("cmd-backdrop");
+          if (backdrop && !backdrop.hidden) closePalette();
+          else openPalette();
+        } else if (e.key === "Escape") {
+          closePalette();
+        }
+      });
+    }
+
+    document.addEventListener("astro:page-load", bindPalette);
+    bindPalette();
+  })();
+</script>
