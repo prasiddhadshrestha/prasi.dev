@@ -6,7 +6,7 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
-  active?: "home" | "work" | "research" | "notes" | "about";
+  active?: "home" | "projects" | "research" | "notes" | "about";
 }
 
 const {
@@ -42,7 +42,7 @@ const {
         <a class="brand" href="/">prasi<span class="brand-dot">.</span>dev</a>
         <nav class="nav">
           <a href="/" class={active === "home" ? "active" : ""}>Home</a>
-          <a href="/work" class={active === "work" ? "active" : ""}>Work</a>
+          <a href="/projects" class={active === "projects" ? "active" : ""}>Projects</a>
           <a href="/research" class={active === "research" ? "active" : ""}>Research</a>
           <a href="/notes" class={active === "notes" ? "active" : ""}>Notes</a>
           <a href="/about" class={active === "about" ? "active" : ""}>About</a>
@@ -59,7 +59,7 @@ const {
         <span>Prasiddha Das Shrestha · CS @ Knox '29</span>
         <div class="footer-links">
           <a href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="/work">Work</a>
+          <a href="/projects">Projects</a>
           <a href="/notes">Notes</a>
           <a href="/research">Research</a>
           <a href="/rss.xml">RSS</a>

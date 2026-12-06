@@ -1,0 +1,195 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import JevonsLab from "../components/JevonsLab.astro";
+import QwenSlider from "../components/QwenSlider.astro";
+import RlhfChart from "../components/RlhfChart.astro";
+import SieveDiagram from "../components/SieveDiagram.astro";
+import TailbenchLab from "../components/TailbenchLab.astro";
+---
+
+<BaseLayout title="Projects &amp; Research | prasi.dev" active="projects">
+  <section class="section">
+    <p class="kicker">Primary Research &amp; Evaluation</p>
+    <h1>Projects</h1>
+    <p class="lead">
+      Projects are grouped by primary evaluation research first, followed by applied engineering and statistical tooling.
+      <span class="dim">Each entry notes what was measured, what I personally built, and where the current evidence stops.</span>
+    </p>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <article class="work-item" id="rlhf">
+      <div class="work-header">
+        <div>
+          <span class="tag">Primary Research · LLM Evaluation · v0.3.0</span>
+          <h2>rlhf-mode-collapse-bench</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/releases/tag/v0.3.0" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Question</span>
+          <span>Post-training makes LLMs polite while compressing prose variety (-33.2% entropy on Qwen3-4B). Can we recover natural cadence without degrading GSM8K-50 accuracy?</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">My Role</span>
+          <span>Designed the 4-tier comparison (decoding, KV steering, In-Place-TTT, DPO-286), ran the Colab L4/T4/A100 evaluations, conducted the Stage 5 blind pairwise rating (n=1 rater, 30 pairs), and documented failure modes (FN-01 to FN-06).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>KV steering cut clichés by 75.6% on Qwen3-8B and stayed within our &lt;= 1/50 GSM8K-50 tolerance (insufficient sample to prove capability equivalence). DPO-286 tripped the math guardrail (-3/50, FN-04) or collapsed vocabulary (0.722), and neither transferred to Mistral-7B (FN-05).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Boundary</span>
+          <span>In Stage 5 blind evaluation (30 pairs, n=1 rater), Sentence Flow reached 65.0% (13/20 decisive pairs, 10 ties), while Naturalness split 11 vs. 11 (50.0% of 22 decisive pairs, 8 ties), failing our 65% operational gate. Automated counters disagreed with human judgment.</span>
+        </div>
+      </div>
+      <RlhfChart />
+      <QwenSlider />
+    </article>
+
+    <article class="work-item" id="jct">
+      <div class="work-header">
+        <div>
+          <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 3 Pilot</span>
+          <h2>jevons-compute-telemetry</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Question</span>
+          <span>Shrinking Qwen3-4B from BF16 to NF4 4-bit cuts compute per answer, yet does slower batch=1 runtime keep idle hardware awake long enough to shrink the Jevons rebound margin?</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">My Role</span>
+          <span>Ran 60 math questions across 3 counterbalanced AB/BA/AB pairs (360 evals) on L4 under thermal/idle stability gates, verified the incremental-vs-gross energy split, and built the Layer B sensitivity calculator (m*, eps*).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>Pooled accuracy tied (76.67%, 46/60). Pure compute energy dropped 46.4% (921.4 J to 494.1 J), yet batch=1 4-bit unpacking ran 28.9% slower (4,957s vs. 3,847s), leaving total wall-plug savings at only 6.6%.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Boundary</span>
+          <span>L4 measures per-inference energy (N = 3 pilot, expanding to N = 5, batch=1 only). The interactive chart below models hypothetical demand responses and does not measure actual market-wide rebound.</span>
+        </div>
+      </div>
+      <JevonsLab />
+    </article>
+
+    <article class="work-item" id="sieve">
+      <div class="work-header">
+        <div>
+          <span class="tag">Primary Supporting · Deterministic Infra · v0.1.0</span>
+          <h2>sieve</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/sieve" target="_blank" rel="noreferrer">GitHub Repo</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Question</span>
+          <span>Can an offline deterministic pipeline catch structural STEM PDF traps (variable swaps and mismatched embedded graphs) without expensive API calls?</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">My Role</span>
+          <span>Designed and traced the boilerplate filter, Unicode/alpha-renamer, dHash visual veto, and synthetic 6-PDF trap evaluation (14/14 pytest, 0 ruff).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>On a controlled 6-PDF synthetic trap suite, sieve reached F1 = 1.000 (22.55 ms/page) vs. 0.286 for raw TF-IDF. This is an initial controlled check, not evidence of generalization across arbitrary real-world documents.</span>
+        </div>
+      </div>
+      <div class="example-grid">
+        <div class="example-card">
+          <span class="tag">Trap 1 · Variable Swap</span>
+          <p><strong>Input:</strong> <code>x^2 + 3x</code> vs. <code>t^2 + 3t</code></p>
+          <p><strong>Naive:</strong> Missed match -&gt; <strong>Sieve:</strong> Alpha-renames to <code>v0^2 + 3*v0</code></p>
+        </div>
+        <div class="example-card">
+          <span class="tag">Trap 2 · Graph Mismatch</span>
+          <p><strong>Input:</strong> Identical wording, different plots</p>
+          <p><strong>Naive:</strong> 100% text match -&gt; <strong>Sieve:</strong> <code>DIAGRAM_CONFLICT</code> via 64-bit dHash</p>
+        </div>
+        <div class="example-card">
+          <span class="tag">Trap 3 · Boilerplate</span>
+          <p><strong>Input:</strong> Shared syllabus/course headers</p>
+          <p><strong>Naive:</strong> Inflated similarity -&gt; <strong>Sieve:</strong> Pruned cross-doc before scoring</p>
+        </div>
+      </div>
+      <SieveDiagram />
+    </article>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <p class="kicker">Other Engineering &amp; Applied Systems</p>
+
+    <article class="work-item" id="tailbench">
+      <div class="work-header">
+        <div>
+          <span class="tag">Statistical Engineering · v0.3.0</span>
+          <h2>tailbench</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Shared Theme</span>
+          <span>Evaluates uncertainty under changing conditions across two separate domains: Premier League match calibration and financial tail-risk modeling.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Track A · Sports</span>
+          <span>Across 1,520 matches (4 seasons), Pinnacle odds (0.5566 Brier) beat our Dixon-Coles ratings (0.5744, CI [+0.0108, +0.0246]). Separating fixed 1-unit ROI (+2.43% PSC, wide CI) from compounded Kelly (-10.47%) showed why over-sizing noisy edges loses money.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Track B · Finance</span>
+          <span>On 251 trading days in 2022 (99% VaR, 2.51 expected), Normal VaR had 15 exceptions while EWMA + Student-t had 3 (p_cc = 0.9214, non-rejection under test assumptions rather than proof of correctness). SPY/TLT correlation shifted -0.3510 (2015-19) to +0.0848 (2022).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">My Role</span>
+          <span>Verified walk-forward ratings (180d half-life, shrink_k=2.5), 99% VaR backtests, and the 2022 correlation regime shift.</span>
+        </div>
+      </div>
+      <TailbenchLab />
+    </article>
+
+    <article class="work-item" id="spadio">
+      <div class="work-header">
+        <div>
+          <span class="tag">Applied Systems · NASA Space Apps 2026</span>
+          <h2>spadio</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/spadio/" target="_blank" rel="noreferrer">Live Site</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">My Role</span>
+          <span>Built the client-side Web Audio synthesizer and pixel-to-pitch mapper (analyzer.js -&gt; mapping.js -&gt; engine.js), keyboard accessibility, and 15 unit tests, integrated with a teammate's Three.js 3D globe.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Outcome</span>
+          <span>Runs live on GitHub Pages with spoken narration and full keyboard controls (Space, [/], 1-5), letting blind and visual users explore NASA Earth imagery by ear.</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="work-item" id="strata">
+      <div class="work-header">
+        <div>
+          <span class="tag">Applied Tooling · v0.1.0</span>
+          <h2>strata</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/strata/" target="_blank" rel="noreferrer">Live Runner Demo</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Summary</span>
+          <span>Single Pydantic v2 YAML schema compiling ReportLab print PDFs and a zero-CDN offline HTML timed exam runner (23/23 pytest, CI green).</span>
+        </div>
+      </div>
+    </article>
+  </section>
+</BaseLayout>
