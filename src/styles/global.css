@@ -240,17 +240,48 @@ h2 {
 }
 
 .card {
+  position: relative;
   background: var(--surface);
   padding: 1.25rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
-  transition: background 0.15s ease;
+  transition: background 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card::before,
+.card::after {
+  content: "+";
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.card::before {
+  top: 0.4rem;
+  right: 0.45rem;
+}
+
+.card::after {
+  bottom: 0.4rem;
+  left: 0.45rem;
 }
 
 .card:hover {
   background: var(--surface-hover);
+}
+
+.card:hover::before,
+.card:hover::after {
+  opacity: 0.9;
+  transform: scale(1);
 }
 
 .tag {
@@ -265,6 +296,13 @@ h2 {
   font-family: var(--mono);
   font-size: 0.76rem;
   color: var(--muted);
+  display: inline-block;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.18s ease;
+}
+
+.card:hover .meta {
+  transform: translateX(4px);
+  color: var(--text);
 }
 
 .card p {
@@ -611,5 +649,61 @@ h2 {
   .spec-row {
     grid-template-columns: 1fr;
     gap: 0.2rem;
+  }
+}
+
+/* Crisp Staggered Entrance */
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.section > h1,
+.section > .lead,
+.section > .spec-box,
+.card,
+.work-item {
+  animation: riseIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.card:nth-child(2),
+.work-item:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.card:nth-child(3),
+.work-item:nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.card:nth-child(4),
+.work-item:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.card:nth-child(5),
+.work-item:nth-child(5) {
+  animation-delay: 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section > h1,
+  .section > .lead,
+  .section > .spec-box,
+  .card,
+  .work-item {
+    animation: none;
+  }
+  .card,
+  .card::before,
+  .card::after,
+  .meta {
+    transition: none;
   }
 }
