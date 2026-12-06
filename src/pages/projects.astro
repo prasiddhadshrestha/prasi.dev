@@ -9,18 +9,66 @@ import TailbenchLab from "../components/TailbenchLab.astro";
 
 <BaseLayout title="Projects &amp; Research | prasi.dev" active="projects">
   <section class="section">
-    <p class="kicker">Primary Research &amp; Evaluation</p>
+    <p class="kicker">Project Directory &amp; Workbench</p>
     <h1>Projects</h1>
     <p class="lead">
-      Projects are grouped by primary evaluation research first, followed by applied engineering and statistical tooling.
-      <span class="dim">Each entry notes what was measured, what I personally built, and where the current evidence stops.</span>
+      Select any project below to inspect its question, my role, measured evidence, and interactive explorer.
+      <span class="dim">Primary evaluation research is listed first, followed by applied engineering.</span>
     </p>
+
+    <div class="proj-index" id="proj-index" role="tablist" aria-label="Project Selector">
+      <div class="proj-group-label">Primary Research &amp; Evaluation</div>
+      <button type="button" class="proj-row active" role="tab" aria-selected="true" data-target="rlhf">
+        <span class="proj-name">rlhf-mode-collapse-bench</span>
+        <span class="proj-track">LLM Eval · v0.3.0</span>
+        <span class="proj-note">KV steering cut clichés 75.6%, yet blind human Naturalness split 11-11.</span>
+        <span class="proj-action">Inspect</span>
+      </button>
+
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="jct">
+        <span class="proj-name">jevons-compute-telemetry</span>
+        <span class="proj-track">Hardware &amp; Econ · N=3</span>
+        <span class="proj-note">Compute energy dropped 46.4%, yet batch=1 latency left wall-plug savings at 6.6%.</span>
+        <span class="proj-action">Inspect</span>
+      </button>
+
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="sieve">
+        <span class="proj-name">sieve</span>
+        <span class="proj-track">Deterministic Infra · v0.1.0</span>
+        <span class="proj-note">Alpha-renaming + 64-bit dHash veto reached F1 = 1.000 on a 6-PDF synthetic suite.</span>
+        <span class="proj-action">Inspect</span>
+      </button>
+
+      <div class="proj-group-label">Other Engineering &amp; Applied Systems</div>
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="tailbench">
+        <span class="proj-name">tailbench</span>
+        <span class="proj-track">Uncertainty &amp; Risk · v0.3.0</span>
+        <span class="proj-note">Sports calibration (1,520 matches) + 2022 VaR tail exceptions (3 vs. 15 Normal).</span>
+        <span class="proj-action">Inspect</span>
+      </button>
+
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="spadio">
+        <span class="proj-name">spadio</span>
+        <span class="proj-track">Web Audio · NASA Space Apps</span>
+        <span class="proj-note">Browser pixel-to-pitch synthesizer paired with a teammate's Three.js 3D globe.</span>
+        <span class="proj-action">Inspect</span>
+      </button>
+
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="strata">
+        <span class="proj-name">strata</span>
+        <span class="proj-track">Applied Tooling · v0.1.0</span>
+        <span class="proj-note">Single Pydantic v2 YAML compiling ReportLab PDFs and an offline HTML exam runner.</span>
+        <span class="proj-action">Inspect</span>
+      </button>
+    </div>
   </section>
 
   <div class="hatch"></div>
 
-  <section class="section">
-    <article class="work-item" id="rlhf">
+  <section class="section" id="workbench">
+    <p class="kicker" id="workbench-kicker">Active Workbench · rlhf-mode-collapse-bench</p>
+
+    <article class="work-item" id="rlhf" data-panel="rlhf">
       <div class="work-header">
         <div>
           <span class="tag">Primary Research · LLM Evaluation · v0.3.0</span>
@@ -50,10 +98,10 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <QwenSlider />
     </article>
 
-    <article class="work-item" id="jct">
+    <article class="work-item" id="jct" data-panel="jct" hidden>
       <div class="work-header">
         <div>
-          <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 5 Phase 1</span>
+          <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 3 Pilot</span>
           <h2>jevons-compute-telemetry</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
@@ -65,21 +113,21 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Ran 60 math questions across 5 counterbalanced AB/BA/AB/BA/AB pairs (600 evals) on L4 under thermal/idle stability gates, verified the incremental-vs-gross energy split, and built the Layer B sensitivity calculator (m*, eps*).</span>
+          <span>Ran 60 math questions across 3 counterbalanced AB/BA/AB pairs (360 evals) on L4 under thermal/idle stability gates, verified the incremental-vs-gross energy split, and built the Layer B sensitivity calculator (m*, eps*).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Pooled accuracy tied (76.67%, 46/60). Pure compute energy dropped 42.8% (925.4 J to 529.8 J), yet batch=1 4-bit unpacking ran 29.1% slower (8,322.8s vs. 6,449.1s), leaving total wall-plug savings at only 5.7%.</span>
+          <span>Pooled accuracy tied (76.67%, 46/60). Pure compute energy dropped 46.4% (921.4 J to 494.1 J), yet batch=1 4-bit unpacking ran 28.9% slower (4,957s vs. 3,847s), leaving total wall-plug savings at only 6.6%.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>L4 measures per-inference energy (N = 5 pairs, 600 evals, batch=1 only). The interactive chart below models hypothetical demand responses and does not measure actual market-wide rebound.</span>
+          <span>L4 measures per-inference energy (N = 3 pilot, expanding to N = 5, batch=1 only). The interactive chart below models hypothetical demand responses and does not measure actual market-wide rebound.</span>
         </div>
       </div>
       <JevonsLab />
     </article>
 
-    <article class="work-item" id="sieve">
+    <article class="work-item" id="sieve" data-panel="sieve" hidden>
       <div class="work-header">
         <div>
           <span class="tag">Primary Supporting · Deterministic Infra · v0.1.0</span>
@@ -120,14 +168,8 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
       <SieveDiagram />
     </article>
-  </section>
 
-  <div class="hatch"></div>
-
-  <section class="section">
-    <p class="kicker">Other Engineering &amp; Applied Systems</p>
-
-    <article class="work-item" id="tailbench">
+    <article class="work-item" id="tailbench" data-panel="tailbench" hidden>
       <div class="work-header">
         <div>
           <span class="tag">Statistical Engineering · v0.3.0</span>
@@ -156,7 +198,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <TailbenchLab />
     </article>
 
-    <article class="work-item" id="spadio">
+    <article class="work-item" id="spadio" data-panel="spadio" hidden>
       <div class="work-header">
         <div>
           <span class="tag">Applied Systems · NASA Space Apps 2026</span>
@@ -176,7 +218,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
     </article>
 
-    <article class="work-item" id="strata">
+    <article class="work-item" id="strata" data-panel="strata" hidden>
       <div class="work-header">
         <div>
           <span class="tag">Applied Tooling · v0.1.0</span>
@@ -193,3 +235,63 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     </article>
   </section>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    const VALID = ["rlhf", "jct", "sieve", "tailbench", "spadio", "strata"];
+
+    function activatePanel(id, scrollIntoView) {
+      const target = VALID.includes(id) ? id : "rlhf";
+      const rows = document.querySelectorAll("#proj-index .proj-row");
+      const panels = document.querySelectorAll("#workbench [data-panel]");
+      const kicker = document.getElementById("workbench-kicker");
+      if (!rows.length || !panels.length) return;
+
+      rows.forEach((row) => {
+        const on = row.getAttribute("data-target") === target;
+        row.classList.toggle("active", on);
+        row.setAttribute("aria-selected", on ? "true" : "false");
+      });
+
+      panels.forEach((panel) => {
+        const on = panel.getAttribute("data-panel") === target;
+        panel.hidden = !on;
+      });
+
+      if (kicker) {
+        const activeRow = document.querySelector('#proj-index .proj-row[data-target="' + target + '"] .proj-name');
+        const label = activeRow ? activeRow.textContent : target;
+        kicker.textContent = "Active Workbench · " + label;
+      }
+
+      if (scrollIntoView) {
+        const wb = document.getElementById("workbench");
+        if (wb) wb.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function initWorkbench() {
+      const index = document.getElementById("proj-index");
+      if (!index) return;
+
+      index.querySelectorAll(".proj-row").forEach((row) => {
+        row.onclick = () => {
+          const target = row.getAttribute("data-target") || "rlhf";
+          history.replaceState(null, "", "#" + target);
+          activatePanel(target, false);
+        };
+      });
+
+      const hashId = (window.location.hash || "").replace(/^#/, "");
+      activatePanel(VALID.includes(hashId) ? hashId : "rlhf", false);
+    }
+
+    window.addEventListener("hashchange", () => {
+      const hashId = (window.location.hash || "").replace(/^#/, "");
+      if (VALID.includes(hashId)) activatePanel(hashId, false);
+    });
+
+    document.addEventListener("astro:page-load", initWorkbench);
+    initWorkbench();
+  })();
+</script>
