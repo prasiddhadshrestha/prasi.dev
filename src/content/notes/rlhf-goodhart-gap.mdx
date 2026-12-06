@@ -6,6 +6,10 @@ summary: "Context steering cut AI cliches 75.6% and lifted Sentence Flow to 65%,
 repo: "rlhf-mode-collapse-bench v0.3.0"
 repoUrl: "https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/releases/tag/v0.3.0"
 readTime: "4 min read"
+question: "Can we recover natural prose cadence in RLHF models without breaking math reasoning (GSM8K-50)?"
+baseline: "Qwen3-4B / Qwen3-8B / Mistral-7B instruct defaults + shuffled token-matched prompt control."
+whatBroke: "DPO-286 tripped GSM8K-50 (-3/50) or collapsed vocabulary (0.722); KV steering passed automated counters (-75.6% cliches, 65% Flow) yet split 50/50 in blind human Naturalness."
+whatChanges: "Never ship alignment or style interventions on automated proxy counters alone; pair them with blind human checks and capability guardrails."
 ---
 
 ## Intuition

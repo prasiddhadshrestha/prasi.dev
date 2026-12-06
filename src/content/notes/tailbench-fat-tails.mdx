@@ -6,6 +6,10 @@ summary: "10,000 random SPY rules looked smart in-sample and bombed forward, agg
 repo: "tailbench v0.3.0"
 repoUrl: "https://github.com/prasiddhadshrestha/tailbench"
 readTime: "4 min read"
+question: "Where do static Gaussian risk models, un-paired backtests, and aggressive Kelly sizing break under real tail shocks?"
+baseline: "Frozen team ratings, Normal 99% VaR, and naive single-point ROI across 1,520 matches and SPY/QQQ/TLT/GLD."
+whatBroke: "Normal VaR broke 15/251 days in 2022, compounded Kelly lost -10.47% on noisy edges, and SPY/TLT correlation flipped -0.3510 to +0.0848."
+whatChanges: "Use adaptive EWMA + Student-t tail models, block-bootstrapped CIs for clustered events, and separate stake-sizing from prediction quality."
 ---
 
 ## Intuition

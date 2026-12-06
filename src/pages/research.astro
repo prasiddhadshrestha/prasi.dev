@@ -4,11 +4,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout title="Research & Failure Logs | prasi.dev" active="research">
   <section class="section">
-    <p class="kicker">Hypotheses &amp; Honest Failure Nodes</p>
+    <p class="kicker">Critique &amp; Next-Test Logs</p>
     <h1>Research</h1>
     <p class="lead">
-      Every benchmark I ship tracks what broke alongside what worked:
-      <span class="dim">explicit baselines, preregistered guardrails, and documented failure nodes (FN-XX).</span>
+      Every benchmark I ship documents what broke alongside what held up:
+      <span class="dim">explicit baselines, preregistered guardrails, what we would challenge in our own setup, and what to test next.</span>
     </p>
   </section>
 
@@ -25,20 +25,20 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">FN-02</span>
-          <span>Gentle In-Place-TTT (1 to 3 steps @ 5e-5 without meta-initialization) failed to beat baseline style and nudged sampled GSM8K-50 down (56.7% -&gt; 54.0%).</span>
+          <span class="layer-label">FN-02 (TTT)</span>
+          <span>Gentle In-Place-TTT (1 to 3 steps @ 5e-5 without meta-initialization) failed to beat baseline style and nudged sampled GSM8K-50 down (56.7% -&gt; 54.0%). <strong>Next test:</strong> isolate whether meta-pretrained TTT init avoids chunk memorization.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">FN-04</span>
-          <span>Scaling DPO-286 with combined entropy + cliche regularizers cut cliches 46.7% on Qwen3-4B, but tripped our GSM8K-50 guardrail (-3/50) and collapsed Qwen3-8B MATTR-50 to 0.722.</span>
+          <span class="layer-label">FN-04 (DPO)</span>
+          <span>Scaling DPO-286 with entropy + cliche regularizers cut cliches 46.7% on Qwen3-4B, but tripped our GSM8K-50 guardrail (-3/50) and collapsed Qwen3-8B MATTR-50 to 0.722. <strong>Next test:</strong> replace global KL/entropy penalties with token-level selective masking on reasoning spans.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">FN-05</span>
-          <span>Cross-family generalization failed on Mistral-7B-Instruct-v0.3: KV steering dropped GSM8K-50 (-7/50) and off-policy DPO-286 collapsed it (-17/50).</span>
+          <span class="layer-label">FN-05 (X-Fam)</span>
+          <span>Cross-family generalization failed on Mistral-7B-Instruct-v0.3: KV steering dropped GSM8K-50 (-7/50) and off-policy DPO-286 collapsed it (-17/50). <strong>Next test:</strong> generate on-policy Mistral preference pairs instead of transferring Qwen pairs.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">FN-06</span>
-          <span>Blind 30-pair human eval on Qwen3-8B split 11 vs. 11 (50.0% Naturalness, failing 65% gate) even though Sentence Flow hit 65.0%, exposing a Goodhart gap.</span>
+          <span class="layer-label">FN-06 (Goodhart)</span>
+          <span>Blind 30-pair human eval on Qwen3-8B split 11 vs. 11 (50.0% Naturalness, failing our 65% gate) even though Sentence Flow hit 65.0%. <strong>Next test:</strong> split rating batches to 10 pairs to remove fatigue and evaluate Specificity directly instead of surface cliche counts.</span>
         </div>
       </div>
     </article>
@@ -53,16 +53,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">FN-01</span>
-          <span>Freezing prior-season Premier League ratings completely missed 24/25 reality (Liverpool predicted 75.7 pts vs. 84 actual; Forest 37.9 vs. 65; promoted teams defaulted to 1.0 -&gt; 48.9 pts vs. 12 to 25 actual).</span>
+          <span class="layer-label">FN-01 (Frozen)</span>
+          <span>Freezing prior-season Premier League ratings completely missed 24/25 reality (Liverpool 75.7 pts vs. 84 actual; Forest 37.9 vs. 65; promoted teams defaulted to 1.0 -&gt; 48.9 pts vs. 12 to 25 actual). <strong>Next test:</strong> add live squad-value / injury priors before matchweek 1.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">FN-02</span>
-          <span>Over-anchoring shrinkage (shrink_k = 8.0) degraded Brier score to 0.6062 vs. 0.5839 once calibrated back to shrink_k = 2.5 with historical promoted-team priors.</span>
+          <span class="layer-label">FN-02 (Shrink)</span>
+          <span>Over-anchoring shrinkage (shrink_k = 8.0) degraded Brier score to 0.6062 vs. 0.5839 once calibrated back to shrink_k = 2.5 with historical promoted-team priors. <strong>Next test:</strong> cross-validate shrink_k dynamically per season instead of fixing one global constant.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">FN-03</span>
-          <span>Mixing flat-stake and compounded Kelly returns in one metric hid why aggressive sizing lost (-10.47% PSC, -3.14% B365) even when noisy fixed-unit ROI looked positive (+2.43% / +9.25%).</span>
+          <span class="layer-label">FN-03 (Sizing)</span>
+          <span>Mixing flat-stake and compounded Kelly returns in one metric hid why aggressive sizing lost (-10.47% PSC, -3.14% B365) even when noisy fixed-unit ROI looked positive (+2.43% / +9.25%). <strong>Next test:</strong> test fractional Kelly capped by out-of-sample Brier edge confidence intervals.</span>
         </div>
       </div>
     </article>

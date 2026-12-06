@@ -588,3 +588,28 @@ h2 {
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+/* 10-Second Field Note Spec Box */
+.spec-box {
+  margin-top: 1.5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.85rem 1.1rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.spec-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  align-items: baseline;
+}
+
+@media (max-width: 640px) {
+  .spec-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}

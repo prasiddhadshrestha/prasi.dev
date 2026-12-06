@@ -23,6 +23,25 @@ const { Content } = await render(note);
       <a class="btn btn-secondary" href="/notes">&lt;- All Field Notes</a>
       <a class="btn btn-secondary" href={note.data.repoUrl} target="_blank" rel="noreferrer">{note.data.repo}</a>
     </div>
+
+    <div class="spec-box">
+      <div class="spec-row">
+        <span class="layer-label">Question</span>
+        <span>{note.data.question}</span>
+      </div>
+      <div class="spec-row">
+        <span class="layer-label">Baseline</span>
+        <span>{note.data.baseline}</span>
+      </div>
+      <div class="spec-row">
+        <span class="layer-label">What Broke</span>
+        <span>{note.data.whatBroke}</span>
+      </div>
+      <div class="spec-row">
+        <span class="layer-label">What Changes</span>
+        <span>{note.data.whatChanges}</span>
+      </div>
+    </div>
   </section>
 
   <div class="hatch"></div>

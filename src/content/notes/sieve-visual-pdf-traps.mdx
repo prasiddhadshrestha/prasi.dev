@@ -6,6 +6,10 @@ summary: "Swapped variables (x^2 vs. t^2) and identical prompts with different g
 repo: "sieve v0.1.0"
 repoUrl: "https://github.com/prasiddhadshrestha/sieve"
 readTime: "3 min read"
+question: "Can an offline deterministic pipeline catch STEM PDF duplicates and diagram mismatches without LLM calls?"
+baseline: "Raw TF-IDF cosine similarity (F1 = 0.286 on a 6-PDF synthetic trap suite)."
+whatBroke: "Raw text matching missed variable renames (x^2 vs. t^2) and falsely matched identical prompts with different embedded graphs."
+whatChanges: "Run cross-doc boilerplate pruning, alpha-renaming, and 64-bit dHash diagram vetoes ($0, 22.55 ms/page, F1 = 1.000) before any Vision LLM sees the page."
 ---
 
 ## Intuition

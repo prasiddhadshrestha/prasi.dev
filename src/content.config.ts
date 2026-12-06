@@ -11,6 +11,10 @@ const notes = defineCollection({
     repo: z.string(),
     repoUrl: z.string(),
     readTime: z.string(),
+    question: z.string(),
+    baseline: z.string(),
+    whatBroke: z.string(),
+    whatChanges: z.string(),
   }),
 });
 
