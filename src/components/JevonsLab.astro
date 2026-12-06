@@ -1,13 +1,18 @@
 <div class="diagram-box" id="jevons-lab">
-  <div class="diagram-caption">Interactive Model: Jevons Rebound Sensitivity (Default r_e = 0.54 from Qwen3-4B L4 Pilot: 494.1 J NF4 vs 921.4 J BF16 incremental)</div>
+  <div class="diagram-caption">Interactive Lab: Jevons Rebound Sensitivity (L4 N = 3 Pilot · Expanding to N = 5)</div>
+  <div class="preset-row">
+    <span class="preset-label">Load L4 measurement:</span>
+    <button type="button" class="theme-btn preset-btn" data-re="0.54">L4 Compute Only (0.54)</button>
+    <button type="button" class="theme-btn preset-btn" data-re="0.93">L4 Real Wall-Plug (0.93)</button>
+  </div>
   <div class="controls-grid">
     <label class="slider-label">
-      <span>Engineering Energy Ratio (r_e = e1/e0): <strong id="re-val">0.54</strong></span>
+      <span>Energy Ratio After Quantization (r_e): <strong id="re-val">0.54</strong></span>
       <input type="range" id="re-slider" min="0.20" max="1.00" step="0.01" value="0.54" />
     </label>
     <label class="slider-label">
-      <span>Effective Price Ratio (p1/p0): <strong id="p-val">0.40</strong></span>
-      <input type="range" id="p-slider" min="0.20" max="1.00" step="0.05" value="0.40" />
+      <span>Effective Price Ratio (p1/p0): <strong id="p-val">0.50</strong></span>
+      <input type="range" id="p-slider" min="0.20" max="1.00" step="0.05" value="0.50" />
     </label>
   </div>
   <div class="readout-bar" id="jevons-readout"></div>
@@ -33,7 +38,7 @@
 
     const mStar = (1 / r).toFixed(2);
     const epsStar = p < 1 ? (Math.log(1 / r) / Math.log(1 / p)).toFixed(2) : "inf";
-    readout.textContent = `Break-even demand multiplier m* = ${mStar}x | Critical elasticity eps* = ${epsStar}`;
+    readout.textContent = `Break-even usage multiplier m* = ${mStar}x (+${Math.round((1 / r - 1) * 100)}% more traffic erases savings) | Critical elasticity eps* = ${epsStar}`;
 
     const curve = [];
     for (let eps = 0; eps <= 2.45; eps += 0.05) {
@@ -69,13 +74,24 @@
   }
 
   function initJevons() {
-    const re = document.getElementById("re-slider");
-    const p = document.getElementById("p-slider");
+    const re = document.getElementById("re-slider") as HTMLInputElement | null;
+    const p = document.getElementById("p-slider") as HTMLInputElement | null;
     if (!re || !p) return;
     re.removeEventListener("input", updateJevons);
     p.removeEventListener("input", updateJevons);
     re.addEventListener("input", updateJevons);
     p.addEventListener("input", updateJevons);
+
+    document.querySelectorAll<HTMLButtonElement>("#jevons-lab .preset-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const presetRe = btn.getAttribute("data-re");
+        if (presetRe) {
+          re.value = presetRe;
+          updateJevons();
+        }
+      };
+    });
+
     updateJevons();
   }
 

@@ -66,5 +66,25 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
       </div>
     </article>
+
+    <article class="work-item">
+      <div class="work-header">
+        <div>
+          <span class="tag">Track 3 · Hardware Telemetry &amp; Economics</span>
+          <h2>jevons-compute-telemetry (N = 3 Pilot)</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry/blob/main/PRAS.md" target="_blank" rel="noreferrer">Ownership &amp; Caveats</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Caveat 1 (N=3)</span>
+          <span>Current L4 measurements cover 3 counterbalanced pairs (360 total runs), which leaves wider variance than a full 5-pair run. <strong>Next test:</strong> currently expanding the L4 run from N = 3 to N = 5 pairs and updating the live preset numbers once archived.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Caveat 2 (Batch=1)</span>
+          <span>Unpacking 4-bit weights one question at a time added +28.9% runtime overhead on L4, which may not hold when production servers batch many prompts together. <strong>Next test:</strong> sweep batch sizes (1 vs. 8 vs. 32) to see when compute savings outweigh dequantization latency.</span>
+        </div>
+      </div>
+    </article>
   </section>
 </BaseLayout>

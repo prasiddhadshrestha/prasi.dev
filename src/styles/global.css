@@ -809,6 +809,20 @@ h2 {
   animation: dashFlow 0.9s linear infinite;
 }
 
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.preset-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flow-line {
     animation: none;

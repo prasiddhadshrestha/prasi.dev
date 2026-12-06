@@ -163,17 +163,33 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
       </div>
     </article>
-  </section>
-
-  <div class="hatch"></div>
-
-  <section class="section" id="lab">
-    <p class="kicker">Interactive Visual Lab · Rebound Sensitivity</p>
-    <h2>Explore the Jevons Rebound Threshold</h2>
-    <p class="lead">
-      Move the engineering energy ratio and price reduction sliders to see when demand elasticity overwhelms efficiency savings
-      <span class="dim">(defaulted to our 6-block L4 pilot on Qwen3-4B: r_e = 0.54 incremental, 46/60 accuracy tie).</span>
-    </p>
-    <JevonsLab />
+    <article class="work-item" id="jct">
+      <div class="work-header">
+        <div>
+          <span class="tag">Hardware &amp; Econ · N = 3 Pilot (Expanding to N = 5)</span>
+          <h2>jevons-compute-telemetry</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Intuition</span>
+          <span>It stemmed from Jevons Paradox: in 1865, making steam engines more efficient made Britain burn more coal because engines got cheaper and usage exploded. My initial assumption for AI was similar: shrinking a model from 16-bit (BF16) to 4-bit (NF4) should slash electricity per answer, so total power would only go back up if usage exploded.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Mechanism</span>
+          <span>I ran Qwen3-4B on an NVIDIA L4 GPU across 60 math questions repeated in 3 counterbalanced pairs (360 total evaluations), forcing a cooldown bouncer before every block (temperature slope &lt;= 0.1 C/s, idle spread &lt;= 5%) so leftover heat could not skew the controlled trial, then separated pure compute Joules from total wall-plug Joules.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>Pooled accuracy tied cleanly (76.67%, 46/60) and 10/10 local tests pass. Pure compute energy dropped 46.4% (921.4 J to 494.1 J), yet unpacking 4-bit weights one question at a time made it 28.9% slower (4,957s vs. 3,847s). Keeping the GPU awake burned idle power the whole time, so the actual wall-plug electric bill only dropped 6.6%.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">So What?</span>
+          <span>If you only look at pure compute (-46.4%), you think AI traffic can grow +86.5% before savings vanish. On the real wall-plug bill (-6.6%), just +7% more usage puts total electricity right back where it started. (This N = 3 pilot is currently going through an overhaul to N = 5 pairs.)</span>
+        </div>
+      </div>
+      <JevonsLab />
+    </article>
   </section>
 </BaseLayout>
