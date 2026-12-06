@@ -1,0 +1,50 @@
+---
+title: "Why Comparing Two Math PDFs Breaks Text Diffs (And Costs $0 To Fix)"
+date: "2026-12-05"
+tag: "Field Note 02 · Deterministic Infra"
+summary: "Swapped variables (x^2 vs. t^2) and identical prompts with different graphs break raw text matching. Here is how Sieve catches STEM traps at 22.55 ms/page."
+repo: "sieve v0.1.0"
+repoUrl: "https://github.com/prasiddhadshrestha/sieve"
+readTime: "3 min read"
+---
+
+## Intuition
+
+Comparing two exam or homework PDFs to find duplicate problems sounds like a 10-line Python script: extract the text, run TF-IDF or a text diff, and flag anything above `0.85` similarity.
+
+In STEM documents, that naive pipeline fails in two embarrassing ways at the exact same time:
+
+1. **False Negatives (Missed Duplicates):** Problem A asks you to differentiate `f(x) = x^2 + 3x`. Problem B asks you to differentiate `g(t) = t^2 + 3t`. Mathematically identical, yet raw string matching sees different characters.
+2. **False Positives (Fake Duplicates):** Two calculus problems have the *exact same sentence* ("Find the area of the shaded region below"), followed by **two completely different graphs**. Text matching says `100% match`!
+
+---
+
+## Complication
+
+Throwing a Vision LLM at every page of a 200-page PDF bank is slow, expensive, and non-deterministic. Before an LLM ever touches a document, you want a fast, deterministic gate that handles structural traps cleanly.
+
+---
+
+## Mechanism (`sieve`)
+
+Built on `PyMuPDF`, `sieve` runs a 4-stage offline pipeline:
+
+1. **Cross-Document Boilerplate Pruning:** Strips repeated headers, course codes, and footers across files so shared syllabus text does not inflate similarity scores.
+2. **Unicode Math Normalization + Alpha-Renaming:** Normalizes Unicode math symbols and renames dummy variables consistently so `x^2 + 3x` and `t^2 + 3t` map to the same canonical skeleton.
+3. **TF-IDF Cosine Scoring:** Measures structural text overlap after normalization.
+4. **64-Bit Pillow `dHash` Visual Veto (`DIAGRAM_CONFLICT`):** Extracts embedded figures/diagrams on the page and computes perceptual difference hashes (`dHash`). If the text matches **but the diagram hash diverges**, `sieve` throws a `DIAGRAM_CONFLICT` veto instead of calling them duplicates.
+
+---
+
+## Evidence
+
+On a controlled 6-PDF synthetic trap suite (`14/14` passing `pytest` checks, `0` ruff warnings):
+
+* **Raw TF-IDF baseline:** `F1 = 0.286` (fooled by boilerplate, variable swaps, and mismatched graphs).
+* **`sieve`:** **`F1 = 1.000`** at **`22.55 ms/page`**, with zero boilerplate or diagram false positives.
+
+---
+
+## So What?
+
+You do not need an expensive LLM API call to solve deterministic geometry and symbol traps. Catching boilerplate, variable renames, and `DIAGRAM_CONFLICT` offline for `$0` makes any downstream retrieval or Vision-LLM pipeline faster, cheaper, and far less likely to hallucinate.

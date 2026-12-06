@@ -8,15 +8,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <span>AI Engineering</span>
       <span>Systems Builder</span>
     </div>
-    <h1>Build. Investigate. Understand.</h1>
+    <h1>I build systems that measure and reduce AI failure.</h1>
     <p class="lead">
-      I investigate where intelligent systems fail, build reproducible harnesses and deterministic tools to measure them,
-      <span class="dim">and explain what the evidence actually changes. CS @ Knox College '29.</span>
+      AI demos are easy. Dependable systems are hard. I build reproducible eval harnesses, deterministic guardrails, and statistical benchmarks that catch where models, data, and agents silently break,
+      <span class="dim">then explain what the evidence actually changes in plain English. CS @ Knox College '29.</span>
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="/work">Inspect Evidence</a>
-      <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub Profile</a>
-      <a class="btn btn-secondary" href="/now">What I'm Exploring Now</a>
+      <a class="btn btn-secondary" href="/notes">Read Field Notes</a>
+      <a class="btn btn-secondary" href="/research">Failure Logs</a>
+      <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub</a>
     </div>
   </section>
 
@@ -25,48 +26,48 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <section class="section">
     <p class="kicker">Questions I'm Exploring</p>
     <div class="grid-2">
-      <a class="card" href="/work#rlhf">
+      <a class="card" href="/notes/rlhf-goodhart-gap">
         <div>
-          <span class="tag">Active Evidence · v0.3.0</span>
-          <h3>Does preference tuning compress writing variety, and do surface counters fool us?</h3>
+          <span class="tag">Field Note 01 · rlhf v0.3.0</span>
+          <h3>When AI counters say "75% less robotic," why do humans still split 50/50?</h3>
           <p>
-            Context prompting cut AI clichés and lifted Sentence Flow to 65%, yet blind human ratings split 50/50 on Naturalness (Goodhart's Law).
+            Context steering cut AI cliches and lifted Sentence Flow to 65%, yet blind human readers split 11 vs. 11 on Naturalness. Surface metrics fooled the benchmark.
           </p>
         </div>
-        <span class="meta">rlhf-mode-collapse-bench -&gt;</span>
+        <span class="meta">Read Note 01 -&gt;</span>
       </a>
 
-      <a class="card" href="/work#sieve">
+      <a class="card" href="/notes/sieve-visual-pdf-traps">
         <div>
-          <span class="tag">Shipped Infra · v0.1.0</span>
-          <h3>Why do text diffs and Vision LLMs miss obvious STEM document traps?</h3>
+          <span class="tag">Field Note 02 · sieve v0.1.0</span>
+          <h3>Why do text diffs and Vision LLMs miss obvious math PDF traps?</h3>
           <p>
-            Variable renames (x^2 vs. t^2) and identical-text / different-diagram problems make PDF comparison a visual + symbolic problem first.
+            Swapped variables (x^2 vs. t^2) and identical prompts with different graphs break raw text matching. We solved it offline for $0 before an LLM ever sees the page.
           </p>
         </div>
-        <span class="meta">sieve -&gt;</span>
+        <span class="meta">Read Note 02 -&gt;</span>
       </a>
 
-      <a class="card" href="/now">
+      <a class="card" href="/work#tailbench">
         <div>
-          <span class="tag">Next Build · Post-Dec 9</span>
-          <h3>Why do LLMs lose user intent and context across multi-turn edits?</h3>
+          <span class="tag">Shipped Evidence · v0.3.0</span>
+          <h3>Where do "safe" portfolios and sports models snap under fat tails?</h3>
           <p>
-            Measuring real revision rounds and intent preservation on essays and applications instead of chasing zero-cliché regex bans.
-          </p>
-        </div>
-        <span class="meta">writing-alignment-bench -&gt;</span>
-      </a>
-
-      <a class="card" href="/now">
-        <div>
-          <span class="tag">Active Study · Dec 2026</span>
-          <h3>Where do textbook Gaussian assumptions break under real-world fat tails?</h3>
-          <p>
-            Comparing Normal vs. Student-t tails, Poisson sports outcomes, and overfitting grids across large simulation sweeps.
+            Testing 1,520 football matches and 2022 market crashes proves over-betting noisy edges loses money and fixed bond shields flip upside down mid-storm.
           </p>
         </div>
         <span class="meta">tailbench -&gt;</span>
+      </a>
+
+      <a class="card" href="/now">
+        <div>
+          <span class="tag">Active Research · Private</span>
+          <h3>Why do LLMs overwrite your thinking across multi-turn edits?</h3>
+          <p>
+            Measuring real revision rounds and intent preservation on essays and applications instead of chasing shallow "ban the word delve" regex filters.
+          </p>
+        </div>
+        <span class="meta">writing-alignment-bench -&gt;</span>
       </a>
     </div>
   </section>
@@ -74,42 +75,51 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <div class="hatch"></div>
 
   <section class="section">
-    <p class="kicker">Selected Evidence</p>
+    <p class="kicker">Shipped Public Systems</p>
     <div class="grid-2">
       <a class="card" href="/work#rlhf">
         <div>
-          <span class="tag">Research &amp; Eval</span>
+          <span class="tag">Research &amp; Eval · v0.3.0</span>
           <h3>rlhf-mode-collapse-bench</h3>
-          <p>49/49 pytest · Qwen3-4B/8B + Mistral-7B · Stage 5 blind human eval (FN-01 to FN-06)</p>
+          <p>49/49 pytest · Qwen3-4B/8B + Mistral-7B · Blind human eval &amp; failure nodes (FN-01 to FN-06)</p>
         </div>
-        <span class="meta">v0.3.0 Released -&gt;</span>
+        <span class="meta">Inspect Evidence -&gt;</span>
+      </a>
+
+      <a class="card" href="/work#tailbench">
+        <div>
+          <span class="tag">Risk &amp; Calibration · v0.3.0</span>
+          <h3>tailbench</h3>
+          <p>1,520-match Prem benchmark · 2022 VaR crash test (3/251 vs 15/251) · 300-seed EWMA lab</p>
+        </div>
+        <span class="meta">Inspect Evidence -&gt;</span>
       </a>
 
       <a class="card" href="/work#sieve">
         <div>
-          <span class="tag">Deterministic Infra</span>
+          <span class="tag">Deterministic Infra · v0.1.0</span>
           <h3>sieve</h3>
-          <p>14/14 pytest · 22.55 ms/page · $0 offline PDF + diagram conflict detector</p>
+          <p>14/14 pytest · 22.55 ms/page · $0 offline PDF + diagram conflict detector (F1 = 1.000)</p>
         </div>
-        <span class="meta">v0.1.0 Published -&gt;</span>
+        <span class="meta">Inspect Evidence -&gt;</span>
       </a>
 
       <a class="card" href="/work#spadio">
         <div>
-          <span class="tag">Applied Systems</span>
+          <span class="tag">Applied Systems · NASA Space Apps</span>
           <h3>spadio</h3>
-          <p>NASA Space Apps 2026 · Three.js + Web Audio Earth sonification · 15 unit tests</p>
+          <p>Turns live NASA satellite imagery into browser Web Audio + 3D globe soundscapes (15 tests)</p>
         </div>
-        <span class="meta">Live Web App -&gt;</span>
+        <span class="meta">Inspect Evidence -&gt;</span>
       </a>
 
       <a class="card" href="/work#strata">
         <div>
-          <span class="tag">Applied Tooling</span>
+          <span class="tag">Applied Tooling · v0.1.0</span>
           <h3>strata</h3>
-          <p>23/23 pytest · Declarative YAML to print PDFs + zero-CDN offline HTML exam runner</p>
+          <p>23/23 pytest · One YAML source compiles print PDFs + zero-CDN offline timed exam runner</p>
         </div>
-        <span class="meta">v0.1.0 Live -&gt;</span>
+        <span class="meta">Inspect Evidence -&gt;</span>
       </a>
     </div>
   </section>

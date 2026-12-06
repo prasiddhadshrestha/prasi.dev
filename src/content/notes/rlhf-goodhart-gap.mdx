@@ -1,0 +1,60 @@
+---
+title: "When AI Counters Say '75% Less Robotic,' Why Do Humans Still Split 50/50?"
+date: "2026-12-05"
+tag: "Field Note 01 · Goodhart's Law"
+summary: "Context steering cut AI cliches 75.6% and lifted Sentence Flow to 65%, yet blind human readers split 11 vs. 11 on Naturalness. Here is what the counters missed."
+repo: "rlhf-mode-collapse-bench v0.3.0"
+repoUrl: "https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/releases/tag/v0.3.0"
+readTime: "4 min read"
+---
+
+## Intuition
+
+If you read enough ChatGPT or Qwen essays, you start spotting the same fingerprints: *"delve"*, *"moreover"*, *"it isn't just X, it's Y"*, and sentences that all march along at the exact same length.
+
+Why? When models go through RLHF (human preference tuning) to become polite and helpful, they also lose diversity. On `Qwen3-4B`, post-training stripped **33.2%** of next-token entropy (`2.9646 -> 1.9790 nats`) and cut sentence-length burstiness in half (`0.541 -> 0.284`).
+
+The obvious question was: **can we bring back natural human rhythm without breaking the model's math reasoning (`GSM8K-50`)?**
+
+---
+
+## Complication
+
+Every "easy fix" hit a wall:
+
+1. **Output knobs (`Temperature`, `Min-P`, `Logit Bias`) hit a ceiling at `0.28` burstiness.** Banning 58 cliché tokens just forced the model to swap synonyms while keeping the exact same rigid sentence structure.
+2. **Fast test-time training (`In-Place-TTT`) memorized the reference passage.** Taking 8 steps on a 510-token chunk drove training loss down (`3.74 -> 0.0855`) while hurting held-out perplexity (`36.94 -> 63.36`) and dropping reasoning from `8/8` to `6/8`.
+3. **Aggressive weight retraining (`DPO-286` with regularizers) broke math or vocabulary.** On `Qwen3-4B`, it cut clichés by `46.7%` and tripped our `GSM8K-50` guardrail (`-3/50`, `FN-04`). On `Qwen3-8B`, vocabulary variety (`MATTR-50`) collapsed to `0.722` via repetitive noun-phrase looping. On `Mistral-7B`, neither prompting nor off-policy DPO transferred (`FN-05`).
+
+---
+
+## Mechanism
+
+That left one surprisingly clean winner on automated metrics: **few-shot context steering (`kv_high_burstiness`)**.
+
+Instead of mutating weights, we placed carefully chosen high-burstiness human prose examples inside the prompt context, then ran a **token-count-matched** comparison on `Qwen3-8B` against a shuffled control (`348` vs. `344` prompt tokens, `30` prompts x `3` seeds).
+
+Even after controlling for prompt length, `kv_high_burstiness` cut clichés by **75.6%** (`2.629` vs baseline) and lifted burstiness cleanly (`0.325`) while keeping `GSM8K-50` within `<= 1/50`.
+
+---
+
+## Evidence (The Plot Twist)
+
+If we had stopped there, the README would have declared victory.
+
+Instead, we ran **Stage 5 (`FN-06`): 30 blind, randomized pairwise comparisons** between the RLHF baseline and `kv_high_burstiness` on `Qwen3-8B`:
+
+* **Sentence Flow (`PASS`):** `13` vs. `7` (`65.0%` on decisive pairs). The prose genuinely flowed better.
+* **Specificity (`FAIL`):** `9` vs. `13` (`40.9%`).
+* **Overall Naturalness (`FAIL`):** **`11` vs. `11` (`50.0%`, `8` ties)**, missing our preregistered `65%` bar.
+
+Even worse, extreme burstiness (`0.75` on one prompt) produced choppy, slogan-like sentences that the blind rater rejected across all three dimensions.
+
+---
+
+## So What?
+
+**Goodhart's Law applies directly to AI writing evals:** when a benchmark optimizes for "low cliché count + high sentence variance," the model can hit both targets while still feeling unnatural to a human reader.
+
+* **What changes for builders:** Never ship an alignment or style intervention on automated proxy counters alone. Always pair proxy metrics with a blind human sanity check and a reasoning guardrail (`GSM8K-50`).
+* **Where this goes next:** This exact finding drove `writing-alignment-bench`, shifting the target from banning surface buzzwords to measuring **intent preservation and revision rounds** across multi-turn edits.

@@ -10,8 +10,8 @@ import SieveDiagram from "../components/SieveDiagram.astro";
     <p class="kicker">Shipped Evidence Portfolio</p>
     <h1>Work</h1>
     <p class="lead">
-      Every repository here is structured around four lenses:
-      <span class="dim">why the problem matters, how the mechanism works, what the evidence showed, and what changes because of it.</span>
+      Every public system here is broken down in plain English across four questions:
+      <span class="dim">why it matters, how the mechanism works, what actually broke or held up, and what changes because of it.</span>
     </p>
   </section>
 
@@ -29,22 +29,50 @@ import SieveDiagram from "../components/SieveDiagram.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Intuition</span>
-          <span>RLHF makes models polite and helpful, but compresses their prose into repetitive corporate templates. Can we recover natural cadence without breaking math reasoning (GSM8K-50)?</span>
+          <span>Training LLMs to be polite makes them sound like the same corporate robot ("delve", "moreover"). Can we bring back natural human rhythm without breaking the model's math brain (GSM8K-50)?</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Mechanism</span>
-          <span>Benchmarks decoding physics (Temperature, Min-P, Logit Bias), in-context steering (KV), fast weights (In-Place-TTT), and slow adapters (QLoRA + DPO-286 with entropy/cliche regularizers).</span>
+          <span>Tests 4 interventions side-by-side: output knobs (Temperature, Min-P, Logit Bias), few-shot prompt steering (KV), fast test-time tweaks (In-Place-TTT), and slow weight updates (QLoRA + DPO-286).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>49/49 pytest green. On Qwen3-8B, KV steering cut clichés ~75.6% at &lt;= 1/50 GSM8K drop, while DPO-286 broke math (-3/50, FN-04) or collapsed MATTR-50 (0.722) and neither transferred to Mistral-7B (FN-05).</span>
+          <span>49/49 pytest green. Prompt steering cut cliches 75.6% on Qwen3-8B while keeping math intact (&lt;= 1/50 drop). Meanwhile, DPO-286 broke math (-3/50, FN-04) or collapsed word variety (0.722), and neither transferred to Mistral-7B (FN-05).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">So What?</span>
-          <span>A 30-pair blind human check (FN-06) proved automated counters can lie (Goodhart's Law): Sentence Flow rose to 65.0%, yet Naturalness split 50/50 (failing the 65% gate) and Specificity stayed 40.9%.</span>
+          <span>A 30-pair blind human eval (FN-06) caught Goodhart's Law red-handed: Sentence Flow improved to 65.0%, yet blind Naturalness still split 50/50 (failing our 65% gate). Automated style counters alone cannot verify human reading quality.</span>
         </div>
       </div>
       <RlhfChart />
+    </article>
+
+    <article class="work-item" id="tailbench">
+      <div class="work-header">
+        <div>
+          <span class="tag">Risk &amp; Calibration · v0.3.0</span>
+          <h2>tailbench</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Intuition</span>
+          <span>Most models look smart on a boring Tuesday. Tailbench is a wind tunnel for rare extremes (market crashes, regime flips, and noisy betting edges) where textbook averages snap.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Mechanism</span>
+          <span>Combines a 4-season Premier League Poisson/Dixon-Coles benchmark (1,520 matches, fixed 1-unit vs. compounded Kelly betting) with a multi-asset SPY/QQQ/TLT/GLD crash suite (EWMA Student-t VaR, 300-seed synthetic regime lab, 50k-path 5-day block bootstrap).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>In 2022, a textbook Normal VaR model broke 15/251 days, while EWMA + Student-t broke 3/251 with zero clustered wipeouts (p_cc = 0.9214). On football odds, Pinnacle beat our model (0.5566 vs. 0.5744 Brier), and aggressive Kelly sizing lost money (-10.47% PSC) where flat stakes stayed noisy.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">So What?</span>
+          <span>Proves three painful truths with numbers: backward tests lie (10k random SPY rules collapsed out-of-sample), over-betting shaky edges wrecks bankrolls, and safety nets flip mid-storm (SPY/TLT correlation swung -0.3510 to +0.0848 in 2022).</span>
+        </div>
+      </div>
     </article>
 
     <article class="work-item" id="sieve">
@@ -58,19 +86,19 @@ import SieveDiagram from "../components/SieveDiagram.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Intuition</span>
-          <span>Comparing STEM exam PDFs sounds like a 10-line text diff, until variable swaps (x^2 vs. t^2) and identical-prompt / different-graph traps fool raw string matching.</span>
+          <span>Comparing STEM exam PDFs looks like a 10-line text diff until swapped variables (x^2 vs. t^2) and identical-prompt / different-graph traps fool raw string matching.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Mechanism</span>
-          <span>Cross-doc boilerplate pruning, Unicode math normalization + alpha-renaming, TF-IDF cosine, and a 64-bit Pillow dHash veto (DIAGRAM_CONFLICT) via PyMuPDF.</span>
+          <span>Cross-doc boilerplate pruning, Unicode math normalization + alpha-renaming, TF-IDF cosine, and a 64-bit Pillow dHash visual veto (DIAGRAM_CONFLICT) built on PyMuPDF.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>14/14 pytest, 0 ruff. On a controlled 6-PDF synthetic suite, reached F1=1.000 at 22.55 ms/page with 0 boilerplate/diagram false positives (vs. 0.286 raw TF-IDF).</span>
+          <span>14/14 pytest, 0 ruff. Hit F1 = 1.000 on a controlled 6-PDF trap suite at 22.55 ms/page with zero boilerplate or diagram false positives (vs. 0.286 raw TF-IDF).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">So What?</span>
-          <span>Fixes base-level structural traps offline for $0 before an LLM ever sees the document, preventing downstream Vision-LLM hallucinations.</span>
+          <span>Catches structural PDF traps offline for $0 before an LLM ever sees the document, stopping downstream Vision-LLM hallucinations before they start.</span>
         </div>
       </div>
       <SieveDiagram />
@@ -87,19 +115,19 @@ import SieveDiagram from "../components/SieveDiagram.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Intuition</span>
-          <span>Satellite Earth-observation layers (CO2, night lights, canopy, SST, precipitation) are almost exclusively visual. Sonification lets users explore spatial data by ear.</span>
+          <span>NASA climate data (CO2 plumes, night lights, canopy height, ocean currents) is locked behind visual charts. Spadio turns real satellite pixels into live music so anyone can hear a changing planet.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Mechanism</span>
-          <span>Maps raster Earth imagery pixels in real time across 2D and 3D Three.js/WebGL globe views into synthesized Web Audio API soundscapes with spoken narration and keyboard controls.</span>
+          <span>A 3-stage browser pipeline (analyzer -&gt; mapping -&gt; Web Audio synth) scans pixels into pentatonic pitches and stereo ear placement across 2D regional maps and a teammate-integrated Three.js 3D globe, with spoken narration and full keyboard controls.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Shipped browser prototype with WCAG AAA accessibility focus and 15 passing unit tests.</span>
+          <span>Live GitHub Pages prototype built with Team Smooth Butter, 15 passing unit tests, and WCAG-focused keyboard-first navigation.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">So What?</span>
-          <span>Turns multi-layer scientific imagery into an interactive, zero-install exploratory tool usable by both visual and non-visual audiences.</span>
+          <span>Turns static satellite imagery into an interactive, zero-install exploratory tool usable by both visual and blind/low-vision audiences.</span>
         </div>
       </div>
     </article>
@@ -115,11 +143,11 @@ import SieveDiagram from "../components/SieveDiagram.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Intuition</span>
-          <span>Practice exams drift out of sync when print PDFs, answer keys, and timed web runners are maintained separately.</span>
+          <span>Practice exams drift out of sync the moment print PDFs, answer keys, and timed browser quizzes are maintained in separate places.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Mechanism</span>
-          <span>Single Pydantic v2 YAML schema compiling 1/2-column ReportLab print PDFs, zero-CDN offline HTML timed runners with Web Audio chimes, and stateless mastery-streak triage.</span>
+          <span>One Pydantic v2 YAML schema compiles both paper-faithful ReportLab print PDFs and a zero-CDN offline HTML timed runner with Web Audio chimes and mastery-streak triage.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
@@ -127,7 +155,7 @@ import SieveDiagram from "../components/SieveDiagram.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">So What?</span>
-          <span>One deterministic source file produces both paper-faithful print layouts and offline browser practice with zero external server dependency.</span>
+          <span>Single source of truth from YAML to print and offline browser practice, with zero external server dependency.</span>
         </div>
       </div>
     </article>

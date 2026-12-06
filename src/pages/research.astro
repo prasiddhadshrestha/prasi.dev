@@ -1,0 +1,70 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Research & Failure Logs | prasi.dev" active="research">
+  <section class="section">
+    <p class="kicker">Hypotheses &amp; Honest Failure Nodes</p>
+    <h1>Research</h1>
+    <p class="lead">
+      Every benchmark I ship tracks what broke alongside what worked:
+      <span class="dim">explicit baselines, preregistered guardrails, and documented failure nodes (FN-XX).</span>
+    </p>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <article class="work-item">
+      <div class="work-header">
+        <div>
+          <span class="tag">Track 1 · LLM Post-Training &amp; Evals</span>
+          <h2>rlhf-mode-collapse-bench (FN-01 to FN-06)</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">FN-02</span>
+          <span>Gentle In-Place-TTT (1 to 3 steps @ 5e-5 without meta-initialization) failed to beat baseline style and nudged sampled GSM8K-50 down (56.7% -&gt; 54.0%).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">FN-04</span>
+          <span>Scaling DPO-286 with combined entropy + cliche regularizers cut cliches 46.7% on Qwen3-4B, but tripped our GSM8K-50 guardrail (-3/50) and collapsed Qwen3-8B MATTR-50 to 0.722.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">FN-05</span>
+          <span>Cross-family generalization failed on Mistral-7B-Instruct-v0.3: KV steering dropped GSM8K-50 (-7/50) and off-policy DPO-286 collapsed it (-17/50).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">FN-06</span>
+          <span>Blind 30-pair human eval on Qwen3-8B split 11 vs. 11 (50.0% Naturalness, failing 65% gate) even though Sentence Flow hit 65.0%, exposing a Goodhart gap.</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="work-item">
+      <div class="work-header">
+        <div>
+          <span class="tag">Track 2 · Tail Risk &amp; Calibration</span>
+          <h2>tailbench (FN-01 to FN-03)</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">FN-01</span>
+          <span>Freezing prior-season Premier League ratings completely missed 24/25 reality (Liverpool predicted 75.7 pts vs. 84 actual; Forest 37.9 vs. 65; promoted teams defaulted to 1.0 -&gt; 48.9 pts vs. 12 to 25 actual).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">FN-02</span>
+          <span>Over-anchoring shrinkage (shrink_k = 8.0) degraded Brier score to 0.6062 vs. 0.5839 once calibrated back to shrink_k = 2.5 with historical promoted-team priors.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">FN-03</span>
+          <span>Mixing flat-stake and compounded Kelly returns in one metric hid why aggressive sizing lost (-10.47% PSC, -3.14% B365) even when noisy fixed-unit ROI looked positive (+2.43% / +9.25%).</span>
+        </div>
+      </div>
+    </article>
+  </section>
+</BaseLayout>

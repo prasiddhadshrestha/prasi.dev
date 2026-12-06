@@ -1,0 +1,38 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const notes = (await getCollection("notes")).sort((a, b) =>
+  b.data.date.localeCompare(a.data.date)
+);
+---
+
+<BaseLayout title="Field Notes | prasi.dev" active="notes">
+  <section class="section">
+    <p class="kicker">Plain-English Engineering Investigations</p>
+    <h1>Field Notes</h1>
+    <p class="lead">
+      Short writeups built straight from live repos and failure logs:
+      <span class="dim">intuition first, what broke, what the numbers showed, and what actually changes.</span>
+    </p>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <div class="grid-2">
+      {
+        notes.map((note) => (
+          <a class="card" href={`/notes/${note.id}`}>
+            <div>
+              <span class="tag">{note.data.tag} · {note.data.readTime}</span>
+              <h3>{note.data.title}</h3>
+              <p>{note.data.summary}</p>
+            </div>
+            <span class="meta">{note.data.repo} -&gt;</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

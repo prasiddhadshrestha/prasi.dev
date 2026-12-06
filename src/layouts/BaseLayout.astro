@@ -4,12 +4,12 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
-  active?: "home" | "work" | "now" | "about";
+  active?: "home" | "work" | "research" | "notes" | "now" | "about";
 }
 
 const {
   title = "Prasiddha Das Shrestha | prasi.dev",
-  description = "AI Engineering & Systems Builder. Investigating where intelligent systems fail, building reproducible benchmarks, and explaining what the evidence changes.",
+  description = "I build systems that measure and reduce AI failure. Reproducible evals, deterministic guardrails, and statistical benchmarks. CS @ Knox '29.",
   active = "home",
 } = Astro.props;
 ---
@@ -39,6 +39,8 @@ const {
         <nav class="nav">
           <a href="/" class={active === "home" ? "active" : ""}>Home</a>
           <a href="/work" class={active === "work" ? "active" : ""}>Work</a>
+          <a href="/research" class={active === "research" ? "active" : ""}>Research</a>
+          <a href="/notes" class={active === "notes" ? "active" : ""}>Notes</a>
           <a href="/now" class={active === "now" ? "active" : ""}>Now</a>
           <a href="/about" class={active === "about" ? "active" : ""}>About</a>
           <button class="theme-btn" id="theme-toggle" type="button">Theme</button>
@@ -53,8 +55,9 @@ const {
         <span>Prasiddha Das Shrestha · CS @ Knox '29</span>
         <div class="footer-links">
           <a href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="/work">Evidence</a>
-          <a href="/now">Now</a>
+          <a href="/work">Work</a>
+          <a href="/notes">Notes</a>
+          <a href="/research">Research</a>
         </div>
       </footer>
     </div>
