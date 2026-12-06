@@ -6,7 +6,7 @@
   </div>
   <div class="controls-grid">
     <label class="slider-label">
-      <span>Intervention Entry: <strong id="qwen-tier-name">KV High Burstiness (Cohort: Qwen3-8B)</strong></span>
+      <span>Cohort Entry: <strong id="qwen-tier-name">KV High Burstiness (8B)</strong></span>
       <input type="range" id="qwen-tier-slider" min="0" max="4" step="1" value="4" />
     </label>
     <div class="readout-bar" id="qwen-verdict" style="margin-bottom:0; align-self:end;"></div>
@@ -21,7 +21,7 @@
 
   const TIERS = [
     {
-      name: "Instruct Baseline (Cohort: Qwen3-4B)",
+      name: "Instruct Baseline (Qwen3-4B)",
       short: "4B: Instruct",
       burstiness: 0.284,
       cliches: 3.03,
@@ -29,7 +29,7 @@
       verdict: "RLHF default had roughly half the burstiness of Base (0.541).",
     },
     {
-      name: "Decoding Min-P T=1.1 (Cohort: Qwen3-4B)",
+      name: "Min-P T=1.1 (Qwen3-4B)",
       short: "4B: Min-P",
       burstiness: 0.279,
       cliches: 2.58,
@@ -37,7 +37,7 @@
       verdict: "Sampling knobs hit ~0.28 ceiling on burstiness.",
     },
     {
-      name: "Logit Bias -3.0 (Cohort: Qwen3-4B)",
+      name: "Logit Bias -3.0 (Qwen3-4B)",
       short: "4B: Logit Bias",
       burstiness: 0.281,
       cliches: 2.67,
@@ -45,7 +45,7 @@
       verdict: "Swapped synonyms while keeping uniform sentence cadence.",
     },
     {
-      name: "DPO-286 Regularized (Cohort: Qwen3-4B)",
+      name: "DPO-286 Regularized (Qwen3-4B)",
       short: "4B: DPO-286",
       burstiness: 0.292,
       cliches: 6.64,
@@ -53,7 +53,7 @@
       verdict: "Cut cliches 46.7% vs. 4B baseline, but dropped GSM8K-50 (-3/50).",
     },
     {
-      name: "KV High Burstiness (Cohort: Qwen3-8B)",
+      name: "KV High Burstiness (Qwen3-8B)",
       short: "8B: KV Prompt",
       burstiness: 0.325,
       cliches: 2.63,

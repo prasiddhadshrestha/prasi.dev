@@ -3,6 +3,7 @@
   <div class="provenance-bar">
     <span class="prov-pill">Synthetic: Precomputed 300-Seed Runs</span>
     <span class="prov-pill">Regime: 1% -&gt; 3% -&gt; 1% Vol + 3 Spikes</span>
+    <span class="prov-pill">Dashed Line: 15.0 Nominal Breaks</span>
   </div>
   <div class="controls-grid">
     <label class="slider-label">
@@ -96,10 +97,6 @@
           y: "breaks",
           fill: (d) => (d.selected === "Selected" ? "var(--accent)" : "var(--border-strong)"),
         }),
-        Plot.text(
-          [{ x: "0.97", y: 16.5, txt: "Nominal target (15.0)" }],
-          { x: "x", y: "y", text: "txt", fill: "var(--muted)" }
-        ),
       ],
     });
     host.replaceChildren(plot);

@@ -472,6 +472,21 @@ h2 {
   height: auto;
 }
 
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0.6rem 1rem;
+    gap: 0.5rem;
+  }
+  .nav {
+    gap: 0.65rem;
+    font-size: 0.74rem;
+  }
+  .plot-host svg {
+    min-width: 540px;
+    max-width: none;
+  }
+}
+
 .controls-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
