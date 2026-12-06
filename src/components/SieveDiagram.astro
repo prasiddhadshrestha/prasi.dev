@@ -1,0 +1,38 @@
+<div class="diagram-box" aria-label="Sieve deterministic PDF comparison pipeline">
+  <div class="diagram-caption">Pipeline Schematic (Zero-LLM Deterministic Path)</div>
+  <svg viewBox="0 0 760 128" class="cad-svg" role="img">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="currentColor" opacity="0.6" />
+      </marker>
+    </defs>
+    <!-- Nodes -->
+    <rect x="8" y="28" width="122" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="69" y="51" text-anchor="middle" class="svg-title">1. PDF Pages</text>
+    <text x="69" y="68" text-anchor="middle" class="svg-sub">PyMuPDF + OCR flag</text>
+
+    <line x1="130" y1="55" x2="156" y2="55" stroke="currentColor" stroke-opacity="0.55" marker-end="url(#arrow)" />
+
+    <rect x="160" y="28" width="132" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="226" y="51" text-anchor="middle" class="svg-title">2. Boilerplate</text>
+    <text x="226" y="68" text-anchor="middle" class="svg-sub">Strip headers/logos</text>
+
+    <line x1="292" y1="55" x2="318" y2="55" stroke="currentColor" stroke-opacity="0.55" marker-end="url(#arrow)" />
+
+    <rect x="322" y="28" width="136" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="390" y="51" text-anchor="middle" class="svg-title">3. Alpha-Rename</text>
+    <text x="390" y="68" text-anchor="middle" class="svg-sub">x^2, t^2 -> v0^2</text>
+
+    <line x1="458" y1="55" x2="484" y2="55" stroke="currentColor" stroke-opacity="0.55" marker-end="url(#arrow)" />
+
+    <rect x="488" y="28" width="142" height="54" rx="2" fill="var(--bg)" stroke="var(--accent)" />
+    <text x="559" y="51" text-anchor="middle" class="svg-title">4. dHash Veto</text>
+    <text x="559" y="68" text-anchor="middle" class="svg-sub">64-bit diagram guard</text>
+
+    <line x1="630" y1="55" x2="654" y2="55" stroke="currentColor" stroke-opacity="0.55" marker-end="url(#arrow)" />
+
+    <rect x="658" y="28" width="94" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="705" y="51" text-anchor="middle" class="svg-title">Verified</text>
+    <text x="705" y="68" text-anchor="middle" class="svg-accent">22.55 ms/pg</text>
+  </svg>
+</div>

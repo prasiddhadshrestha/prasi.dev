@@ -1,0 +1,55 @@
+<div class="diagram-box">
+  <div class="diagram-caption">Stage 5 Blind Human Eval (Qwen3-8B, N=30 Pairs, Goodhart Split)</div>
+  <div id="rlhf-plot" class="plot-host"></div>
+</div>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+
+  function renderRlhfPlot() {
+    const el = document.getElementById("rlhf-plot");
+    if (!el) return;
+    const data = [
+      { metric: "Sentence Flow (13/20)", pct: 65.0, status: "PASS" },
+      { metric: "Naturalness (11/22)", pct: 50.0, status: "FAIL" },
+      { metric: "Specificity (9/22)", pct: 40.91, status: "FAIL" },
+    ];
+    const plot = Plot.plot({
+      width: 640,
+      height: 165,
+      marginLeft: 165,
+      marginRight: 36,
+      marginTop: 14,
+      marginBottom: 30,
+      style: {
+        background: "transparent",
+        color: "var(--text)",
+        fontFamily: "var(--mono)",
+        fontSize: "11px",
+      },
+      x: { domain: [0, 100], label: "Decisive Human Preference (%)", grid: true },
+      y: { label: null },
+      marks: [
+        Plot.barX(data, {
+          x: "pct",
+          y: "metric",
+          fill: (d) => (d.status === "PASS" ? "var(--text)" : "var(--accent)"),
+          fillOpacity: 0.88,
+          rx: 2,
+        }),
+        Plot.ruleX([65], { stroke: "var(--accent)", strokeDasharray: "4,3", strokeWidth: 1.5 }),
+        Plot.text(data, {
+          x: "pct",
+          y: "metric",
+          text: (d) => `${d.pct}% (${d.status})`,
+          dx: 6,
+          textAnchor: "start",
+          fill: "var(--text)",
+        }),
+      ],
+    });
+    el.replaceChildren(plot);
+  }
+
+  renderRlhfPlot();
+</script>

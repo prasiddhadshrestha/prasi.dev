@@ -1,0 +1,74 @@
+<div class="diagram-box" id="jevons-lab">
+  <div class="diagram-caption">Interactive Model: Jevons Rebound Sensitivity (Layer B Analytical Explorer)</div>
+  <div class="controls-grid">
+    <label class="slider-label">
+      <span>Engineering Energy Ratio (r_e = e1/e0): <strong id="re-val">0.40</strong></span>
+      <input type="range" id="re-slider" min="0.20" max="1.00" step="0.05" value="0.40" />
+    </label>
+    <label class="slider-label">
+      <span>Effective Price Ratio (p1/p0): <strong id="p-val">0.40</strong></span>
+      <input type="range" id="p-slider" min="0.20" max="1.00" step="0.05" value="0.40" />
+    </label>
+  </div>
+  <div class="readout-bar" id="jevons-readout"></div>
+  <div id="jevons-plot" class="plot-host"></div>
+</div>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+
+  function updateJevons() {
+    const reInput = document.getElementById("re-slider") as HTMLInputElement | null;
+    const pInput = document.getElementById("p-slider") as HTMLInputElement | null;
+    const reVal = document.getElementById("re-val");
+    const pVal = document.getElementById("p-val");
+    const readout = document.getElementById("jevons-readout");
+    const host = document.getElementById("jevons-plot");
+    if (!reInput || !pInput || !reVal || !pVal || !readout || !host) return;
+
+    const r = parseFloat(reInput.value);
+    const p = parseFloat(pInput.value);
+    reVal.textContent = r.toFixed(2);
+    pVal.textContent = p.toFixed(2);
+
+    const mStar = (1 / r).toFixed(2);
+    const epsStar = p < 1 ? (Math.log(1 / r) / Math.log(1 / p)).toFixed(2) : "inf";
+    readout.textContent = `Break-even demand multiplier m* = ${mStar}x | Critical elasticity eps* = ${epsStar}`;
+
+    const curve = [];
+    for (let eps = 0; eps <= 2.45; eps += 0.05) {
+      const ratio = r * Math.pow(p, -eps);
+      curve.push({ eps: Number(eps.toFixed(2)), energyRatio: Number(ratio.toFixed(3)) });
+    }
+
+    const plot = Plot.plot({
+      width: 640,
+      height: 210,
+      marginLeft: 48,
+      marginRight: 20,
+      marginTop: 28,
+      marginBottom: 34,
+      style: {
+        background: "transparent",
+        color: "var(--text)",
+        fontFamily: "var(--mono)",
+        fontSize: "11px",
+      },
+      x: { label: "Demand Price Elasticity (epsilon)", domain: [0, 2.4], grid: true },
+      y: { label: "Aggregate Energy (E1 / E0)", domain: [0, 3.0], grid: true },
+      marks: [
+        Plot.ruleY([1.0], { stroke: "var(--accent)", strokeDasharray: "4,3", strokeWidth: 1.5 }),
+        Plot.line(curve, { x: "eps", y: "energyRatio", stroke: "var(--text)", strokeWidth: 2, clip: true }),
+        Plot.text(
+          [{ eps: 0.08, y: 1.09, txt: "E1/E0 = 1.0 (Rebound Threshold)" }],
+          { x: "eps", y: "y", text: "txt", textAnchor: "start", fill: "var(--accent)" }
+        ),
+      ],
+    });
+    host.replaceChildren(plot);
+  }
+
+  document.getElementById("re-slider")?.addEventListener("input", updateJevons);
+  document.getElementById("p-slider")?.addEventListener("input", updateJevons);
+  updateJevons();
+</script>
