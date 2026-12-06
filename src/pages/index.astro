@@ -1,6 +1,5 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import EvidenceStage from "../components/EvidenceStage.astro";
 ---
 
 <BaseLayout active="home">
@@ -37,8 +36,17 @@ import EvidenceStage from "../components/EvidenceStage.astro";
   <div class="hatch"></div>
 
   <section class="section">
-    <p class="kicker">Interactive Evidence Stage · Primary Research</p>
-    <EvidenceStage />
+    <p class="kicker">Featured Investigation · Goodhart's Law in Style Evals</p>
+    <a class="featured-box" href="/notes/rlhf-goodhart-gap">
+      <div class="featured-top">
+        <span class="tag">rlhf-mode-collapse-bench · v0.3.0 · Qwen3-8B</span>
+        <span class="meta">Read Field Note 01 -&gt;</span>
+      </div>
+      <h2>When automated metrics said AI writing improved, blind human readers split 11-11.</h2>
+      <p>
+        Token-matched KV steering cut cliché frequency by <strong>75.6%</strong> and reached <strong>65.0%</strong> on Sentence Flow (<code>13/20</code> decisive pairs, <code>10</code> ties), yet blind Naturalness split <strong>11 vs. 11</strong> (<code>50.0%</code>, <code>8</code> ties) and missed our <code>65%</code> operational gate.
+      </p>
+    </a>
   </section>
 
   <div class="hatch"></div>
