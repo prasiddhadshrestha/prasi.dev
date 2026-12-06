@@ -796,3 +796,21 @@ h2 {
     align-items: flex-start;
   }
 }
+
+/* Sieve signal pulse */
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.flow-line {
+  stroke-dasharray: 4 3;
+  animation: dashFlow 0.9s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-line {
+    animation: none;
+  }
+}

@@ -1,0 +1,113 @@
+<div class="diagram-box" id="tailbench-lab">
+  <div class="diagram-caption">Interactive Lab: EWMA Memory Speed vs. Crash Lag (300-Seed Synthetic Regime)</div>
+  <div class="controls-grid">
+    <label class="slider-label">
+      <span>EWMA Decay (<strong id="tb-lambda-val">lambda = 0.94</strong>)</span>
+      <input type="range" id="tb-lambda-slider" min="0" max="3" step="1" value="1" />
+    </label>
+    <div class="readout-bar" id="tb-tradeoff" style="margin-bottom:0; align-self:end;"></div>
+  </div>
+  <div class="readout-bar" id="tb-readout"></div>
+  <div id="tb-plot" class="plot-host"></div>
+</div>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+
+  const LAMBDAS = [
+    {
+      label: "lambda = 0.80 (Jumpy)",
+      short: "0.80",
+      breaks: 33.92,
+      detectDays: 3.8,
+      recoverDays: 8.4,
+      note: "Spots storms in 3.8d, but panics (+1.20% overshoot on single fakeout spikes).",
+    },
+    {
+      label: "lambda = 0.94 (RiskMetrics)",
+      short: "0.94",
+      breaks: 22.04,
+      detectDays: 9.6,
+      recoverDays: 29.9,
+      note: "Balanced middle ground (+0.46% spike overshoot; survived 2022 at 3/251 breaks w/ Student-t).",
+    },
+    {
+      label: "lambda = 0.97 (Steady)",
+      short: "0.97",
+      breaks: 20.37,
+      detectDays: 17.4,
+      recoverDays: 60.6,
+      note: "Lowest total breaks (20.37) and calmest on fakeouts (+0.25%), slower storm wakeup.",
+    },
+    {
+      label: "lambda = 0.99 (Sleepy)",
+      short: "0.99",
+      breaks: 22.03,
+      detectDays: 48.5,
+      recoverDays: 184.3,
+      note: "Takes 48.5d to wake up in a storm and 184.3d to recover (0.93 clustered n11 breaks).",
+    },
+  ];
+
+  function updateTailbenchLab() {
+    const slider = document.getElementById("tb-lambda-slider") as HTMLInputElement | null;
+    const val = document.getElementById("tb-lambda-val");
+    const tradeoff = document.getElementById("tb-tradeoff");
+    const readout = document.getElementById("tb-readout");
+    const host = document.getElementById("tb-plot");
+    if (!slider || !val || !tradeoff || !readout || !host) return;
+
+    const idx = Math.max(0, Math.min(LAMBDAS.length - 1, parseInt(slider.value, 10) || 0));
+    const cur = LAMBDAS[idx];
+    val.textContent = cur.label;
+    tradeoff.textContent = `Storm detect: ${cur.detectDays}d | Calm recover: ${cur.recoverDays}d`;
+    readout.textContent = `Mean 99% VaR breaks (target 15.0): ${cur.breaks} | ${cur.note}`;
+
+    const rows = LAMBDAS.map((r, i) => ({
+      short: r.short,
+      breaks: r.breaks,
+      selected: i === idx ? "Selected" : "Other",
+    }));
+
+    const plot = Plot.plot({
+      width: 640,
+      height: 185,
+      marginLeft: 54,
+      marginRight: 20,
+      marginTop: 22,
+      marginBottom: 32,
+      style: {
+        background: "transparent",
+        color: "var(--text)",
+        fontFamily: "var(--mono)",
+        fontSize: "10.5px",
+      },
+      x: { label: "EWMA Decay Speed (lambda)", domain: rows.map((r) => r.short) },
+      y: { label: "Mean 99% VaR Breaks", domain: [0, 38], grid: true },
+      marks: [
+        Plot.ruleY([15.0], { stroke: "var(--muted)", strokeDasharray: "4,3", strokeWidth: 1.2 }),
+        Plot.barY(rows, {
+          x: "short",
+          y: "breaks",
+          fill: (d) => (d.selected === "Selected" ? "var(--accent)" : "var(--border-strong)"),
+        }),
+        Plot.text(
+          [{ x: "0.97", y: 16.5, txt: "Nominal target (15.0)" }],
+          { x: "x", y: "y", text: "txt", fill: "var(--muted)" }
+        ),
+      ],
+    });
+    host.replaceChildren(plot);
+  }
+
+  function initTailbenchLab() {
+    const slider = document.getElementById("tb-lambda-slider");
+    if (!slider) return;
+    slider.removeEventListener("input", updateTailbenchLab);
+    slider.addEventListener("input", updateTailbenchLab);
+    updateTailbenchLab();
+  }
+
+  document.addEventListener("astro:page-load", initTailbenchLab);
+  initTailbenchLab();
+</script>
