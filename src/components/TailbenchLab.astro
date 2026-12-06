@@ -1,14 +1,19 @@
 <div class="diagram-box" id="tailbench-lab">
-  <div class="diagram-caption">Interactive Lab: EWMA Memory Speed vs. Crash Lag (300-Seed Synthetic Regime)</div>
+  <div class="diagram-caption">Precomputed Synthetic Scenario Explorer: EWMA Decay Speed (300 Seeds)</div>
+  <div class="provenance-bar">
+    <span class="prov-pill">Synthetic: Precomputed 300-Seed Runs</span>
+    <span class="prov-pill">Regime: 1% -&gt; 3% -&gt; 1% Vol + 3 Spikes</span>
+  </div>
   <div class="controls-grid">
     <label class="slider-label">
-      <span>EWMA Decay (<strong id="tb-lambda-val">lambda = 0.94</strong>)</span>
+      <span>EWMA Decay (<strong id="tb-lambda-val">lambda = 0.94 (RiskMetrics)</strong>)</span>
       <input type="range" id="tb-lambda-slider" min="0" max="3" step="1" value="1" />
     </label>
     <div class="readout-bar" id="tb-tradeoff" style="margin-bottom:0; align-self:end;"></div>
   </div>
   <div class="readout-bar" id="tb-readout"></div>
   <div id="tb-plot" class="plot-host"></div>
+  <p class="lab-note">Boundary: Displays precomputed results from a controlled 300-seed synthetic regime; does not execute live Monte Carlo in the browser.</p>
 </div>
 
 <script>
@@ -16,12 +21,12 @@
 
   const LAMBDAS = [
     {
-      label: "lambda = 0.80 (Jumpy)",
+      label: "lambda = 0.80 (Fast)",
       short: "0.80",
       breaks: 33.92,
       detectDays: 3.8,
       recoverDays: 8.4,
-      note: "Spots storms in 3.8d, but panics (+1.20% overshoot on single fakeout spikes).",
+      note: "Spots storms in 3.8d, but overshoots +1.20% on single-day spikes.",
     },
     {
       label: "lambda = 0.94 (RiskMetrics)",
@@ -29,7 +34,7 @@
       breaks: 22.04,
       detectDays: 9.6,
       recoverDays: 29.9,
-      note: "Balanced middle ground (+0.46% spike overshoot; survived 2022 at 3/251 breaks w/ Student-t).",
+      note: "Balanced tradeoff (+0.46% spike overshoot).",
     },
     {
       label: "lambda = 0.97 (Steady)",
@@ -37,15 +42,15 @@
       breaks: 20.37,
       detectDays: 17.4,
       recoverDays: 60.6,
-      note: "Lowest total breaks (20.37) and calmest on fakeouts (+0.25%), slower storm wakeup.",
+      note: "Lowest mean breaks (20.37) and calmest on spikes (+0.25%), slower wakeup.",
     },
     {
-      label: "lambda = 0.99 (Sleepy)",
+      label: "lambda = 0.99 (Slow)",
       short: "0.99",
       breaks: 22.03,
       detectDays: 48.5,
       recoverDays: 184.3,
-      note: "Takes 48.5d to wake up in a storm and 184.3d to recover (0.93 clustered n11 breaks).",
+      note: "48.5d detection lag and 184.3d recovery (0.93 clustered n11 breaks).",
     },
   ];
 
@@ -61,7 +66,7 @@
     const cur = LAMBDAS[idx];
     val.textContent = cur.label;
     tradeoff.textContent = `Storm detect: ${cur.detectDays}d | Calm recover: ${cur.recoverDays}d`;
-    readout.textContent = `Mean 99% VaR breaks (target 15.0): ${cur.breaks} | ${cur.note}`;
+    readout.textContent = `Mean 99% VaR breaks (nominal target 15.0): ${cur.breaks} | ${cur.note}`;
 
     const rows = LAMBDAS.map((r, i) => ({
       short: r.short,

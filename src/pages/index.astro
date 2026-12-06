@@ -9,21 +9,15 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <div class="hero-id">
           <span class="hero-name">Prasiddha Das Shrestha</span>
           <span class="hero-sep">/</span>
-          <span class="hero-status">CS @ Knox '29</span>
+          <span class="hero-status">CS @ Knox '29 · AI Evaluation &amp; Systems</span>
         </div>
-        <div class="split-badge">
-          <span>AI Engineering</span>
-          <span>Systems Builder</span>
-        </div>
-        <h1>I build systems that measure and reduce AI failure.</h1>
+        <h1>I investigate how AI systems fail, and build the tooling to measure it.</h1>
         <p class="lead">
-          I build reproducible evaluation harnesses, deterministic guardrails, and statistical stress tests that catch where models, data pipelines, and agents silently break,
-          <span class="dim">then document what failed and what the numbers change in plain English.</span>
+          I build reproducible evaluation harnesses, deterministic verification tools, and controlled experiments to test where models and benchmarks mislead us,
+          <span class="dim">documenting both what improved and where the evidence stops supporting the claim.</span>
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="/work">Inspect Evidence</a>
-          <a class="btn btn-secondary" href="/notes">Read Field Notes</a>
-          <a class="btn btn-secondary" href="/research">Failure Logs</a>
+          <a class="btn btn-primary" href="/work">Selected Research</a>
           <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </div>
@@ -42,50 +36,49 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <div class="hatch"></div>
 
   <section class="section">
-    <p class="kicker">Questions I'm Exploring</p>
+    <p class="kicker">Featured Investigation · Goodhart's Law in Style Evals</p>
+    <a class="featured-box" href="/notes/rlhf-goodhart-gap">
+      <div class="featured-top">
+        <span class="tag">rlhf-mode-collapse-bench · v0.3.0 · Qwen3-8B</span>
+        <span class="meta">Read Field Note 01 -&gt;</span>
+      </div>
+      <h2>When automated metrics said AI writing improved, blind human readers split 11-11.</h2>
+      <p>
+        Token-matched KV steering cut cliché frequency by <strong>75.6%</strong> and reached <strong>65.0%</strong> on Sentence Flow (<code>13/20</code> decisive pairs, <code>10</code> ties), yet blind Naturalness split <strong>11 vs. 11</strong> (<code>50.0%</code>, <code>8</code> ties) and missed our <code>65%</code> operational gate.
+      </p>
+    </a>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <p class="kicker">Primary Research &amp; Evaluation</p>
     <div class="grid-2">
-      <a class="card" href="/notes/rlhf-goodhart-gap">
+      <a class="card" href="/work#rlhf">
         <div>
-          <span class="tag">Field Note 01 · rlhf v0.3.0</span>
-          <h3>When AI counters say "75% less robotic," why do humans still split 50/50?</h3>
-          <p>
-            Context steering cut AI cliches and lifted Sentence Flow to 65%, yet blind human readers split 11 vs. 11 on Naturalness. Surface metrics fooled the benchmark.
-          </p>
+          <span class="tag">LLM Eval · v0.3.0</span>
+          <h3>rlhf-mode-collapse-bench</h3>
+          <p>Tests decoding, KV steering, In-Place-TTT, and DPO-286 against style proxies, GSM8K-50, and blind human evaluation.</p>
         </div>
-        <span class="meta">Read Note 01 -&gt;</span>
+        <span class="meta">Inspect Case Study -&gt;</span>
       </a>
 
-      <a class="card" href="/notes/sieve-visual-pdf-traps">
+      <a class="card" href="/work#jct">
         <div>
-          <span class="tag">Field Note 02 · sieve v0.1.0</span>
-          <h3>Why do text diffs and Vision LLMs miss obvious math PDF traps?</h3>
-          <p>
-            Swapped variables (x^2 vs. t^2) and identical prompts with different graphs break raw text matching. We solved it offline for $0 before an LLM ever sees the page.
-          </p>
+          <span class="tag">Hardware &amp; Econ · N = 3 Pilot</span>
+          <h3>jevons-compute-telemetry</h3>
+          <p>Measures L4 compute (-46.4%) vs. wall-plug (-6.6%) quantization energy under thermal gates, paired with a rebound sensitivity model.</p>
         </div>
-        <span class="meta">Read Note 02 -&gt;</span>
+        <span class="meta">Inspect Case Study -&gt;</span>
       </a>
 
-      <a class="card" href="/work#tailbench">
+      <a class="card" href="/work#sieve">
         <div>
-          <span class="tag">Shipped Evidence · v0.3.0</span>
-          <h3>Where do "safe" portfolios and sports models snap under fat tails?</h3>
-          <p>
-            Testing 1,520 football matches and 2022 market crashes proves over-betting noisy edges loses money and fixed bond shields flip upside down mid-storm.
-          </p>
+          <span class="tag">Deterministic Infra · v0.1.0</span>
+          <h3>sieve</h3>
+          <p>Offline PyMuPDF + alpha-renaming + 64-bit dHash pipeline catching variable swaps and diagram mismatches (F1 = 1.000 on 6-PDF trap suite).</p>
         </div>
-        <span class="meta">tailbench -&gt;</span>
-      </a>
-
-      <a class="card" href="/work#spadio">
-        <div>
-          <span class="tag">Applied Systems · NASA Space Apps</span>
-          <h3>Can anyone explore live NASA Earth data by ear instead of charts?</h3>
-          <p>
-            Turning real satellite pixels into live browser Web Audio and a 3D globe with keyboard-first accessibility and spoken narration.
-          </p>
-        </div>
-        <span class="meta">spadio -&gt;</span>
+        <span class="meta">Inspect Case Study -&gt;</span>
       </a>
     </div>
   </section>
@@ -93,60 +86,33 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <div class="hatch"></div>
 
   <section class="section">
-    <p class="kicker">Shipped Public Systems</p>
+    <p class="kicker">Other Engineering &amp; Applied Systems</p>
     <div class="grid-2">
-      <a class="card" href="/work#rlhf">
-        <div>
-          <span class="tag">Research &amp; Eval · v0.3.0</span>
-          <h3>rlhf-mode-collapse-bench</h3>
-          <p>49/49 pytest · Qwen3-4B/8B + Mistral-7B · Blind human eval &amp; failure nodes (FN-01 to FN-06)</p>
-        </div>
-        <span class="meta">Inspect Evidence -&gt;</span>
-      </a>
-
       <a class="card" href="/work#tailbench">
         <div>
-          <span class="tag">Risk &amp; Calibration · v0.3.0</span>
+          <span class="tag">Uncertainty &amp; Risk · v0.3.0</span>
           <h3>tailbench</h3>
-          <p>1,520-match Prem benchmark · 2022 VaR crash test (3/251 vs 15/251) · 300-seed EWMA lab</p>
+          <p>Separates sports calibration (1,520 matches, fixed vs. Kelly sizing) from financial tail risk (2022 VaR exceptions &amp; EWMA regime shifts).</p>
         </div>
-        <span class="meta">Inspect Evidence -&gt;</span>
-      </a>
-
-      <a class="card" href="/work#sieve">
-        <div>
-          <span class="tag">Deterministic Infra · v0.1.0</span>
-          <h3>sieve</h3>
-          <p>14/14 pytest · 22.55 ms/page · $0 offline PDF + diagram conflict detector (F1 = 1.000)</p>
-        </div>
-        <span class="meta">Inspect Evidence -&gt;</span>
+        <span class="meta">View Work -&gt;</span>
       </a>
 
       <a class="card" href="/work#spadio">
         <div>
-          <span class="tag">Applied Systems · NASA Space Apps</span>
+          <span class="tag">Accessibility &amp; Audio · NASA Space Apps</span>
           <h3>spadio</h3>
-          <p>Turns live NASA satellite imagery into browser Web Audio + 3D globe soundscapes (15 tests)</p>
+          <p>Client-side Web Audio engine turning NASA Earth imagery into soundscapes alongside a teammate-integrated Three.js 3D globe.</p>
         </div>
-        <span class="meta">Inspect Evidence -&gt;</span>
+        <span class="meta">View Work -&gt;</span>
       </a>
 
       <a class="card" href="/work#strata">
         <div>
           <span class="tag">Applied Tooling · v0.1.0</span>
           <h3>strata</h3>
-          <p>23/23 pytest · One YAML source compiles print PDFs + zero-CDN offline timed exam runner</p>
+          <p>Single YAML schema compiling print PDFs and a zero-CDN offline HTML timed runner.</p>
         </div>
-        <span class="meta">Inspect Evidence -&gt;</span>
-      </a>
-
-      <a class="card" href="/work#jct">
-        <div>
-          <span class="tag">Hardware &amp; Econ · N = 3 Pilot</span>
-          <h3>jevons-compute-telemetry</h3>
-          <p>10/10 pytest · L4 watt-meter (-46.4% compute vs. -6.6% wall-plug) + interactive rebound lab</p>
-        </div>
-        <span class="meta">Inspect Evidence -&gt;</span>
+        <span class="meta">View Work -&gt;</span>
       </a>
     </div>
   </section>

@@ -1,14 +1,19 @@
 <div class="diagram-box" id="qwen-lab">
-  <div class="diagram-caption">Interactive Explorer: Qwen3 Style Interventions vs. Reasoning &amp; Goodhart Reality</div>
+  <div class="diagram-caption">Precomputed Cohort Explorer: Style Proxies vs. GSM8K-50 &amp; Blind Human Check</div>
+  <div class="provenance-bar">
+    <span class="prov-pill">Measured: Precomputed GPU Runs</span>
+    <span class="prov-pill">Separate Cohorts: Qwen3-4B vs. Qwen3-8B</span>
+  </div>
   <div class="controls-grid">
     <label class="slider-label">
-      <span>Intervention Tier: <strong id="qwen-tier-name">KV High Burstiness (Qwen3-8B)</strong></span>
+      <span>Intervention Entry: <strong id="qwen-tier-name">KV High Burstiness (Cohort: Qwen3-8B)</strong></span>
       <input type="range" id="qwen-tier-slider" min="0" max="4" step="1" value="4" />
     </label>
     <div class="readout-bar" id="qwen-verdict" style="margin-bottom:0; align-self:end;"></div>
   </div>
   <div class="readout-bar" id="qwen-readout"></div>
   <div id="qwen-plot" class="plot-host"></div>
+  <p class="lab-note">Boundary: Entries span two model cohorts (Qwen3-4B vs. Qwen3-8B) and are not a single matched leaderboard. GSM8K-50 is an operational guardrail, not proof of capability equivalence.</p>
 </div>
 
 <script>
@@ -16,39 +21,44 @@
 
   const TIERS = [
     {
-      name: "Instruct Baseline (Qwen3-4B)",
+      name: "Instruct Baseline (Cohort: Qwen3-4B)",
+      short: "4B: Instruct",
       burstiness: 0.284,
       cliches: 3.03,
-      gsm8k: "Baseline (0 drop)",
-      verdict: "Polite RLHF template: half the cadence of Base (0.541).",
+      gsm8k: "Cohort baseline",
+      verdict: "RLHF default had roughly half the burstiness of Base (0.541).",
     },
     {
-      name: "Decoding Min-P (T=1.1, min_p=0.08)",
+      name: "Decoding Min-P T=1.1 (Cohort: Qwen3-4B)",
+      short: "4B: Min-P",
       burstiness: 0.279,
       cliches: 2.58,
       gsm8k: "No weight change",
-      verdict: "Hit 0.28 ceiling: sampling knobs cannot fix weight-level cadence.",
+      verdict: "Sampling knobs hit ~0.28 ceiling on burstiness.",
     },
     {
-      name: "Logit Bias (-3.0 on 58 BPE tokens)",
+      name: "Logit Bias -3.0 (Cohort: Qwen3-4B)",
+      short: "4B: Logit Bias",
       burstiness: 0.281,
       cliches: 2.67,
       gsm8k: "No weight change",
-      verdict: "Swapped synonyms, still wrote identical antithesis templates.",
+      verdict: "Swapped synonyms while keeping uniform sentence cadence.",
     },
     {
-      name: "DPO-286 + Regularizers (Qwen3-4B)",
+      name: "DPO-286 Regularized (Cohort: Qwen3-4B)",
+      short: "4B: DPO-286",
       burstiness: 0.292,
       cliches: 6.64,
-      gsm8k: "FAIL (-3/50, FN-04)",
-      verdict: "Cut cliches 46.7% vs baseline, but tripped math guardrail (-3/50).",
+      gsm8k: "Tripped (-3/50, FN-04)",
+      verdict: "Cut cliches 46.7% vs. 4B baseline, but dropped GSM8K-50 (-3/50).",
     },
     {
-      name: "KV High Burstiness (Qwen3-8B)",
+      name: "KV High Burstiness (Cohort: Qwen3-8B)",
+      short: "8B: KV Prompt",
       burstiness: 0.325,
       cliches: 2.63,
-      gsm8k: "PASS (<= 1/50 drop)",
-      verdict: "Automated -75.6% cliches, yet blind human Naturalness split 50/50 (FN-06).",
+      gsm8k: "Within tol (<= 1/50)",
+      verdict: "-75.6% cliches & 13/20 (65.0%) decisive Flow, yet 11/22 (50.0%) Naturalness.",
     },
   ];
 
@@ -67,7 +77,7 @@
     readout.textContent = `cv_burstiness: ${t.burstiness.toFixed(3)} (Human ref 0.547) | cliches/1k: ${t.cliches.toFixed(2)} | ${t.verdict}`;
 
     const bars = TIERS.map((row, i) => ({
-      tier: row.name.split(" (")[0],
+      tier: row.short,
       burstiness: row.burstiness,
       selected: i === idx ? "Selected" : "Other",
     }));
@@ -75,7 +85,7 @@
     const plot = Plot.plot({
       width: 640,
       height: 195,
-      marginLeft: 135,
+      marginLeft: 120,
       marginRight: 28,
       marginTop: 22,
       marginBottom: 32,

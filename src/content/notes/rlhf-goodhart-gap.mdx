@@ -38,7 +38,7 @@ That left one surprisingly clean winner on automated metrics: **few-shot context
 
 Instead of mutating weights, we placed carefully chosen high-burstiness human prose examples inside the prompt context, then ran a **token-count-matched** comparison on `Qwen3-8B` against a shuffled control (`348` vs. `344` prompt tokens, `30` prompts x `3` seeds).
 
-Even after controlling for prompt length, `kv_high_burstiness` cut clichés by **75.6%** (`2.629` vs baseline) and lifted burstiness cleanly (`0.325`) while keeping `GSM8K-50` within `<= 1/50`.
+Even after controlling for prompt length, `kv_high_burstiness` cut clichés by **75.6%** (`2.629` vs baseline) and lifted burstiness cleanly (`0.325`) while staying within our predefined `<= 1/50` tolerance on `GSM8K-50` (a `50`-item operational guardrail, too small to establish capability equivalence).
 
 ---
 
@@ -46,11 +46,11 @@ Even after controlling for prompt length, `kv_high_burstiness` cut clichés by *
 
 If we had stopped there, the README would have declared victory.
 
-Instead, we ran **Stage 5 (`FN-06`): 30 blind, randomized pairwise comparisons** between the RLHF baseline and `kv_high_burstiness` on `Qwen3-8B`:
+Instead, we ran **Stage 5 (`FN-06`): 30 blind, randomized pairwise comparisons** between the RLHF baseline and `kv_high_burstiness` on `Qwen3-8B` (single human rater, `n = 1`):
 
-* **Sentence Flow (`PASS`):** `13` vs. `7` (`65.0%` on decisive pairs). The prose genuinely flowed better.
-* **Specificity (`FAIL`):** `9` vs. `13` (`40.9%`).
-* **Overall Naturalness (`FAIL`):** **`11` vs. `11` (`50.0%`, `8` ties)**, missing our preregistered `65%` bar.
+* **Sentence Flow:** **`13` vs. `7` (`65.0%` of `20` decisive comparisons, `10` ties)**, clearing our preregistered `65%` operational gate, though `13/20` with a single rater does not establish broad preference.
+* **Specificity:** `9` vs. `13` (`40.9%` of `22` decisive comparisons, `8` ties).
+* **Overall Naturalness:** **`11` vs. `11` (`50.0%` of `22` decisive comparisons, `8` ties)**, missing the `65%` gate.
 
 Even worse, extreme burstiness (`0.75` on one prompt) produced choppy, slogan-like sentences that the blind rater rejected across all three dimensions.
 

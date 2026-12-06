@@ -38,8 +38,8 @@ After fixing half-life decay (`180` days) and shrinkage (`shrink_k = 2.5`), our 
 * **Flat 1-unit bets:** `+2.43%` vs. Pinnacle (`[-16.42%, +24.09%]` 7-day block CI), which is noisy and indistinguishable from luck.
 * **Compounded Kelly:** **`-10.47%` vs. Pinnacle** and `-3.14%` vs. Bet365. Over-betting a shaky edge blows up a bankroll faster.
 
-### 2. Adaptive Memory + Fat Tails Survive Crashes (`quant/tail_risk.py`)
-In `2022` (`251` trading days, ~`2.51` expected `99%` VaR breaks), a textbook Normal model broke **`15` times**. Switching to `EWMA + Student-t(df=4)` cut breaks to **`3` times** with zero clustered wipeouts (`p_cc = 0.9214`, not rejected).
+### 2. Adaptive Volatility and Heavy Tails Reduced 2022 VaR Exceptions (`quant/tail_risk.py`)
+Across `251` trading days in `2022` (`99%` VaR, `2.51` expected exceptions), a textbook Normal model broke **`15` times**. Switching to `EWMA + Student-t(df=4)` reduced exceptions to **`3` times** with zero clustered wipeouts (`p_cc = 0.9214`, meaning the conditional coverage test did not reject the model under its assumptions, which is not proof of full calibration).
 
 ### 3. Safety Rules Flip Mid-Game (`core/regimes.py` & `quant/synthetic.py`)
 Normally, bonds (`TLT`) cushion stock drops (`SPY`). From `2015-2019`, their correlation was `-0.3510`. In `2022`, inflation and rate hikes pushed both down together (`+0.0848`, a `+0.4358` swing).

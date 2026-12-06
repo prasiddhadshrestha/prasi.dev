@@ -7,31 +7,35 @@
         class="cmd-input"
         placeholder="Jump to page, note, or repo..."
         autocomplete="off"
+        aria-label="Filter routes"
       />
+      <span class="cmd-status" id="cmd-status" aria-live="polite"></span>
       <span class="cmd-esc">ESC</span>
     </div>
-    <ul class="cmd-list" id="cmd-list"></ul>
+    <ul class="cmd-list" id="cmd-list" role="listbox"></ul>
   </div>
 </div>
 
 <script is:inline>
   (function () {
     const ITEMS = [
-      { label: "Home", sub: "Identity & Questions", href: "/" },
-      { label: "Work & Evidence", sub: "rlhf, tailbench, sieve, spadio, strata", href: "/work" },
-      { label: "Work -> tailbench v0.3.0", sub: "Fat tails, VaR/CVaR & Kelly sizing", href: "/work#tailbench" },
-      { label: "Work -> jevons-compute-telemetry", sub: "L4 watt-meter & Jevons rebound lab", href: "/work#jct" },
+      { label: "Home", sub: "Identity & Featured Investigation", href: "/" },
+      { label: "Work & Research", sub: "rlhf, jct, sieve, tailbench, spadio, strata", href: "/work" },
       { label: "Work -> rlhf-mode-collapse-bench", sub: "v0.3.0 Goodhart & GSM8K-50", href: "/work#rlhf" },
-      { label: "Research & Failure Logs", sub: "FN-01 to FN-06 & tailbench failures", href: "/research" },
-      { label: "Field Notes", sub: "Plain-English engineering writeups", href: "/notes" },
-      { label: "Note 01 -> Goodhart's Law in RLHF", sub: "75% fewer cliches, 50/50 blind human split", href: "/notes/rlhf-goodhart-gap" },
+      { label: "Work -> jevons-compute-telemetry", sub: "L4 watt-meter & rebound model", href: "/work#jct" },
+      { label: "Work -> sieve", sub: "6-PDF deterministic trap detector", href: "/work#sieve" },
+      { label: "Work -> tailbench v0.3.0", sub: "Sports calibration & financial tail risk", href: "/work#tailbench" },
+      { label: "Research & Failure Logs", sub: "FN-01 to FN-06 & Next Tests", href: "/research" },
+      { label: "Field Notes", sub: "Engineering investigations", href: "/notes" },
+      { label: "Note 01 -> Goodhart's Law in RLHF", sub: "75.6% fewer cliches, 11-11 blind human split", href: "/notes/rlhf-goodhart-gap" },
       { label: "Note 02 -> Visual PDF Traps (sieve)", sub: "Alpha-renaming + 64-bit dHash veto", href: "/notes/sieve-visual-pdf-traps" },
       { label: "Note 03 -> Snap in the Tail (tailbench)", sub: "Kelly sizing, 2022 VaR & regime flips", href: "/notes/tailbench-fat-tails" },
-      { label: "About", sub: "Knox '29 & engineering philosophy", href: "/about" },
+      { label: "About", sub: "Knox '29 & engineering background", href: "/about" },
       { label: "RSS Feed", sub: "/rss.xml", href: "/rss.xml" },
     ];
 
     let activeIdx = 0;
+    let lastFocused = null;
 
     function getFiltered(query) {
       const q = query.trim().toLowerCase();
@@ -44,9 +48,11 @@
     function renderList() {
       const list = document.getElementById("cmd-list");
       const input = document.getElementById("cmd-input");
+      const status = document.getElementById("cmd-status");
       if (!list || !input) return;
       const filtered = getFiltered(input.value);
       if (activeIdx >= filtered.length) activeIdx = Math.max(0, filtered.length - 1);
+      if (status) status.textContent = `${filtered.length} routes`;
 
       list.innerHTML = "";
       if (!filtered.length) {
@@ -59,11 +65,13 @@
 
       filtered.forEach((it, idx) => {
         const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", idx === activeIdx ? "true" : "false");
         const a = document.createElement("a");
         a.href = it.href;
         a.className = idx === activeIdx ? "cmd-item selected" : "cmd-item";
         a.innerHTML = `<span>${it.label}</span><span class="cmd-sub">${it.sub}</span>`;
-        a.addEventListener("click", () => closePalette());
+        a.addEventListener("click", () => closePalette(false));
         li.appendChild(a);
         list.appendChild(li);
       });
@@ -73,6 +81,7 @@
       const backdrop = document.getElementById("cmd-backdrop");
       const input = document.getElementById("cmd-input");
       if (!backdrop || !input) return;
+      lastFocused = document.activeElement;
       backdrop.hidden = false;
       input.value = "";
       activeIdx = 0;
@@ -80,9 +89,14 @@
       input.focus();
     }
 
-    function closePalette() {
+    function closePalette(restoreFocus = true) {
       const backdrop = document.getElementById("cmd-backdrop");
-      if (backdrop) backdrop.hidden = true;
+      if (backdrop && !backdrop.hidden) {
+        backdrop.hidden = true;
+        if (restoreFocus && lastFocused && typeof lastFocused.focus === "function") {
+          lastFocused.focus();
+        }
+      }
     }
 
     function bindPalette() {
@@ -92,7 +106,7 @@
       if (trigger) trigger.onclick = openPalette;
       if (backdrop) {
         backdrop.onclick = (e) => {
-          if (e.target === backdrop) closePalette();
+          if (e.target === backdrop) closePalette(true);
         };
       }
       if (input) {
@@ -110,13 +124,16 @@
             e.preventDefault();
             activeIdx = (activeIdx - 1 + Math.max(1, filtered.length)) % Math.max(1, filtered.length);
             renderList();
+          } else if (e.key === "Tab") {
+            e.preventDefault();
+            input.focus();
           } else if (e.key === "Enter" && filtered[activeIdx]) {
             e.preventDefault();
             const href = filtered[activeIdx].href;
-            closePalette();
+            closePalette(false);
             window.location.href = href;
           } else if (e.key === "Escape") {
-            closePalette();
+            closePalette(true);
           }
         };
       }
@@ -128,10 +145,10 @@
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
           const backdrop = document.getElementById("cmd-backdrop");
-          if (backdrop && !backdrop.hidden) closePalette();
+          if (backdrop && !backdrop.hidden) closePalette(true);
           else openPalette();
         } else if (e.key === "Escape") {
-          closePalette();
+          closePalette(true);
         }
       });
     }

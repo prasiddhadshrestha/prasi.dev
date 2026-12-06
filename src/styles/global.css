@@ -823,6 +823,95 @@ h2 {
   color: var(--muted);
 }
 
+/* Featured Investigation Callout */
+.featured-box {
+  display: block;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  padding: 1.35rem;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.featured-box:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.featured-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.featured-box h2 {
+  margin: 0.25rem 0 0.65rem 0;
+}
+
+.featured-box p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Provenance & Lab Boundaries */
+.provenance-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.prov-pill {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 0.18rem 0.45rem;
+}
+
+.lab-note {
+  margin: 0.6rem 0 0 0;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Sieve Concrete Examples */
+.example-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.example-card {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.84rem;
+}
+
+.example-card p {
+  margin: 0.35rem 0 0 0;
+  color: var(--muted);
+}
+
+.cmd-status {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .example-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flow-line {
     animation: none;

@@ -7,13 +7,13 @@ import SieveDiagram from "../components/SieveDiagram.astro";
 import TailbenchLab from "../components/TailbenchLab.astro";
 ---
 
-<BaseLayout title="Work & Evidence | prasi.dev" active="work">
+<BaseLayout title="Work & Research | prasi.dev" active="work">
   <section class="section">
-    <p class="kicker">Shipped Evidence Portfolio</p>
+    <p class="kicker">Primary Research &amp; Evaluation</p>
     <h1>Work</h1>
     <p class="lead">
-      Every public system here is broken down in plain English across four questions:
-      <span class="dim">why it matters, how the mechanism works, what actually broke or held up, and what changes because of it.</span>
+      Projects are grouped by primary evaluation research first, followed by applied engineering and statistical tooling.
+      <span class="dim">Each entry notes what was measured, what I personally built, and where the current evidence stops.</span>
     </p>
   </section>
 
@@ -23,89 +23,137 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="rlhf">
       <div class="work-header">
         <div>
-          <span class="tag">Research &amp; Eval · v0.3.0</span>
+          <span class="tag">Primary Research · LLM Evaluation · v0.3.0</span>
           <h2>rlhf-mode-collapse-bench</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/releases/tag/v0.3.0" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">Intuition</span>
-          <span>Training LLMs to be polite makes them sound like the same corporate robot ("delve", "moreover"). Can we bring back natural human rhythm without breaking the model's math brain (GSM8K-50)?</span>
+          <span class="layer-label">Question</span>
+          <span>Post-training makes LLMs polite while compressing prose variety (-33.2% entropy on Qwen3-4B). Can we recover natural cadence without degrading GSM8K-50 accuracy?</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">Mechanism</span>
-          <span>Tests 4 interventions side-by-side: output knobs (Temperature, Min-P, Logit Bias), few-shot prompt steering (KV), fast test-time tweaks (In-Place-TTT), and slow weight updates (QLoRA + DPO-286).</span>
+          <span class="layer-label">My Role</span>
+          <span>Designed the 4-tier comparison (decoding, KV steering, In-Place-TTT, DPO-286), ran the Colab L4/T4/A100 evaluations, conducted the Stage 5 blind pairwise rating (n=1 rater, 30 pairs), and documented failure modes (FN-01 to FN-06).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>49/49 pytest green. Prompt steering cut cliches 75.6% on Qwen3-8B while keeping math intact (&lt;= 1/50 drop). Meanwhile, DPO-286 broke math (-3/50, FN-04) or collapsed word variety (0.722), and neither transferred to Mistral-7B (FN-05).</span>
+          <span>KV steering cut clichés by 75.6% on Qwen3-8B and stayed within our &lt;= 1/50 GSM8K-50 tolerance (insufficient sample to prove capability equivalence). DPO-286 tripped the math guardrail (-3/50, FN-04) or collapsed vocabulary (0.722), and neither transferred to Mistral-7B (FN-05).</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">So What?</span>
-          <span>A 30-pair blind human eval (FN-06) caught Goodhart's Law red-handed: Sentence Flow improved to 65.0%, yet blind Naturalness still split 50/50 (failing our 65% gate). Automated style counters alone cannot verify human reading quality.</span>
+          <span class="layer-label">Boundary</span>
+          <span>In Stage 5 blind evaluation (30 pairs, n=1 rater), Sentence Flow reached 65.0% (13/20 decisive pairs, 10 ties), while Naturalness split 11 vs. 11 (50.0% of 22 decisive pairs, 8 ties), failing our 65% operational gate. Automated counters disagreed with human judgment.</span>
         </div>
       </div>
       <RlhfChart />
       <QwenSlider />
     </article>
 
-    <article class="work-item" id="tailbench">
+    <article class="work-item" id="jct">
       <div class="work-header">
         <div>
-          <span class="tag">Risk &amp; Calibration · v0.3.0</span>
-          <h2>tailbench</h2>
+          <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 3 Pilot</span>
+          <h2>jevons-compute-telemetry</h2>
         </div>
-        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">Intuition</span>
-          <span>Most models look smart on a boring Tuesday. Tailbench is a wind tunnel for rare extremes (market crashes, regime flips, and noisy betting edges) where textbook averages snap.</span>
+          <span class="layer-label">Question</span>
+          <span>Shrinking Qwen3-4B from BF16 to NF4 4-bit cuts compute per answer, yet does slower batch=1 runtime keep idle hardware awake long enough to shrink the Jevons rebound margin?</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">Mechanism</span>
-          <span>Combines a 4-season Premier League Poisson/Dixon-Coles benchmark (1,520 matches, fixed 1-unit vs. compounded Kelly betting) with a multi-asset SPY/QQQ/TLT/GLD crash suite (EWMA Student-t VaR, 300-seed synthetic regime lab, 50k-path 5-day block bootstrap).</span>
+          <span class="layer-label">My Role</span>
+          <span>Ran 60 math questions across 3 counterbalanced AB/BA/AB pairs (360 evals) on L4 under thermal/idle stability gates, verified the incremental-vs-gross energy split, and built the Layer B sensitivity calculator (m*, eps*).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>In 2022, a textbook Normal VaR model broke 15/251 days, while EWMA + Student-t broke 3/251 with zero clustered wipeouts (p_cc = 0.9214). On football odds, Pinnacle beat our model (0.5566 vs. 0.5744 Brier), and aggressive Kelly sizing lost money (-10.47% PSC) where flat stakes stayed noisy.</span>
+          <span>Pooled accuracy tied (76.67%, 46/60). Pure compute energy dropped 46.4% (921.4 J to 494.1 J), yet batch=1 4-bit unpacking ran 28.9% slower (4,957s vs. 3,847s), leaving total wall-plug savings at only 6.6%.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">So What?</span>
-          <span>Proves three painful truths with numbers: backward tests lie (10k random SPY rules collapsed out-of-sample), over-betting shaky edges wrecks bankrolls, and safety nets flip mid-storm (SPY/TLT correlation swung -0.3510 to +0.0848 in 2022).</span>
+          <span class="layer-label">Boundary</span>
+          <span>L4 measures per-inference energy (N = 3 pilot, expanding to N = 5, batch=1 only). The interactive chart below models hypothetical demand responses and does not measure actual market-wide rebound.</span>
         </div>
       </div>
-      <TailbenchLab />
+      <JevonsLab />
     </article>
 
     <article class="work-item" id="sieve">
       <div class="work-header">
         <div>
-          <span class="tag">Deterministic Infra · v0.1.0</span>
+          <span class="tag">Primary Supporting · Deterministic Infra · v0.1.0</span>
           <h2>sieve</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/sieve" target="_blank" rel="noreferrer">GitHub Repo</a>
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">Intuition</span>
-          <span>Comparing STEM exam PDFs looks like a 10-line text diff until swapped variables (x^2 vs. t^2) and identical-prompt / different-graph traps fool raw string matching.</span>
+          <span class="layer-label">Question</span>
+          <span>Can an offline deterministic pipeline catch structural STEM PDF traps (variable swaps and mismatched embedded graphs) without expensive API calls?</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">Mechanism</span>
-          <span>Cross-doc boilerplate pruning, Unicode math normalization + alpha-renaming, TF-IDF cosine, and a 64-bit Pillow dHash visual veto (DIAGRAM_CONFLICT) built on PyMuPDF.</span>
+          <span class="layer-label">My Role</span>
+          <span>Designed and traced the boilerplate filter, Unicode/alpha-renamer, dHash visual veto, and synthetic 6-PDF trap evaluation (14/14 pytest, 0 ruff).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>14/14 pytest, 0 ruff. Hit F1 = 1.000 on a controlled 6-PDF trap suite at 22.55 ms/page with zero boilerplate or diagram false positives (vs. 0.286 raw TF-IDF).</span>
+          <span>On a controlled 6-PDF synthetic trap suite, sieve reached F1 = 1.000 (22.55 ms/page) vs. 0.286 for raw TF-IDF. This is an initial controlled check, not evidence of generalization across arbitrary real-world documents.</span>
         </div>
-        <div class="layer-row">
-          <span class="layer-label">So What?</span>
-          <span>Catches structural PDF traps offline for $0 before an LLM ever sees the document, stopping downstream Vision-LLM hallucinations before they start.</span>
+      </div>
+      <div class="example-grid">
+        <div class="example-card">
+          <span class="tag">Trap 1 · Variable Swap</span>
+          <p><strong>Input:</strong> <code>x^2 + 3x</code> vs. <code>t^2 + 3t</code></p>
+          <p><strong>Naive:</strong> Missed match -&gt; <strong>Sieve:</strong> Alpha-renames to <code>v0^2 + 3*v0</code></p>
+        </div>
+        <div class="example-card">
+          <span class="tag">Trap 2 · Graph Mismatch</span>
+          <p><strong>Input:</strong> Identical wording, different plots</p>
+          <p><strong>Naive:</strong> 100% text match -&gt; <strong>Sieve:</strong> <code>DIAGRAM_CONFLICT</code> via 64-bit dHash</p>
+        </div>
+        <div class="example-card">
+          <span class="tag">Trap 3 · Boilerplate</span>
+          <p><strong>Input:</strong> Shared syllabus/course headers</p>
+          <p><strong>Naive:</strong> Inflated similarity -&gt; <strong>Sieve:</strong> Pruned cross-doc before scoring</p>
         </div>
       </div>
       <SieveDiagram />
+    </article>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <p class="kicker">Other Engineering &amp; Applied Systems</p>
+
+    <article class="work-item" id="tailbench">
+      <div class="work-header">
+        <div>
+          <span class="tag">Statistical Engineering · v0.3.0</span>
+          <h2>tailbench</h2>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Shared Theme</span>
+          <span>Evaluates uncertainty under changing conditions across two separate domains: Premier League match calibration and financial tail-risk modeling.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Track A · Sports</span>
+          <span>Across 1,520 matches (4 seasons), Pinnacle odds (0.5566 Brier) beat our Dixon-Coles ratings (0.5744, CI [+0.0108, +0.0246]). Separating fixed 1-unit ROI (+2.43% PSC, wide CI) from compounded Kelly (-10.47%) showed why over-sizing noisy edges loses money.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Track B · Finance</span>
+          <span>On 251 trading days in 2022 (99% VaR, 2.51 expected), Normal VaR had 15 exceptions while EWMA + Student-t had 3 (p_cc = 0.9214, non-rejection under test assumptions rather than proof of correctness). SPY/TLT correlation shifted -0.3510 (2015-19) to +0.0848 (2022).</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">My Role</span>
+          <span>Verified walk-forward ratings (180d half-life, shrink_k=2.5), 99% VaR backtests, and the 2022 correlation regime shift.</span>
+        </div>
+      </div>
+      <TailbenchLab />
     </article>
 
     <article class="work-item" id="spadio">
@@ -118,20 +166,12 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">Intuition</span>
-          <span>NASA climate data (CO2 plumes, night lights, canopy height, ocean currents) is locked behind visual charts. Spadio turns real satellite pixels into live music so anyone can hear a changing planet.</span>
+          <span class="layer-label">My Role</span>
+          <span>Built the client-side Web Audio synthesizer and pixel-to-pitch mapper (analyzer.js -&gt; mapping.js -&gt; engine.js), keyboard accessibility, and 15 unit tests, integrated with a teammate's Three.js 3D globe.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">Mechanism</span>
-          <span>A 3-stage browser pipeline (analyzer -&gt; mapping -&gt; Web Audio synth) scans pixels into pentatonic pitches and stereo ear placement across 2D regional maps and a teammate-integrated Three.js 3D globe, with spoken narration and full keyboard controls.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">Evidence</span>
-          <span>Live GitHub Pages prototype built with Team Smooth Butter, 15 passing unit tests, and WCAG-focused keyboard-first navigation.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">So What?</span>
-          <span>Turns static satellite imagery into an interactive, zero-install exploratory tool usable by both visual and blind/low-vision audiences.</span>
+          <span class="layer-label">Outcome</span>
+          <span>Runs live on GitHub Pages with spoken narration and full keyboard controls (Space, [/], 1-5), letting blind and visual users explore NASA Earth imagery by ear.</span>
         </div>
       </div>
     </article>
@@ -146,50 +186,10 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">Intuition</span>
-          <span>Practice exams drift out of sync the moment print PDFs, answer keys, and timed browser quizzes are maintained in separate places.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">Mechanism</span>
-          <span>One Pydantic v2 YAML schema compiles both paper-faithful ReportLab print PDFs and a zero-CDN offline HTML timed runner with Web Audio chimes and mastery-streak triage.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">Evidence</span>
-          <span>23/23 pytest green, CI verified, live GitHub Pages runner.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">So What?</span>
-          <span>Single source of truth from YAML to print and offline browser practice, with zero external server dependency.</span>
+          <span class="layer-label">Summary</span>
+          <span>Single Pydantic v2 YAML schema compiling ReportLab print PDFs and a zero-CDN offline HTML timed exam runner (23/23 pytest, CI green).</span>
         </div>
       </div>
-    </article>
-    <article class="work-item" id="jct">
-      <div class="work-header">
-        <div>
-          <span class="tag">Hardware &amp; Econ · N = 3 Pilot (Expanding to N = 5)</span>
-          <h2>jevons-compute-telemetry</h2>
-        </div>
-        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
-      </div>
-      <div class="work-layers">
-        <div class="layer-row">
-          <span class="layer-label">Intuition</span>
-          <span>It stemmed from Jevons Paradox: in 1865, making steam engines more efficient made Britain burn more coal because engines got cheaper and usage exploded. My initial assumption for AI was similar: shrinking a model from 16-bit (BF16) to 4-bit (NF4) should slash electricity per answer, so total power would only go back up if usage exploded.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">Mechanism</span>
-          <span>I ran Qwen3-4B on an NVIDIA L4 GPU across 60 math questions repeated in 3 counterbalanced pairs (360 total evaluations), forcing a cooldown bouncer before every block (temperature slope &lt;= 0.1 C/s, idle spread &lt;= 5%) so leftover heat could not skew the controlled trial, then separated pure compute Joules from total wall-plug Joules.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">Evidence</span>
-          <span>Pooled accuracy tied cleanly (76.67%, 46/60) and 10/10 local tests pass. Pure compute energy dropped 46.4% (921.4 J to 494.1 J), yet unpacking 4-bit weights one question at a time made it 28.9% slower (4,957s vs. 3,847s). Keeping the GPU awake burned idle power the whole time, so the actual wall-plug electric bill only dropped 6.6%.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">So What?</span>
-          <span>If you only look at pure compute (-46.4%), you think AI traffic can grow +86.5% before savings vanish. On the real wall-plug bill (-6.6%), just +7% more usage puts total electricity right back where it started. (This N = 3 pilot is currently going through an overhaul to N = 5 pairs.)</span>
-        </div>
-      </div>
-      <JevonsLab />
     </article>
   </section>
 </BaseLayout>

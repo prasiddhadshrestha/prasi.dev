@@ -1,8 +1,8 @@
 ---
-title: "Why Comparing Two Math PDFs Breaks Text Diffs (And Costs $0 To Fix)"
+title: "Why Comparing Two Math PDFs Breaks Text Diffs (On a Controlled 6-PDF Suite)"
 date: "2026-12-05"
 tag: "Field Note 02 · Deterministic Infra"
-summary: "Swapped variables (x^2 vs. t^2) and identical prompts with different graphs break raw text matching. Here is how Sieve catches STEM traps at 22.55 ms/page."
+summary: "Swapped variables (x^2 vs. t^2) and identical prompts with different graphs broke raw TF-IDF (0.286 F1). Here is how Sieve handled them on a 6-PDF synthetic suite."
 repo: "sieve v0.1.0"
 repoUrl: "https://github.com/prasiddhadshrestha/sieve"
 readTime: "3 min read"
@@ -45,10 +45,12 @@ Built on `PyMuPDF`, `sieve` runs a 4-stage offline pipeline:
 On a controlled 6-PDF synthetic trap suite (`14/14` passing `pytest` checks, `0` ruff warnings):
 
 * **Raw TF-IDF baseline:** `F1 = 0.286` (fooled by boilerplate, variable swaps, and mismatched graphs).
-* **`sieve`:** **`F1 = 1.000`** at **`22.55 ms/page`**, with zero boilerplate or diagram false positives.
+* **`sieve`:** **`F1 = 1.000`** at **`22.55 ms/page`** in this test environment, with zero boilerplate or diagram false positives.
+
+*(Scope note: this is an initial controlled check on six synthetic PDFs, not proof of generalization across arbitrary real-world STEM documents or scanned exams.)*
 
 ---
 
 ## So What?
 
-You do not need an expensive LLM API call to solve deterministic geometry and symbol traps. Catching boilerplate, variable renames, and `DIAGRAM_CONFLICT` offline for `$0` makes any downstream retrieval or Vision-LLM pipeline faster, cheaper, and far less likely to hallucinate.
+Catching boilerplate, variable renames, and `DIAGRAM_CONFLICT` offline gives downstream retrieval or Vision-LLM pipelines a cleaner deterministic filter before spending inference tokens on structural mismatches.
