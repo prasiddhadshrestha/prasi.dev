@@ -1,5 +1,5 @@
 ---
-title: "Why -42.8% GPU Compute Savings Shrank to -5.7% at the Wall (N = 5)"
+title: "Why -42.8% GPU Compute Savings Shrank to -5.7% at the Wall (N = 5 Phase 1)"
 date: "2026-12-06"
 tag: "Field Note 04 · Hardware Telemetry & Econ"
 summary: "Across 5 counterbalanced L4 pairs (600 evals), 4-bit NF4 cut pure compute energy 42.8% yet ran 29.1% slower at batch=1, leaving wall-plug savings at just 5.7%."
@@ -7,13 +7,9 @@ repo: "jevons-compute-telemetry (N = 5 Phase 1)"
 repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
 readTime: "4 min read"
 question: "Does shrinking Qwen3-4B from BF16 to NF4 4-bit still leave wide Jevons rebound headroom once batch=1 latency and idle GPU power are counted?"
-baseline: "Counterbalanced AB/BA/AB/BA/AB BF16 vs. NF4 runs on NVIDIA L4 (60 math questions x 5 pairs, 600 evals, thermal slope <= 0.1 C/s, idle spread <= 5%)."
-whatBroke: "Unpacking 4-bit weights at batch=1 ran 29.1% slower, keeping idle hardware awake so wall-plug energy dropped only 5.7% instead of 42.8%."
-whatChanges: "Total wall-plug savings vanish after +6% extra traffic (1.06x), far sooner than the +74.7% (1.75x) margin predicted from compute-only energy."
----
-
-> **Phase 1 Status:** This note covers the completed **`N = 5` counterbalanced pair run** (`60` math questions across `5` paired rounds, `10` blocks, `600` total evaluations, `0` unstable blocks).
-
+baseline: "5 counterbalanced AB/BA/AB/BA/AB BF16 vs. NF4 pairs on NVIDIA L4 (60 math questions x 5 blocks = 600 evals, 0 unstable blocks)."
+whatBroke: "Unpacking 4-bit weights at batch=1 ran 29.1% slower, keeping idle hardware awake so total wall-plug energy dropped only 5.7% instead of 42.8%."
+whatChanges: "Total wall-plug savings vanish after +6.1% extra traffic (1.06x), far sooner than the +74.7% (1.75x) margin predicted from compute-only energy."
 ---
 
 ## Intuition
@@ -36,14 +32,14 @@ If a "more efficient" mode runs slower, the hardware stays awake longer burning 
 
 ---
 
-## Mechanism & Phase 1 Measurements (`N = 5` on NVIDIA `L4`)
+## Mechanism & `N = 5` Measurements (NVIDIA `L4`, `600` Evals)
 
-To make sure leftover heat or boost-clock drift from one run could not spoil the next run, every block passed a strict **cooldown bouncer (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), paired in counterbalanced `AB / BA / AB / BA / AB` order on `Qwen3-4B`:
+To make sure leftover heat or boost-clock drift from one run could not spoil the next run, every block passed a strict **cooldown bouncer (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), across `10` counterbalanced blocks (`5` `AB/BA` pairs) on `Qwen3-4B`:
 
 * **Pooled Accuracy (`GSM8K-40 + MATH-20`):** Exact tie at **`76.67%` (`46/60`)** (`10/10` local pytest checks pass).
-* **Pure Compute Energy:** Dropped **`42.8%`** (`925.4 J` to `529.8 J` per correct answer, ratio `0.5725`).
-* **Runtime:** Unpacking `4-bit` weights one question at a time (`batch=1`) ran **`29.1%` slower** (`8,322.8s` vs. `6,449.1s`).
-* **Total Wall-Plug Energy:** Because the `L4` stayed awake burning idle power longer, total wall-plug savings shrank to just **`5.7%`** (`412.2 kJ` to `388.6 kJ`, ratio `0.9427`).
+* **Pure Compute Energy:** Dropped **`42.75%`** (`925.36 J` to `529.76 J` per correct answer, ratio `r_e = 0.5725`).
+* **Runtime:** Unpacking `4-bit` weights one question at a time (`batch=1`) ran **`29.05%` slower** (`8,322.76s` vs. `6,449.06s`).
+* **Total Wall-Plug Energy:** Because the `L4` stayed awake burning idle power longer, total wall-plug savings shrank to just **`5.73%`** (`412.24 kJ` to `388.63 kJ`, ratio `0.9427`).
 
 ---
 
@@ -51,7 +47,7 @@ To make sure leftover heat or boost-clock drift from one run could not spoil the
 
 Plugging those two measured ratios into our Jevons break-even calculator (`econ.py`) flips the conclusion:
 
-* **Compute-only view (`-42.8%`):** Looks like usage can grow **`+74.7%` (`1.75x`)** before all savings disappear.
-* **Real wall-plug view (`-5.7%`):** Just **`+6%` more usage (`1.06x`)** puts total electricity right back where it started.
+* **Compute-only view (`-42.8%`):** Looks like usage can grow **`+74.7%` (`1.75x`)** before all savings disappear (`eps* = 0.8047` at `50%` price cut).
+* **Real wall-plug view (`-5.7%`):** Just **`+6.1%` more usage (`1.06x`)** puts total electricity right back where it started.
 
-*(Boundary note: The `L4` runs measure per-inference energy at `batch=1` across `N = 5` pairs (`600` evals). The rebound multiplier is a sensitivity calculation, not an empirical measurement of market-wide AI demand.)*
+*(Boundary note: The `L4` runs measure per-inference energy at `batch=1` across 5 pairs. The rebound multiplier is a sensitivity calculation, not an empirical measurement of market-wide AI demand.)*
