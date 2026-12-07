@@ -117,11 +117,11 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Pooled accuracy tied (76.67%, 46/60). Pure compute energy dropped 42.8% (925.4 J to 529.8 J), yet batch=1 4-bit unpacking ran 29.1% slower (8,322.8s vs. 6,449.1s), leaving total wall-plug savings at only 5.7%.</span>
+          <span>Falsified the expected 4-bit accuracy drop (pooled tie at 76.67%, 46/60: GSM8K 90.0% vs. 87.5%, MATH 50.0% vs. 55.0%). Pure compute energy dropped 42.8% (925.4 J to 529.8 J), yet batch=1 4-bit unpacking ran 29.1% slower (8,322.8s vs. 6,449.1s), leaving total wall-plug savings at only 5.7%.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>L4 measures per-inference energy across 5 pairs (batch=1 only). The interactive chart below models hypothetical demand responses and does not measure actual market-wide rebound.</span>
+          <span>L4 measures per-inference energy across 5 pairs (batch=1 only). Rather than faking retry loops on the GPU to manufacture a rebound, Layer A stays purely physical and the Layer B chart below models hypothetical demand responses.</span>
         </div>
       </div>
       <JevonsLab />
