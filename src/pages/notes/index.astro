@@ -2,9 +2,11 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const notes = (await getCollection("notes")).sort((a, b) =>
-  b.data.date.localeCompare(a.data.date)
-);
+const notes = (await getCollection("notes")).sort((a, b) => {
+  const numA = parseInt((a.data.tag.match(/Field Note\s+(\d+)/i) || ["0", "0"])[1], 10);
+  const numB = parseInt((b.data.tag.match(/Field Note\s+(\d+)/i) || ["0", "0"])[1], 10);
+  return numB - numA || b.data.date.localeCompare(a.data.date);
+});
 ---
 
 <BaseLayout title="Field Notes | prasi.dev" active="notes">
