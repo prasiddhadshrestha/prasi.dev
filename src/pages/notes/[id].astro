@@ -12,9 +12,28 @@ export async function getStaticPaths() {
 
 const { note } = Astro.props;
 const { Content } = await render(note);
+const noteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: note.data.title,
+  description: note.data.summary,
+  datePublished: note.data.date,
+  author: {
+    "@type": "Person",
+    name: "Prasiddha Das Shrestha",
+    url: "https://prasi.dev",
+  },
+  codeRepository: note.data.repoUrl,
+};
 ---
 
-<BaseLayout title={`${note.data.title} | prasi.dev`} active="notes">
+<BaseLayout
+  title={`${note.data.title} | prasi.dev`}
+  description={note.data.summary}
+  active="notes"
+  ogType="article"
+  jsonLd={noteJsonLd}
+>
   <section class="section">
     <p class="kicker">{note.data.tag} · {note.data.date} · {note.data.readTime}</p>
     <h1>{note.data.title}</h1>

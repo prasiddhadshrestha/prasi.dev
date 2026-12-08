@@ -9,7 +9,11 @@ const notes = (await getCollection("notes")).sort((a, b) => {
 });
 ---
 
-<BaseLayout title="Field Notes | prasi.dev" active="notes">
+<BaseLayout
+  title="Field Notes | prasi.dev"
+  description="Plain-English case studies from live repositories: naive assumptions, controlled experiments that falsified them, and deterministic fixes."
+  active="notes"
+>
   <section class="section">
     <p class="kicker">Plain-English Engineering Investigations</p>
     <h1>Field Notes</h1>

@@ -7,7 +7,11 @@ import SieveDiagram from "../components/SieveDiagram.astro";
 import TailbenchLab from "../components/TailbenchLab.astro";
 ---
 
-<BaseLayout title="Projects &amp; Research | prasi.dev" active="projects">
+<BaseLayout
+  title="Projects &amp; Research | prasi.dev"
+  description="Interactive evaluation workbench covering rlhf-mode-collapse-bench, jevons-compute-telemetry, sieve, tailbench, spadio, and strata."
+  active="projects"
+>
   <section class="section">
     <p class="kicker">Project Directory &amp; Workbench</p>
     <h1>Projects</h1>
@@ -98,7 +102,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <QwenSlider />
     </article>
 
-    <article class="work-item" id="jct" data-panel="jct" hidden>
+    <article class="work-item" id="jct" data-panel="jct">
       <div class="work-header">
         <div>
           <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 5 Phase 1</span>
@@ -127,7 +131,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <JevonsLab />
     </article>
 
-    <article class="work-item" id="sieve" data-panel="sieve" hidden>
+    <article class="work-item" id="sieve" data-panel="sieve">
       <div class="work-header">
         <div>
           <span class="tag">Primary Supporting · Deterministic Infra · v0.1.0</span>
@@ -169,7 +173,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <SieveDiagram />
     </article>
 
-    <article class="work-item" id="tailbench" data-panel="tailbench" hidden>
+    <article class="work-item" id="tailbench" data-panel="tailbench">
       <div class="work-header">
         <div>
           <span class="tag">Statistical Engineering · v0.3.0</span>
@@ -198,13 +202,16 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <TailbenchLab />
     </article>
 
-    <article class="work-item" id="spadio" data-panel="spadio" hidden>
+    <article class="work-item" id="spadio" data-panel="spadio">
       <div class="work-header">
         <div>
           <span class="tag">Applied Systems · NASA Space Apps 2026</span>
           <h2>spadio</h2>
         </div>
-        <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/spadio/" target="_blank" rel="noreferrer">Live Site</a>
+        <div class="cta-row">
+          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/spadio" target="_blank" rel="noreferrer">GitHub Repo</a>
+          <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/spadio/" target="_blank" rel="noreferrer">Live Site</a>
+        </div>
       </div>
       <div class="work-layers">
         <div class="layer-row">
@@ -218,13 +225,16 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
     </article>
 
-    <article class="work-item" id="strata" data-panel="strata" hidden>
+    <article class="work-item" id="strata" data-panel="strata">
       <div class="work-header">
         <div>
           <span class="tag">Applied Tooling · v0.1.0</span>
           <h2>strata</h2>
         </div>
-        <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/strata/" target="_blank" rel="noreferrer">Live Runner Demo</a>
+        <div class="cta-row">
+          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/strata" target="_blank" rel="noreferrer">GitHub Repo</a>
+          <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/strata/" target="_blank" rel="noreferrer">Live Runner Demo</a>
+        </div>
       </div>
       <div class="work-layers">
         <div class="layer-row">

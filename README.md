@@ -1,8 +1,20 @@
 # prasi.dev
 
-Personal engineering site and technical notebook for Prasiddha Das Shrestha.
+Personal engineering portfolio, interactive evaluation labs, and technical case studies for Prasiddha Das Shrestha.
 
-- **Domain:** `prasi.dev` (registered `2026-12-02` on Namecheap)
-- **Status:** `PLANNED` (execution starts **after** `rlhf-mode-collapse-bench v0.2.0` is completely shipped)
-- **Target Window:** Preview by `2027-01-06` (pre-UChicago DSI), full launch `2027-01-13`
-- **Plan:** See [PLAN.md](PLAN.md)
+- **Live URL:** [https://prasi.dev](https://prasi.dev)
+- **Status:** Live in production (Astro static site + `@observablehq/plot` + Cloudflare Workers)
+- **Routes:**
+  - `/` (`Home`): Overview & recent Case Studies
+  - `/projects`: Interactive workbench (`rlhf-mode-collapse-bench`, `jevons-compute-telemetry`, `sieve`, `tailbench`, `spadio`, `strata`)
+  - `/notes`: Technical Case Studies (`rlhf-goodhart-gap`, `sieve-visual-pdf-traps`, `tailbench-fat-tails`, `jevons-wall-plug-gap`)
+  - `/research`: Critique -> Next Test engineering log
+  - `/about`: Background & verified engineering record
+  - `/now`: Current active priorities (`OWNGIT` clearance + Winter 2027 applications)
+
+## Local Development
+```bash
+npm install
+npm run dev
+npm run build
+```

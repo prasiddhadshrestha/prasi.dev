@@ -6,14 +6,37 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
-  active?: "home" | "projects" | "research" | "notes" | "about";
+  active?: "home" | "projects" | "research" | "notes" | "about" | "now";
+  ogType?: "website" | "article";
+  jsonLd?: Record<string, unknown>;
 }
 
 const {
   title = "Prasiddha Das Shrestha | prasi.dev",
   description = "I build systems that measure and reduce AI failure. Reproducible evals, deterministic guardrails, and statistical benchmarks. CS @ Knox '29.",
   active = "home",
+  ogType = "website",
+  jsonLd,
 } = Astro.props;
+
+const siteBase = Astro.site?.toString().replace(/\/$/, "") || "https://prasi.dev";
+const canonicalUrl = new URL(Astro.url.pathname, siteBase).toString();
+const ogImage = `${siteBase}/images/prasiddha.jpg`;
+const structuredData = jsonLd ?? {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Prasiddha Das Shrestha",
+  url: siteBase,
+  sameAs: [
+    "https://github.com/prasiddhadshrestha",
+    "https://www.linkedin.com/in/prasiddha-das-shrestha",
+  ],
+  jobTitle: "CS & Economics Student, AI Evaluation & Systems Builder",
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: "Knox College",
+  },
+};
 ---
 
 <!doctype html>
@@ -23,6 +46,18 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="prasi.dev" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <link rel="alternate" type="application/rss+xml" title="Prasiddha Das Shrestha | Field Notes" href="/rss.xml" />
     <ClientRouter />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
