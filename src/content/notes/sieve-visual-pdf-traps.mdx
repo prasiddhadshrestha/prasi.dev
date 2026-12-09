@@ -31,23 +31,24 @@ Throwing a Vision LLM at every page of a 200-page PDF bank is slow, expensive, a
 
 ## Mechanism (`sieve`)
 
-Built on `PyMuPDF`, `sieve` runs a 4-stage offline pipeline:
+Built on `PyMuPDF`, `sieve` runs a **5-stage deterministic pipeline** (`extractor -> boilerplate -> segmenter -> normalizer -> matcher`):
 
-1. **Cross-Document Boilerplate Pruning:** Strips repeated headers, course codes, and footers across files so shared syllabus text does not inflate similarity scores.
-2. **Unicode Math Normalization + Alpha-Renaming:** Normalizes Unicode math symbols and renames dummy variables consistently so `x^2 + 3x` and `t^2 + 3t` map to the same canonical skeleton.
-3. **TF-IDF Cosine Scoring:** Measures structural text overlap after normalization.
-4. **64-Bit Pillow `dHash` Visual Veto (`DIAGRAM_CONFLICT`):** Extracts embedded figures/diagrams on the page and computes perceptual difference hashes (`dHash`). If the text matches **but the diagram hash diverges**, `sieve` throws a `DIAGRAM_CONFLICT` veto instead of calling them duplicates.
+1. **Extract (`extractor.py`):** Reads text lines, vertical `y_ratio`, raster images, and clustered vector figures (`get_drawings()`, `14.0` pt padding), flagging `< 30`-char image scans as `NEEDS_OCR`.
+2. **Prune Boilerplate (`boilerplate.py`):** Strips repeated corpus headers/footers and margin logos after `#` digit masking, while requiring `>= 3` docs for body lines so 2-document problem clones survive.
+3. **Segment (`segmenter.py`):** Slices cleaned pages into atomic `ProblemBlock`s and attaches diagrams by vertical `y_ratio`.
+4. **Normalize (`normalizer.py`):** Standardizes Unicode math, repairs collapsed exponents (`3x2 -> 3x^2`), and alpha-renames single-letter variables (`x^2 + 3x` and `t^2 + 3t` -> `v0^2+3v0`), while protecting Euler's `e` and math words (`sin`, `cos`, `ln`).
+5. **Match & Visual Veto (`matcher.py`):** Blends `0.45 * text + 0.55 * math` with a `64`-bit `dHash` diagram gate. If diagrams differ by **`>= 15` bits**, `sieve` applies a multiplicative penalty (`* 0.45`) and forces `NOVEL` (`DIAGRAM_CONFLICT`) even when prose matches `100%`.
 
 ---
 
 ## Evidence
 
-On a controlled 6-PDF synthetic trap suite (`14/14` passing `pytest` checks, `0` ruff warnings):
+On a controlled **6-PDF, 7-page synthetic trap suite** (`5` positive pairs and `3` negative traps, `14/14` passing `pytest` checks, `0` ruff warnings):
 
 * **Raw TF-IDF baseline:** `F1 = 0.286` (fooled by boilerplate, variable swaps, and mismatched graphs).
-* **`sieve`:** **`F1 = 1.000`** at **`22.55 ms/page`** in this test environment, with zero boilerplate or diagram false positives.
+* **`sieve`:** **`F1 = 1.000`** (`0` FPs, `0` FNs) at **`22.55 ms/page`** (`18.87 ms/page` on re-run) in this test environment.
 
-*(Scope note: this is an initial controlled check on six synthetic PDFs, not proof of generalization across arbitrary real-world STEM documents or scanned exams.)*
+*(Scope note: this is an initial controlled check on 6 synthetic PDFs (`7` pages, `5` positive pairs), not evidence of generalization across arbitrary real-world scanned exams or multi-column textbooks.)*
 
 ---
 

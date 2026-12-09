@@ -5,7 +5,7 @@
 
 ## Core Pages
 - Home: https://prasi.dev/
-- Projects Workbench (all 6 shipped systems): https://prasi.dev/projects
+- Projects Workbench (5 active shipped systems): https://prasi.dev/projects
 - Case Studies / Field Notes: https://prasi.dev/notes
 - Research & Failure Logs: https://prasi.dev/research
 - About & Background: https://prasi.dev/about
@@ -19,4 +19,3 @@
 3. jevons-compute-telemetry (N=5 Phase 1): https://github.com/prasiddhadshrestha/jevons-compute-telemetry | Case Study: https://prasi.dev/notes/jevons-wall-plug-gap
 4. sieve (v0.1.0): https://github.com/prasiddhadshrestha/sieve | Case Study: https://prasi.dev/notes/sieve-visual-pdf-traps
 5. spadio (NASA Space Apps 2026): https://github.com/prasiddhadshrestha/spadio | Live: https://prasiddhadshrestha.github.io/spadio/
-6. strata (v0.1.0): https://github.com/prasiddhadshrestha/strata | Live: https://prasiddhadshrestha.github.io/strata/

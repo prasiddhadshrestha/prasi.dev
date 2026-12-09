@@ -1,40 +1,40 @@
-<div class="diagram-box" aria-label="Sieve deterministic PDF comparison pipeline">
-  <div class="diagram-caption">Pipeline Schematic (Zero-LLM Deterministic Path)</div>
+<div class="diagram-box" aria-label="Sieve 5-stage deterministic PDF comparison pipeline">
+  <div class="diagram-caption">5-Stage Deterministic Pipeline (Zero-LLM Path, 0.45*text + 0.55*math + dHash &gt;= 15 Veto)</div>
   <div class="plot-host">
-  <svg viewBox="0 0 760 128" class="cad-svg" role="img">
+  <svg viewBox="0 0 820 128" class="cad-svg" role="img">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M 0 1 L 8 5 L 0 9 z" fill="currentColor" opacity="0.6" />
       </marker>
     </defs>
-    <!-- Nodes -->
-    <rect x="8" y="28" width="122" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
-    <text x="69" y="51" text-anchor="middle" class="svg-title">1. PDF Pages</text>
-    <text x="69" y="68" text-anchor="middle" class="svg-sub">PyMuPDF + OCR flag</text>
+    <!-- 5 Stages -->
+    <rect x="8" y="28" width="136" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="76" y="51" text-anchor="middle" class="svg-title">1. Extract</text>
+    <text x="76" y="68" text-anchor="middle" class="svg-sub">Lines + Vector dHash</text>
 
-    <line x1="130" y1="55" x2="156" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
+    <line x1="144" y1="55" x2="168" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
 
-    <rect x="160" y="28" width="132" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
-    <text x="226" y="51" text-anchor="middle" class="svg-title">2. Boilerplate</text>
-    <text x="226" y="68" text-anchor="middle" class="svg-sub">Strip headers/logos</text>
+    <rect x="172" y="28" width="136" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="240" y="51" text-anchor="middle" class="svg-title">2. Prune</text>
+    <text x="240" y="68" text-anchor="middle" class="svg-sub">Headers &gt;=3 docs</text>
 
-    <line x1="292" y1="55" x2="318" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
+    <line x1="308" y1="55" x2="332" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
 
-    <rect x="322" y="28" width="136" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
-    <text x="390" y="51" text-anchor="middle" class="svg-title">3. Alpha-Rename</text>
-    <text x="390" y="68" text-anchor="middle" class="svg-sub">x^2, t^2 -> v0^2</text>
+    <rect x="336" y="28" width="136" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="404" y="51" text-anchor="middle" class="svg-title">3. Segment</text>
+    <text x="404" y="68" text-anchor="middle" class="svg-sub">ProblemBlocks + y</text>
 
-    <line x1="458" y1="55" x2="484" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
+    <line x1="472" y1="55" x2="496" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
 
-    <rect x="488" y="28" width="142" height="54" rx="2" fill="var(--bg)" stroke="var(--accent)" />
-    <text x="559" y="51" text-anchor="middle" class="svg-title">4. dHash Veto</text>
-    <text x="559" y="68" text-anchor="middle" class="svg-sub">64-bit diagram guard</text>
+    <rect x="500" y="28" width="144" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
+    <text x="572" y="51" text-anchor="middle" class="svg-title">4. Normalize</text>
+    <text x="572" y="68" text-anchor="middle" class="svg-sub">x^2, t^2 -&gt; v0^2</text>
 
-    <line x1="630" y1="55" x2="654" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
+    <line x1="644" y1="55" x2="668" y2="55" class="flow-line" stroke="currentColor" stroke-opacity="0.65" marker-end="url(#arrow)" />
 
-    <rect x="658" y="28" width="94" height="54" rx="2" fill="var(--bg)" stroke="var(--border-strong)" />
-    <text x="705" y="51" text-anchor="middle" class="svg-title">Verified</text>
-    <text x="705" y="68" text-anchor="middle" class="svg-accent">22.55 ms/pg</text>
+    <rect x="672" y="28" width="140" height="54" rx="2" fill="var(--bg)" stroke="var(--accent)" />
+    <text x="742" y="51" text-anchor="middle" class="svg-title">5. Match</text>
+    <text x="742" y="68" text-anchor="middle" class="svg-accent">dHash &gt;= 15 veto</text>
   </svg>
   </div>
 </div>

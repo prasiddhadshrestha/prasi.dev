@@ -51,22 +51,30 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <div class="work-header">
         <div>
           <span class="tag">Track 2 · Tail Risk &amp; Calibration</span>
-          <h2>tailbench (FN-01 to FN-03)</h2>
+          <h2>tailbench (FN-01 to FN-05)</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
       </div>
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">FN-01 (Frozen)</span>
-          <span>Freezing prior-season Premier League ratings completely missed 24/25 reality (Liverpool 75.7 pts vs. 84 actual; Forest 37.9 vs. 65; promoted teams defaulted to 1.0 -&gt; 48.9 pts vs. 12 to 25 actual). <strong>Next test:</strong> add live squad-value / injury priors before matchweek 1.</span>
+          <span>Freezing 23/24 Premier League ratings defaulted promoted teams to 1.0 (~48.9 pts predicted vs. 25, 12, and 22 actual). <strong>Next test:</strong> add live squad-value and injury priors before matchweek 1.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">FN-02 (Shrink)</span>
-          <span>Over-anchoring shrinkage (shrink_k = 8.0) degraded Brier score to 0.6062 vs. 0.5839 once calibrated back to shrink_k = 2.5 with historical promoted-team priors. <strong>Next test:</strong> cross-validate shrink_k dynamically per season instead of fixing one global constant.</span>
+          <span>Over-anchoring shrinkage (shrink_k = 8.0) forced ~67% of decayed weights toward 1.0 (0.6062 Brier vs. 0.5839 at shrink_k = 2.5 with historical promoted priors). <strong>Next test:</strong> cross-validate shrink_k dynamically per season.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">FN-03 (Sizing)</span>
-          <span>Mixing flat-stake and compounded Kelly returns in one metric hid why aggressive sizing lost (-10.47% PSC, -3.14% B365) even when noisy fixed-unit ROI looked positive (+2.43% / +9.25%). <strong>Next test:</strong> test fractional Kelly capped by out-of-sample Brier edge confidence intervals.</span>
+          <span class="layer-label">FN-03 (Overfit)</span>
+          <span>14-day half-life overreacted to 2-week score noise (0.6040 Brier, worse than Frozen 0.5974), and raising min_edge 5% -&gt; 10% against closing odds worsened ROI (-1.50% -&gt; -3.11% PSC; -0.60% -&gt; -6.82% B365). <strong>Next test:</strong> incorporate closing-line injury news before sizing bets.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">FN-04 (Lag)</span>
+          <span>Rolling 252d Normal (15 breaks) and Student-t (9 breaks) failed 2022 99% VaR, while EWMA (0.94) + Student-t(df=4) passed 2022 (3/251 breaks, p_cc = 0.9214) yet still lagged 2020 COVID overnight shocks (8-11 breaks across all 4 models; n11 = 3 across 2020-2026). <strong>Next test:</strong> pair EWMA with intraday/overnight jump indicators.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">FN-05 (Precision)</span>
+          <span>Initial v0.2.0 audit caught point estimates without CIs, n11 mislabeled as clusters instead of consecutive-break transitions, and sparse 2022 tests lacking exact binomial checks (fixed via paired/7d-block bootstrap CIs + p_binom = 0.7431). <strong>Next test:</strong> expand multi-asset out-of-sample crisis checks.</span>
         </div>
       </div>
     </article>
@@ -75,14 +83,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <div class="work-header">
         <div>
           <span class="tag">Track 3 · Hardware Telemetry &amp; Economics</span>
-          <h2>jevons-compute-telemetry (N = 5 Phase 1)</h2>
+          <h2>jevons-compute-telemetry (L4 Phase 1)</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry/blob/main/README.md" target="_blank" rel="noreferrer">Repository &amp; Caveats</a>
       </div>
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Caveat 1 (MDE)</span>
-          <span>Completed 5 counterbalanced pairs (600 evals; r_e = 0.5725, sd = 72.42 J), where the tight 10% MDE formula estimates B_req = 6 pairs even though the observed -42.75% effect is over 4x larger. <strong>Next test:</strong> optionally add 1 more pair or sweep batch sizes.</span>
+          <span>Completed 5 counterbalanced pairs (600 evals; r_e = 0.5725, paired-difference sd = 72.42 J across N = 5 pairs), where a 10% Minimum Detectable Effect (MDE) power formula estimates B_req = 6 pairs even though the observed -42.75% effect is over 4x larger. <strong>Next test:</strong> optionally add 1 pair or sweep batch sizes.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Caveat 2 (Batch=1)</span>

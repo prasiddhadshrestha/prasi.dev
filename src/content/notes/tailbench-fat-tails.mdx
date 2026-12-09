@@ -33,15 +33,15 @@ Before writing anything fancy, we ran a CPU baseline sanity check:
 
 Across both domains, replacing static textbook assumptions with adaptive memory and honest uncertainty revealed three sharp lessons:
 
-### 1. Bet Sizing Beats Raw Accuracy (`prem/market.py`)
-After fixing half-life decay (`180` days) and shrinkage (`shrink_k = 2.5`), our Dixon-Coles goal model (`0.5744` Brier across `4` seasons) still trailed Pinnacle (`0.5566`). When we separated flat `1`-unit bets from compounded Kelly sizing (`FN-03`):
-* **Flat 1-unit bets:** `+2.43%` vs. Pinnacle (`[-16.42%, +24.09%]` 7-day block CI), which is noisy and indistinguishable from luck.
-* **Compounded Kelly:** **`-10.47%` vs. Pinnacle** and `-3.14%` vs. Bet365. Over-betting a shaky edge blows up a bankroll faster.
+### 1. Bet Sizing Beats Raw Accuracy (`src/tailbench/prem/market.py`)
+Across `4` seasons (`1,520` matches), our Dixon-Coles goal model (`0.5744` Brier) trailed Pinnacle closing odds (`0.5566`, `7d`-block 95% CI `[+0.0108, +0.0246]`). On the `2024-25` season (`380` matches), separating flat `1`-unit bets from compounded Kelly sizing (`5%` min edge) exposed volatility drag:
+* **Flat 1-unit bets:** `+2.43%` vs. Pinnacle (`95%` CI `[-16.42%, +24.09%]`) and `+9.25%` vs. Bet365 (`[-11.87%, +30.92%]`), both indistinguishable from zero.
+* **Compounded Kelly:** **`-10.47%` vs. Pinnacle (`7d`-block CI `[-73.97%, +203.77%]`)** and `-3.14%` vs. Bet365 (`[-67.89%, +177.97%]`). Over-betting a shaky edge blows up a bankroll faster.
 
-### 2. Adaptive Volatility and Heavy Tails Reduced 2022 VaR Exceptions (`quant/tail_risk.py`)
-Across `251` trading days in `2022` (`99%` VaR, `2.51` expected exceptions), a textbook Normal model broke **`15` times**. Switching to `EWMA + Student-t(df=4)` reduced exceptions to **`3` times** with zero clustered wipeouts (`p_cc = 0.9214`, meaning the conditional coverage test did not reject the model under its assumptions, which is not proof of full calibration).
+### 2. Adaptive Volatility and Heavy Tails Reduced 2022 VaR Exceptions (`src/tailbench/quant/tail_risk.py`)
+Across `251` trading days in `2022` (`99%` VaR, `2.51` expected exceptions), a textbook Normal model broke **`15` times**. Switching to `EWMA + Student-t(df=4)` reduced exceptions to **`3` times** with zero clustered wipeouts (`p_cc = 0.9214`, exact binomial `p = 0.7431`).
 
-### 3. Safety Rules Flip Mid-Game (`core/regimes.py` & `quant/synthetic.py`)
+### 3. Safety Rules Flip Mid-Game (`src/tailbench/core/regimes.py` & `src/tailbench/quant/synthetic.py`)
 Normally, bonds (`TLT`) cushion stock drops (`SPY`). From `2015-2019`, their correlation was `-0.3510`. In `2022`, inflation and rate hikes pushed both down together (`+0.0848`, a `+0.4358` swing).
 
 And in our `300`-seed synthetic regime lab (`1% -> 3% -> 1%` volatility + spikes), memory speed (`lambda`) proved to be a strict U-shaped tradeoff: fast memory (`0.80`) spots storms in `3.8` days but overreacts `+1.20%` to single-day fakeouts, while slow memory (`0.99`) takes `48.5` days just to notice the storm started.

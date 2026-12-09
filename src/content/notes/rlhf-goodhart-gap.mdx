@@ -26,9 +26,9 @@ The obvious question was: **can we bring back natural human rhythm without break
 
 Every "easy fix" hit a wall:
 
-1. **Output knobs (`Temperature`, `Min-P`, `Logit Bias`) hit a ceiling at `0.28` burstiness.** Banning 58 cliché tokens just forced the model to swap synonyms while keeping the exact same rigid sentence structure.
-2. **Fast test-time training (`In-Place-TTT`) memorized the reference passage.** Taking 8 steps on a 510-token chunk drove training loss down (`3.74 -> 0.0855`) while hurting held-out perplexity (`36.94 -> 63.36`) and dropping reasoning from `8/8` to `6/8`.
-3. **Aggressive weight retraining (`DPO-286` with regularizers) broke math or vocabulary.** On `Qwen3-4B`, it cut clichés by `46.7%` and tripped our `GSM8K-50` guardrail (`-3/50`, `FN-04`). On `Qwen3-8B`, vocabulary variety (`MATTR-50`) collapsed to `0.722` via repetitive noun-phrase looping. On `Mistral-7B`, neither prompting nor off-policy DPO transferred (`FN-05`).
+1. **Output knobs (`Temperature`, `Min-P`, `Logit Bias`) hit a ceiling at `0.28` burstiness.** Penalizing 58 cliché tokens (`-3.0` logit bias) just forced the model to swap synonyms while keeping the exact same rigid sentence structure.
+2. **Fast test-time training (`In-Place-TTT`) memorized the reference passage.** Taking 8 steps on a 510-token chunk drove training loss down (`3.74 -> 0.0855`) while hurting held-out perplexity (`36.94 -> 63.36`) and truncating long arithmetic chains (`GSM8K` subset `8/8` -> `6/8`).
+3. **Aggressive weight retraining (`DPO-286` with regularizers) broke math or vocabulary.** On `Qwen3-4B`, it cut clichés by `46.7%` and tripped our `GSM8K-50` guardrail (`-3/50`, [`FN-04`](/research)). On `Qwen3-8B`, vocabulary variety (`MATTR-50`) collapsed to `0.722` via repetitive noun-phrase looping. On `Mistral-7B`, neither prompting nor off-policy DPO transferred ([`FN-05`](/research)).
 
 ---
 
@@ -38,7 +38,7 @@ That left one surprisingly clean winner on automated metrics: **few-shot context
 
 Instead of mutating weights, we placed carefully chosen high-burstiness human prose examples inside the prompt context, then ran a **token-count-matched** comparison on `Qwen3-8B` against a shuffled control (`348` vs. `344` prompt tokens, `30` prompts x `3` seeds).
 
-Even after controlling for prompt length, `kv_high_burstiness` cut clichés by **75.6%** (`2.629` vs baseline) and lifted burstiness cleanly (`0.325`) while staying within our predefined `<= 1/50` tolerance on `GSM8K-50` (a `50`-item operational guardrail, too small to establish capability equivalence).
+Even after controlling for prompt length against the `Qwen3-8B` baseline (`~10.77` clichés/1k, `~0.291` burstiness), `kv_high_burstiness` cut clichés by **75.6%** (`2.629` vs. `10.77`, `-2.122 [-3.233, -1.073]` bootstrap delta vs. shuffled control) and lifted burstiness (`0.325`, `+0.034 [+0.014, +0.052]`) while staying within our predefined `<= 1/50` tolerance on `GSM8K-50` (`46/50` vs. `47/50`).
 
 ---
 
@@ -46,11 +46,11 @@ Even after controlling for prompt length, `kv_high_burstiness` cut clichés by *
 
 If we had stopped there, the README would have declared victory.
 
-Instead, we ran **Stage 5 (`FN-06`): 30 blind, randomized pairwise comparisons** between the RLHF baseline and `kv_high_burstiness` on `Qwen3-8B` (single human rater, `n = 1`):
+Instead, we ran **Stage 5 ([`FN-06`](/research)): 30 blind, randomized pairwise comparisons** between the RLHF baseline and `kv_high_burstiness` on `Qwen3-8B` (single human rater, `n = 1`):
 
-* **Sentence Flow:** **`13` vs. `7` (`65.0%` of `20` decisive comparisons, `10` ties)**, clearing our preregistered `65%` operational gate, though `13/20` with a single rater does not establish broad preference.
-* **Specificity:** `9` vs. `13` (`40.9%` of `22` decisive comparisons, `8` ties).
-* **Overall Naturalness:** **`11` vs. `11` (`50.0%` of `22` decisive comparisons, `8` ties)**, missing the `65%` gate.
+* **Sentence Flow:** **`13` vs. `7` (`65.0%` of `20` decisive comparisons, `10` ties, Wilson 95% CI `[43.3%, 81.9%]`)**, clearing our preregistered `65%` operational gate, though `13/20` with a single rater does not establish broad preference.
+* **Specificity:** `9` vs. `13` (`40.91%` of `22` decisive comparisons, `8` ties, Wilson 95% CI `[23.3%, 61.3%]`).
+* **Overall Naturalness:** **`11` vs. `11` (`50.0%` of `22` decisive comparisons, `8` ties, Wilson 95% CI `[30.7%, 69.3%]`)**, missing the `65%` gate, with single-sitting fatigue visible across Trials 1-20 (`60.0%` Naturalness, `15%` Flow ties) vs. Trials 21-30 (`14.3%` Naturalness, `60%` Flow ties).
 
 Even worse, extreme burstiness (`0.75` on one prompt) produced choppy, slogan-like sentences that the blind rater rejected across all three dimensions.
 

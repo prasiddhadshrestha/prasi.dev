@@ -31,7 +31,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="jct">
         <span class="proj-name">jevons-compute-telemetry</span>
-        <span class="proj-track">Hardware &amp; Econ · N=5</span>
+        <span class="proj-track">Hardware &amp; Econ · L4 Phase 1</span>
         <span class="proj-note">Compute energy dropped 42.8%, yet batch=1 latency left wall-plug savings at 5.7%.</span>
         <span class="proj-action">Inspect</span>
       </button>
@@ -55,13 +55,6 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         <span class="proj-name">spadio</span>
         <span class="proj-track">Web Audio · NASA Space Apps</span>
         <span class="proj-note">Browser pixel-to-pitch synthesizer paired with a teammate's Three.js 3D globe.</span>
-        <span class="proj-action">Inspect</span>
-      </button>
-
-      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="strata">
-        <span class="proj-name">strata</span>
-        <span class="proj-track">Applied Tooling · v0.1.0</span>
-        <span class="proj-note">Single Pydantic v2 YAML compiling ReportLab PDFs and an offline HTML exam runner.</span>
         <span class="proj-action">Inspect</span>
       </button>
     </div>
@@ -91,7 +84,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>KV steering cut clichés by 75.6% on Qwen3-8B and stayed within our &lt;= 1/50 GSM8K-50 tolerance (insufficient sample to prove capability equivalence). DPO-286 tripped the math guardrail (-3/50, FN-04) or collapsed vocabulary (0.722), and neither transferred to Mistral-7B (FN-05).</span>
+          <span>KV steering cut clichés by 75.6% on Qwen3-8B and stayed within our &lt;= 1/50 GSM8K-50 operational guardrail (n = 50 items). DPO-286 tripped GSM8K-50 (-3/50, FN-04) or collapsed vocabulary (0.722), and neither transferred to Mistral-7B (FN-05).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
@@ -105,7 +98,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="jct" data-panel="jct">
       <div class="work-header">
         <div>
-          <span class="tag">Primary Supporting · Hardware &amp; Econ · N = 5 Phase 1</span>
+          <span class="tag">Primary Supporting · Hardware &amp; Econ · L4 Phase 1</span>
           <h2>jevons-compute-telemetry</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
@@ -146,11 +139,11 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Designed and traced the boilerplate filter, Unicode/alpha-renamer, dHash visual veto, and synthetic 6-PDF trap evaluation (14/14 pytest, 0 ruff).</span>
+          <span>Designed and verified the boilerplate filter, Unicode/alpha-renamer, dHash visual veto, and synthetic 6-PDF trap evaluation (14/14 pytest, 0 ruff).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>On a controlled 6-PDF synthetic trap suite, sieve reached F1 = 1.000 (22.55 ms/page) vs. 0.286 for raw TF-IDF. This is an initial controlled check, not evidence of generalization across arbitrary real-world documents.</span>
+          <span>On a controlled 6-PDF synthetic suite (7 pages, 5 positive pairs), sieve reached F1 = 1.000 (22.55 ms/page) vs. 0.286 for raw TF-IDF; scanned and multi-column exams remain out of scope.</span>
         </div>
       </div>
       <div class="example-grid">
@@ -179,7 +172,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
           <span class="tag">Statistical Engineering · v0.3.0</span>
           <h2>tailbench</h2>
         </div>
-        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench/releases/tag/v0.3.0" target="_blank" rel="noreferrer">GitHub v0.3.0</a>
       </div>
       <div class="work-layers">
         <div class="layer-row">
@@ -188,11 +181,11 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Track A · Sports</span>
-          <span>Across 1,520 matches (4 seasons), Pinnacle odds (0.5566 Brier) beat our Dixon-Coles ratings (0.5744, CI [+0.0108, +0.0246]). Separating fixed 1-unit ROI (+2.43% PSC, wide CI) from compounded Kelly (-10.47%) showed why over-sizing noisy edges loses money.</span>
+          <span>Across 1,520 matches (4 seasons), Pinnacle odds (0.5566 Brier) beat our Dixon-Coles ratings (0.5744, 7d-block 95% CI [+0.0108, +0.0246]). On 2024-25 (380 matches), fixed 1-unit ROI (+2.43% PSC, 95% CI [-16.42%, +24.09%]) vs. compounded Kelly (-10.47%, 95% CI [-73.97%, +203.77%]) showed zero sits inside both intervals.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Track B · Finance</span>
-          <span>On 251 trading days in 2022 (99% VaR, 2.51 expected), Normal VaR had 15 exceptions while EWMA + Student-t had 3 (p_cc = 0.9214, non-rejection under test assumptions rather than proof of correctness). SPY/TLT correlation shifted -0.3510 (2015-19) to +0.0848 (2022).</span>
+          <span>On 251 trading days in 2022 (99% VaR, 2.51 expected), Normal VaR had 15 exceptions while EWMA + Student-t had 3 (p_cc = 0.9214, exact binomial p = 0.7431). SPY/TLT correlation shifted -0.3510 (2015-19) to +0.0848 (2022).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
@@ -216,30 +209,11 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Built the client-side Web Audio synthesizer and pixel-to-pitch mapper (analyzer.js -&gt; mapping.js -&gt; engine.js), keyboard accessibility, and 15 unit tests, integrated with a teammate's Three.js 3D globe.</span>
+          <span>Built the client-side Web Audio synthesizer and pixel-to-pitch mapper (src/ runtime + 15 vitest unit tests, alongside the archived React frontend/ prototype), integrated with a teammate's Three.js 3D globe.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Outcome</span>
           <span>Runs live on GitHub Pages with spoken narration and full keyboard controls (Space, [/], 1-5), letting blind and visual users explore NASA Earth imagery by ear.</span>
-        </div>
-      </div>
-    </article>
-
-    <article class="work-item" id="strata" data-panel="strata">
-      <div class="work-header">
-        <div>
-          <span class="tag">Applied Tooling · v0.1.0</span>
-          <h2>strata</h2>
-        </div>
-        <div class="cta-row">
-          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/strata" target="_blank" rel="noreferrer">GitHub Repo</a>
-          <a class="btn btn-secondary" href="https://prasiddhadshrestha.github.io/strata/" target="_blank" rel="noreferrer">Live Runner Demo</a>
-        </div>
-      </div>
-      <div class="work-layers">
-        <div class="layer-row">
-          <span class="layer-label">Summary</span>
-          <span>Single Pydantic v2 YAML schema compiling ReportLab print PDFs and a zero-CDN offline HTML timed exam runner (23/23 pytest, CI green).</span>
         </div>
       </div>
     </article>
@@ -248,7 +222,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
 
 <script is:inline>
   (function () {
-    const VALID = ["rlhf", "jct", "sieve", "tailbench", "spadio", "strata"];
+    const VALID = ["rlhf", "jct", "sieve", "tailbench", "spadio"];
 
     function activatePanel(id, scrollIntoView) {
       const target = VALID.includes(id) ? id : "rlhf";
