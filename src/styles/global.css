@@ -3,6 +3,7 @@
   --surface: #121212;
   --surface-hover: #1a1a1a;
   --text: #fafafa;
+  --prose: #d4d4d4;
   --muted: #a3a3a3;
   --nav-bg: rgba(10, 10, 10, 0.92);
   --border: rgba(250, 250, 250, 0.12);
@@ -20,6 +21,7 @@
   --surface: #f4f4f5;
   --surface-hover: #ebebec;
   --text: #0a0a0a;
+  --prose: #262626;
   --muted: #525252;
   --nav-bg: rgba(250, 250, 250, 0.92);
   --border: rgba(10, 10, 10, 0.14);
@@ -324,7 +326,7 @@ h2 {
 
 .prose {
   max-width: 68ch;
-  color: var(--muted);
+  color: var(--prose);
 }
 
 .prose strong {
