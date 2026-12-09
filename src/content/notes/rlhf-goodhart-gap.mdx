@@ -44,9 +44,7 @@ Even after controlling for prompt length against the `Qwen3-8B` baseline (`~10.7
 
 ## Evidence (The Plot Twist)
 
-If we had stopped there, the README would have declared victory.
-
-Instead, we ran **Stage 5 ([`FN-06`](/research)): 30 blind, randomized pairwise comparisons** between the RLHF baseline and `kv_high_burstiness` on `Qwen3-8B` (single human rater, `n = 1`):
+Before calling that a win, we ran **Stage 5 ([`FN-06`](/research)): 30 blind, randomized pairwise comparisons** between the RLHF baseline and `kv_high_burstiness` on `Qwen3-8B` (single human rater, `n = 1`):
 
 * **Sentence Flow:** **`13` vs. `7` (`65.0%` of `20` decisive comparisons, `10` ties, Wilson 95% CI `[43.3%, 81.9%]`)**, clearing our preregistered `65%` operational gate, though `13/20` with a single rater does not establish broad preference.
 * **Specificity:** `9` vs. `13` (`40.91%` of `22` decisive comparisons, `8` ties, Wilson 95% CI `[23.3%, 61.3%]`).

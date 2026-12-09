@@ -1,6 +1,5 @@
 ---
 import { ClientRouter } from "astro:transitions";
-import CommandPalette from "../components/CommandPalette.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -82,7 +81,6 @@ const structuredData = jsonLd ?? {
           <a href="/notes" class={active === "notes" ? "active" : ""}>Notes</a>
           <a href="/about" class={active === "about" ? "active" : ""}>About</a>
           <a href="/now" class={active === "now" ? "active" : ""}>Now</a>
-          <button class="theme-btn" id="cmd-trigger" type="button" title="Quick Jump (Ctrl/Cmd+K)">⌘K</button>
           <button class="theme-btn" id="theme-toggle" type="button">Theme</button>
         </nav>
       </header>
@@ -105,8 +103,6 @@ const structuredData = jsonLd ?? {
       </footer>
     </div>
 
-    <CommandPalette />
-
     <script is:inline>
       function bindThemeToggle() {
         const savedTheme = localStorage.getItem("prasi_theme");
@@ -128,7 +124,6 @@ const structuredData = jsonLd ?? {
         }
       }
       document.addEventListener("astro:page-load", bindThemeToggle);
-      bindThemeToggle();
     </script>
   </body>
 </html>

@@ -9,15 +9,14 @@ import TailbenchLab from "../components/TailbenchLab.astro";
 
 <BaseLayout
   title="Projects &amp; Research | prasi.dev"
-  description="Interactive evaluation workbench covering rlhf-mode-collapse-bench, jevons-compute-telemetry, sieve, tailbench, spadio, and strata."
+  description="Interactive evaluation workbench covering rlhf-mode-collapse-bench, jevons-compute-telemetry, sieve, tailbench, and spadio."
   active="projects"
 >
   <section class="section">
     <p class="kicker">Project Directory &amp; Workbench</p>
     <h1>Projects</h1>
     <p class="lead">
-      Select any project below to inspect its question, my role, measured evidence, and interactive explorer.
-      <span class="dim">Primary evaluation research is listed first, followed by applied engineering.</span>
+      Select any project below to inspect its question, my role, measured evidence, and interactive explorer. Primary evaluation research is listed first, followed by applied engineering.
     </p>
 
     <div class="proj-index" id="proj-index" role="tablist" aria-label="Project Selector">
@@ -270,12 +269,13 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       activatePanel(VALID.includes(hashId) ? hashId : "rlhf", false);
     }
 
-    window.addEventListener("hashchange", () => {
-      const hashId = (window.location.hash || "").replace(/^#/, "");
-      if (VALID.includes(hashId)) activatePanel(hashId, false);
-    });
-
-    document.addEventListener("astro:page-load", initWorkbench);
-    initWorkbench();
+    if (!window.__prasiWorkbenchBound) {
+      window.__prasiWorkbenchBound = true;
+      window.addEventListener("hashchange", () => {
+        const hashId = (window.location.hash || "").replace(/^#/, "");
+        if (VALID.includes(hashId)) activatePanel(hashId, false);
+      });
+      document.addEventListener("astro:page-load", initWorkbench);
+    }
   })();
 </script>

@@ -1,20 +1,16 @@
 <div class="diagram-box" id="tailbench-lab">
   <div class="diagram-caption">Precomputed Synthetic Scenario Explorer: EWMA Decay Speed (300 Seeds)</div>
-  <div class="provenance-bar">
-    <span class="prov-pill">Synthetic: Precomputed 300-Seed Runs</span>
-    <span class="prov-pill">Regime: 1% -&gt; 3% -&gt; 1% Vol + 3 Spikes</span>
-    <span class="prov-pill">Dashed Line: 15.0 Nominal Breaks</span>
+  <div class="preset-row" id="tb-buttons" role="group" aria-label="EWMA Decay Speed">
+    <span class="preset-label">EWMA Decay (lambda):</span>
+    <button type="button" class="theme-btn seg-btn" data-idx="0">0.80 (Fast)</button>
+    <button type="button" class="theme-btn seg-btn active" data-idx="1">0.94 (RiskMetrics)</button>
+    <button type="button" class="theme-btn seg-btn" data-idx="2">0.97 (Steady)</button>
+    <button type="button" class="theme-btn seg-btn" data-idx="3">0.99 (Slow)</button>
   </div>
-  <div class="controls-grid">
-    <label class="slider-label">
-      <span>EWMA Decay (<strong id="tb-lambda-val">lambda = 0.94 (RiskMetrics)</strong>)</span>
-      <input type="range" id="tb-lambda-slider" min="0" max="3" step="1" value="1" />
-    </label>
-    <div class="readout-bar" id="tb-tradeoff" style="margin-bottom:0; align-self:end;"></div>
-  </div>
+  <div class="readout-bar" id="tb-tradeoff"></div>
   <div class="readout-bar" id="tb-readout"></div>
   <div id="tb-plot" class="plot-host"></div>
-  <p class="lab-note">Boundary: Displays precomputed results from a controlled 300-seed synthetic regime; does not execute live Monte Carlo in the browser.</p>
+  <p class="lab-note">Boundary: Displays precomputed results from a controlled 300-seed synthetic regime (1% -> 3% -> 1% vol + 3 spikes, 15.0 nominal breaks); does not execute live Monte Carlo in the browser.</p>
 </div>
 
 <script>
@@ -55,24 +51,29 @@
     },
   ];
 
-  function updateTailbenchLab() {
-    const slider = document.getElementById("tb-lambda-slider") as HTMLInputElement | null;
-    const val = document.getElementById("tb-lambda-val");
+  let activeIdx = 1;
+
+  function renderTailbenchLab(idx: number) {
+    activeIdx = Math.max(0, Math.min(LAMBDAS.length - 1, idx));
     const tradeoff = document.getElementById("tb-tradeoff");
     const readout = document.getElementById("tb-readout");
     const host = document.getElementById("tb-plot");
-    if (!slider || !val || !tradeoff || !readout || !host) return;
+    if (!tradeoff || !readout || !host) return;
 
-    const idx = Math.max(0, Math.min(LAMBDAS.length - 1, parseInt(slider.value, 10) || 0));
-    const cur = LAMBDAS[idx];
-    val.textContent = cur.label;
-    tradeoff.textContent = `Storm detect: ${cur.detectDays}d | Calm recover: ${cur.recoverDays}d`;
+    document.querySelectorAll<HTMLButtonElement>("#tb-buttons .seg-btn").forEach((btn) => {
+      const on = parseInt(btn.dataset.idx || "-1", 10) === activeIdx;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    const cur = LAMBDAS[activeIdx];
+    tradeoff.textContent = `${cur.label} | Storm detect: ${cur.detectDays}d | Calm recover: ${cur.recoverDays}d`;
     readout.textContent = `Mean 99% VaR breaks (nominal target 15.0): ${cur.breaks} | ${cur.note}`;
 
     const rows = LAMBDAS.map((r, i) => ({
       short: r.short,
       breaks: r.breaks,
-      selected: i === idx ? "Selected" : "Other",
+      selected: i === activeIdx ? "Selected" : "Other",
     }));
 
     const plot = Plot.plot({
@@ -103,13 +104,13 @@
   }
 
   function initTailbenchLab() {
-    const slider = document.getElementById("tb-lambda-slider");
-    if (!slider) return;
-    slider.removeEventListener("input", updateTailbenchLab);
-    slider.addEventListener("input", updateTailbenchLab);
-    updateTailbenchLab();
+    const group = document.getElementById("tb-buttons");
+    if (!group) return;
+    group.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((btn) => {
+      btn.onclick = () => renderTailbenchLab(parseInt(btn.dataset.idx || "1", 10));
+    });
+    renderTailbenchLab(activeIdx);
   }
 
   document.addEventListener("astro:page-load", initTailbenchLab);
-  initTailbenchLab();
 </script>

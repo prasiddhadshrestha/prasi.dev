@@ -1,16 +1,14 @@
 <div class="diagram-box" id="qwen-lab">
   <div class="diagram-caption">Precomputed Cohort Explorer: Style Proxies vs. GSM8K-50 &amp; Blind Human Check</div>
-  <div class="provenance-bar">
-    <span class="prov-pill">Measured: Precomputed GPU Runs</span>
-    <span class="prov-pill">Separate Cohorts: Qwen3-4B vs. Qwen3-8B</span>
+  <div class="preset-row" id="qwen-buttons" role="group" aria-label="Qwen Cohort Entries">
+    <span class="preset-label">Entry:</span>
+    <button type="button" class="theme-btn seg-btn" data-idx="0">4B: Instruct</button>
+    <button type="button" class="theme-btn seg-btn" data-idx="1">4B: Min-P</button>
+    <button type="button" class="theme-btn seg-btn" data-idx="2">4B: Logit Bias</button>
+    <button type="button" class="theme-btn seg-btn" data-idx="3">4B: DPO-286</button>
+    <button type="button" class="theme-btn seg-btn active" data-idx="4">8B: KV Prompt</button>
   </div>
-  <div class="controls-grid">
-    <label class="slider-label">
-      <span>Cohort Entry: <strong id="qwen-tier-name">KV High Burstiness (8B)</strong></span>
-      <input type="range" id="qwen-tier-slider" min="0" max="4" step="1" value="4" />
-    </label>
-    <div class="readout-bar" id="qwen-verdict" style="margin-bottom:0; align-self:end;"></div>
-  </div>
+  <div class="readout-bar" id="qwen-verdict"></div>
   <div class="readout-bar" id="qwen-readout"></div>
   <div id="qwen-plot" class="plot-host"></div>
   <p class="lab-note">Boundary: Entries span two model cohorts (Qwen3-4B vs. Qwen3-8B) and are not a single matched leaderboard. GSM8K-50 is an operational guardrail, not proof of capability equivalence.</p>
@@ -67,24 +65,29 @@
     },
   ];
 
-  function updateQwenSlider() {
-    const slider = document.getElementById("qwen-tier-slider") as HTMLInputElement | null;
-    const tierName = document.getElementById("qwen-tier-name");
+  let activeIdx = 4;
+
+  function renderQwen(idx: number) {
+    activeIdx = Math.max(0, Math.min(TIERS.length - 1, idx));
     const verdict = document.getElementById("qwen-verdict");
     const readout = document.getElementById("qwen-readout");
     const host = document.getElementById("qwen-plot");
-    if (!slider || !tierName || !verdict || !readout || !host) return;
+    if (!verdict || !readout || !host) return;
 
-    const idx = Math.max(0, Math.min(TIERS.length - 1, parseInt(slider.value, 10) || 0));
-    const t = TIERS[idx];
-    tierName.textContent = t.name;
-    verdict.textContent = `GSM8K-50: ${t.gsm8k}`;
+    document.querySelectorAll<HTMLButtonElement>("#qwen-buttons .seg-btn").forEach((btn) => {
+      const on = parseInt(btn.dataset.idx || "-1", 10) === activeIdx;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    const t = TIERS[activeIdx];
+    verdict.textContent = `${t.name} | GSM8K-50: ${t.gsm8k}`;
     readout.textContent = `Cliche delta: ${t.deltaPct.toFixed(1)}% vs. cohort baseline | cv_burstiness: ${t.burstiness.toFixed(3)} (Human 0.547) | ${t.verdict}`;
 
     const bars = TIERS.map((row, i) => ({
       tier: row.short,
       deltaPct: row.deltaPct,
-      selected: i === idx ? "Selected" : "Other",
+      selected: i === activeIdx ? "Selected" : "Other",
     }));
 
     const plot = Plot.plot({
@@ -123,13 +126,13 @@
   }
 
   function initQwenSlider() {
-    const slider = document.getElementById("qwen-tier-slider");
-    if (!slider) return;
-    slider.removeEventListener("input", updateQwenSlider);
-    slider.addEventListener("input", updateQwenSlider);
-    updateQwenSlider();
+    const group = document.getElementById("qwen-buttons");
+    if (!group) return;
+    group.querySelectorAll<HTMLButtonElement>(".seg-btn").forEach((btn) => {
+      btn.onclick = () => renderQwen(parseInt(btn.dataset.idx || "4", 10));
+    });
+    renderQwen(activeIdx);
   }
 
   document.addEventListener("astro:page-load", initQwenSlider);
-  initQwenSlider();
 </script>
