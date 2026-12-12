@@ -9,12 +9,11 @@
 - Case Studies / Field Notes: https://prasi.dev/notes
 - Research & Failure Logs: https://prasi.dev/research
 - About & Background: https://prasi.dev/about
-- Now: https://prasi.dev/now
 - RSS: https://prasi.dev/rss.xml
 - Sitemap: https://prasi.dev/sitemap-index.xml
 
 ## Core Public Flagships & Case Studies
-1. rlhf-mode-collapse-bench (v0.3.0): https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench | Case Study: https://prasi.dev/notes/rlhf-goodhart-gap
+1. rlhf-mode-collapse-bench (v0.3.1): https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench | Case Study: https://prasi.dev/notes/rlhf-goodhart-gap
 2. tailbench (v0.3.0): https://github.com/prasiddhadshrestha/tailbench | Case Study: https://prasi.dev/notes/tailbench-fat-tails
 3. jevons-compute-telemetry (N=5 Phase 1): https://github.com/prasiddhadshrestha/jevons-compute-telemetry | Case Study: https://prasi.dev/notes/jevons-wall-plug-gap
 4. sieve (v0.1.0): https://github.com/prasiddhadshrestha/sieve | Case Study: https://prasi.dev/notes/sieve-visual-pdf-traps

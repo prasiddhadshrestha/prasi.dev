@@ -5,7 +5,7 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
-  active?: "home" | "projects" | "research" | "notes" | "about" | "now";
+  active?: "home" | "projects" | "research" | "notes" | "about";
   ogType?: "website" | "article";
   jsonLd?: Record<string, unknown>;
 }
@@ -80,7 +80,6 @@ const structuredData = jsonLd ?? {
           <a href="/research" class={active === "research" ? "active" : ""}>Research</a>
           <a href="/notes" class={active === "notes" ? "active" : ""}>Notes</a>
           <a href="/about" class={active === "about" ? "active" : ""}>About</a>
-          <a href="/now" class={active === "now" ? "active" : ""}>Now</a>
           <button class="theme-btn" id="theme-toggle" type="button">Theme</button>
         </nav>
       </header>
@@ -97,7 +96,6 @@ const structuredData = jsonLd ?? {
           <a href="/notes">Notes</a>
           <a href="/research">Research</a>
           <a href="/about">About</a>
-          <a href="/now">Now</a>
           <a href="/rss.xml">RSS</a>
         </div>
       </footer>

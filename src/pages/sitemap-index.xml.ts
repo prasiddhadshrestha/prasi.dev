@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 
 export const GET: APIRoute = async () => {
   const base = "https://prasi.dev";
-  const staticRoutes = ["/", "/projects", "/research", "/notes", "/about", "/now"];
+  const staticRoutes = ["/", "/projects", "/research", "/notes", "/about"];
   const notes = await getCollection("notes");
   const noteRoutes = notes.map((n) => `/notes/${n.id}`);
   const urls = [...staticRoutes, ...noteRoutes]
