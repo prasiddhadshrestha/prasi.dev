@@ -41,3 +41,13 @@ Before pushing any edit to `prasi.dev`:
 * **Zero private application targets or deadlines:** Never mention specific fellowship/company targets, application dates, or personal academic timelines on public pages.
 * **Zero internal agent/OS terminology:** Never publish internal workspace filenames (`PRAS.md`, `VOCAB.md`), private protocol names, or staged/private repositories.
 * **Verify with build + audit:** Run `npm run build` (`0` errors) and scan `src/` before pushing to `main`.
+
+---
+
+## 5. Surprise-First Headline & 3-Number Budget Rule
+
+Every project card and `README.md` top fold must pass a 5-second non-specialist scan:
+1. **Naive Intuition first:** State what a smart reader expects to happen.
+2. **Verified Reversal second:** State the exact empirical twist that broke that expectation.
+3. **Real-world cause third:** Explain why in plain human terms before introducing symbols.
+4. **No orphan numbers above the fold:** Cap the selector/summary fold at plain-English takeaways (max 2-3 numbers); push secondary metrics, CIs, and p-values into the Evidence layer or Field Note.
