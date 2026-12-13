@@ -56,6 +56,13 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         <span class="proj-note">Browser pixel-to-pitch synthesizer paired with a teammate's Three.js 3D globe.</span>
         <span class="proj-action">Inspect</span>
       </button>
+
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="videogen">
+        <span class="proj-name">video-gen-lab</span>
+        <span class="proj-track">Video LoRA · Wan 2.1</span>
+        <span class="proj-note">Relabeling camera headings fixed a backwards-Porsche LoRA bug without changing 1 pixel of video.</span>
+        <span class="proj-action">Inspect</span>
+      </button>
     </div>
   </section>
 
@@ -224,12 +231,41 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
       </div>
     </article>
+
+    <article class="work-item" id="videogen" data-panel="videogen">
+      <div class="work-header">
+        <div>
+          <span class="tag">Applied Systems · Wan 2.1 LoRA (L4 / A100)</span>
+          <h2>video-gen-lab</h2>
+        </div>
+      </div>
+      <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Takeaway</span>
+          <span>I fine-tuned Wan2.1 on 12 car clips and accidentally taught it to render a backwards-driving Porsche. Relabeling camera directions in the text captions fixed the physics (+51% optical flow) without changing a single pixel of training video.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Surprises</span>
+          <span>Caught three first-principles traps: float32 3D VAE decode OOM after step 35/35 (`21.35/22.03 GiB` L4), 48-frame clips silently skipped by the `4k+1` VAE constraint, and Epoch 6 beating Epoch 10 before stripe overfitting.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Evidence</span>
+          <span>Heading-aware captions (`front-facing` vs. `rear-chase`) cured the backwards car in Tunnel (`1.548 -> 2.336 px/frame` flow) and lifted Coastal CLIP temporal similarity to `0.9796`.</span>
+        </div>
+      </div>
+      <div class="diagram-box">
+        <div class="diagram-caption">Side-by-Side Output: Entangled LoRA E6 (Backwards Porsche) vs. Disentangled LoRA E6 (Both Forward)</div>
+        <video autoplay loop muted playsinline controls style="width: 100%; height: auto; display: block;">
+          <source src="/media/wan21_tunnel_comparison.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </article>
   </section>
 </BaseLayout>
 
 <script is:inline>
   (function () {
-    const VALID = ["rlhf", "jct", "sieve", "tailbench", "spadio"];
+    const VALID = ["rlhf", "jct", "sieve", "tailbench", "spadio", "videogen"];
 
     function activatePanel(id, scrollIntoView) {
       const target = VALID.includes(id) ? id : "rlhf";
