@@ -1,7 +1,7 @@
 <div class="diagram-box" id="qwen-lab">
-  <div class="diagram-caption">Precomputed Cohort Explorer: Style Proxies vs. GSM8K-50 &amp; Blind Human Check</div>
+  <div class="diagram-caption">How Much Each Fix Cut AI Cliches (%)</div>
   <div class="preset-row" id="qwen-buttons" role="group" aria-label="Qwen Cohort Entries">
-    <span class="preset-label">Entry:</span>
+    <span class="preset-label">Method:</span>
     <button type="button" class="theme-btn seg-btn" data-idx="0">4B: Instruct</button>
     <button type="button" class="theme-btn seg-btn" data-idx="1">4B: Min-P</button>
     <button type="button" class="theme-btn seg-btn" data-idx="2">4B: Logit Bias</button>
@@ -9,9 +9,8 @@
     <button type="button" class="theme-btn seg-btn active" data-idx="4">8B: KV Prompt</button>
   </div>
   <div class="readout-bar" id="qwen-verdict"></div>
-  <div class="readout-bar" id="qwen-readout"></div>
   <div id="qwen-plot" class="plot-host"></div>
-  <p class="lab-note">Boundary: Entries span two model cohorts (Qwen3-4B vs. Qwen3-8B) and are not a single matched leaderboard. GSM8K-50 is an operational guardrail, not proof of capability equivalence.</p>
+  <p class="lab-note">Each method is compared against its own model baseline (4B or 8B). GSM8K-50 checks whether math reasoning stayed intact.</p>
 </div>
 
 <script>
@@ -19,49 +18,34 @@
 
   const TIERS = [
     {
-      name: "Instruct Baseline (Qwen3-4B)",
+      name: "4B Instruct (Baseline)",
       short: "4B: Instruct",
-      burstiness: 0.284,
-      cliches: 3.03,
-      deltaPct: 0.0,
-      gsm8k: "Cohort baseline",
-      verdict: "RLHF default had roughly half the burstiness of Base (0.541).",
+      cutPct: 0.0,
+      summary: "Untouched RLHF baseline (roughly half the sentence-length variety of the base model).",
     },
     {
-      name: "Min-P T=1.1 (Qwen3-4B)",
+      name: "4B Min-P (T=1.1)",
       short: "4B: Min-P",
-      burstiness: 0.279,
-      cliches: 2.58,
-      deltaPct: -14.9,
-      gsm8k: "No weight change",
-      verdict: "Sampling knobs hit ~0.28 ceiling on burstiness.",
+      cutPct: 14.9,
+      summary: "Cut cliches 14.9% (no weight change), but sentence rhythm stayed flat.",
     },
     {
-      name: "Logit Bias -3.0 (Qwen3-4B)",
+      name: "4B Logit Bias (-3.0)",
       short: "4B: Logit Bias",
-      burstiness: 0.281,
-      cliches: 2.67,
-      deltaPct: -11.9,
-      gsm8k: "No weight change",
-      verdict: "Swapped synonyms while keeping uniform sentence cadence.",
+      cutPct: 11.9,
+      summary: "Cut cliches 11.9% by swapping synonyms while keeping the same rigid phrasing.",
     },
     {
-      name: "DPO-286 Regularized (Qwen3-4B)",
+      name: "4B DPO-286",
       short: "4B: DPO-286",
-      burstiness: 0.292,
-      cliches: 6.64,
-      deltaPct: -46.7,
-      gsm8k: "Tripped (-3/50, FN-04)",
-      verdict: "Cut cliches 46.7% vs. 4B baseline, but dropped GSM8K-50 (-3/50).",
+      cutPct: 46.7,
+      summary: "Cut cliches 46.7%, but broke math reasoning (-3/50 on GSM8K-50, FN-04).",
     },
     {
-      name: "KV High Burstiness (Qwen3-8B)",
+      name: "8B KV Prompt",
       short: "8B: KV Prompt",
-      burstiness: 0.325,
-      cliches: 2.63,
-      deltaPct: -75.6,
-      gsm8k: "Within tol (<= 1/50)",
-      verdict: "-75.6% cliches vs. 8B baseline (10.77) & 13/20 (65.0%) Flow, yet 11/22 (50.0%) Naturalness.",
+      cutPct: 75.6,
+      summary: "Cut cliches 75.6% while keeping math intact (<= 1/50), yet blind humans still split 50/50 on Naturalness.",
     },
   ];
 
@@ -70,9 +54,8 @@
   function renderQwen(idx: number) {
     activeIdx = Math.max(0, Math.min(TIERS.length - 1, idx));
     const verdict = document.getElementById("qwen-verdict");
-    const readout = document.getElementById("qwen-readout");
     const host = document.getElementById("qwen-plot");
-    if (!verdict || !readout || !host) return;
+    if (!verdict || !host) return;
 
     document.querySelectorAll<HTMLButtonElement>("#qwen-buttons .seg-btn").forEach((btn) => {
       const on = parseInt(btn.dataset.idx || "-1", 10) === activeIdx;
@@ -81,21 +64,20 @@
     });
 
     const t = TIERS[activeIdx];
-    verdict.textContent = `${t.name} | GSM8K-50: ${t.gsm8k}`;
-    readout.textContent = `Cliche delta: ${t.deltaPct.toFixed(1)}% vs. cohort baseline | cv_burstiness: ${t.burstiness.toFixed(3)} (Human 0.547) | ${t.verdict}`;
+    verdict.textContent = `${t.name} | ${t.summary}`;
 
     const bars = TIERS.map((row, i) => ({
       tier: row.short,
-      deltaPct: row.deltaPct,
+      cutPct: row.cutPct,
       selected: i === activeIdx ? "Selected" : "Other",
     }));
 
     const plot = Plot.plot({
       width: 640,
-      height: 195,
+      height: 190,
       marginLeft: 120,
-      marginRight: 42,
-      marginTop: 22,
+      marginRight: 48,
+      marginTop: 18,
       marginBottom: 32,
       style: {
         background: "transparent",
@@ -103,21 +85,21 @@
         fontFamily: "var(--mono)",
         fontSize: "10.5px",
       },
-      x: { label: "Cliche Delta vs. Own Cohort Baseline (%)", domain: [-85, 5], grid: true },
+      x: { label: "AI Cliches Cut vs. Own Baseline (%) ->", domain: [0, 88], grid: true },
       y: { label: null, domain: bars.map((b) => b.tier) },
       marks: [
         Plot.ruleX([0], { stroke: "var(--muted)", strokeDasharray: "4,3", strokeWidth: 1.2 }),
         Plot.barX(bars, {
-          x: "deltaPct",
+          x: "cutPct",
           y: "tier",
-          fill: (d) => (d.selected === "Selected" ? "var(--accent)" : "var(--border-strong)"),
+          fill: (d) => (d.selected === "Selected" ? "var(--text)" : "var(--border-strong)"),
         }),
         Plot.text(bars, {
-          x: "deltaPct",
+          x: "cutPct",
           y: "tier",
-          text: (d) => `${d.deltaPct.toFixed(1)}%`,
-          dx: -4,
-          textAnchor: "end",
+          text: (d) => `${d.cutPct.toFixed(1)}%`,
+          dx: 6,
+          textAnchor: "start",
           fill: "var(--text)",
         }),
       ],

@@ -12,6 +12,8 @@ whatBroke: "DPO-286 tripped GSM8K-50 (-3/50) or collapsed vocabulary (0.722); KV
 whatChanges: "Never ship alignment or style interventions on automated proxy counters alone; pair them with blind human checks and capability guardrails."
 ---
 
+import QwenSlider from "../../components/QwenSlider.astro";
+
 ## Intuition
 
 If you read enough ChatGPT or Qwen essays, you start spotting the same fingerprints: *"delve"*, *"moreover"*, *"it isn't just X, it's Y"*, and sentences that all march along at the exact same length.
@@ -39,6 +41,8 @@ That left one surprisingly clean winner on automated metrics: **few-shot context
 Instead of mutating weights, we placed carefully chosen high-burstiness human prose examples inside the prompt context, then ran a **token-count-matched** comparison on `Qwen3-8B` against a shuffled control (`348` vs. `344` prompt tokens, `30` prompts x `3` seeds).
 
 Even after controlling for prompt length against the `Qwen3-8B` baseline (`~10.77` clichés/1k, `~0.291` burstiness), `kv_high_burstiness` cut clichés by **75.6%** (`2.629` vs. `10.77`, `-2.122 [-3.233, -1.073]` bootstrap delta vs. shuffled control) and lifted burstiness (`0.325`, `+0.034 [+0.014, +0.052]`) while staying within our predefined `<= 1/50` tolerance on `GSM8K-50` (`46/50` vs. `47/50`).
+
+<QwenSlider />
 
 ---
 
