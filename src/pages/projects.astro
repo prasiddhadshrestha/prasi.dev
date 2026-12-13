@@ -262,13 +262,13 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Heading-aware captions (`front-facing` vs. `rear-chase`) cured the backwards car in Tunnel (`1.548 -> 2.336 px/frame` flow) and lifted Coastal CLIP temporal similarity to `0.9796`.</span>
+          <span>Heading-aware captions (`front-facing` vs. `rear-chase`) cured the backwards car in Tunnel (`1.548 -> 2.336 px/frame` flow) and lifted Coastal CLIP temporal similarity to `0.9796`. On the `exp/camera-angle-control` branch, Frame-0 locked `VACE 1.3B + LoRA E6` (`0.6`) out-choreographed `I2V-14B` with a 180-degree rear-chase orbit.</span>
         </div>
       </div>
       <div class="diagram-box">
-        <div class="diagram-caption">Coastal Lamborghini (`seed=42`): Base T2V (Fused Cars) vs. I2V-14B vs. LoRA E6 (Clean Separation)</div>
+        <div class="diagram-caption">Camera Choreography (`seed=42`, `768x1344` SDXL Keyframe): `I2V-14B` (Steady) vs. `VACE 1.3B` vs. `VACE 1.3B + LoRA E6` (180-deg Orbit)</div>
         <video autoplay loop muted playsinline controls style="width: 100%; height: auto; display: block;">
-          <source src="/media/wan21_coastal_comparison.mp4" type="video/mp4" />
+          <source src="/media/wan21_vace_orbit.mp4" type="video/mp4" />
         </video>
       </div>
       <div class="diagram-box">
