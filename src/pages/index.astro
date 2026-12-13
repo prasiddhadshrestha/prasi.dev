@@ -10,10 +10,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="hero-name">Prasiddha Das Shrestha</span>
           <span class="hero-status">CS @ Knox '29 · AI Evaluation &amp; Systems</span>
         </div>
-        <h1>I investigate how AI systems fail, and build the tooling to measure it.</h1>
+        <h1>I build and stress-test AI systems, then explain what broke in plain English.</h1>
         <p class="lead">
-          I build reproducible evaluation harnesses, deterministic verification tools, and controlled experiments to test where models and benchmarks mislead us,
-          <span class="dim">documenting both what improved and where the evidence stops supporting the claim.</span>
+          Most AI demos only show what worked. I build reproducible benchmarks to catch where models inflate their own scores, waste hardware power, or fail under stress,
+          <span class="dim">and translate every failure into plain English so any founder, engineer, or teammate can act on it.</span>
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/projects">Selected Projects</a>
@@ -38,12 +38,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <p class="kicker">Featured Investigation · Goodhart's Law in Style Evals</p>
     <a class="featured-box" href="/notes/rlhf-goodhart-gap">
       <div class="featured-top">
-        <span class="tag">rlhf-mode-collapse-bench · v0.3.0 · Qwen3-8B</span>
+        <span class="tag">rlhf-mode-collapse-bench · v0.3.1 · Qwen3-8B</span>
         <span class="meta">Read Field Note 01 -&gt;</span>
       </div>
-      <h2>When automated metrics said AI writing improved, blind human readers split 11-11.</h2>
+      <h2>Automated checks said AI writing got 76% less robotic. Blind human readers could not tell the difference.</h2>
       <p>
-        Token-matched KV steering cut cliché frequency by <strong>75.6%</strong> and reached <strong>65.0%</strong> on Sentence Flow (<code>13/20</code> decisive pairs, <code>10</code> ties), yet blind Naturalness split <strong>11 vs. 11</strong> (<code>50.0%</code>, <code>8</code> ties) and missed our <code>65%</code> operational gate.
+        Prompt steering cut AI buzzwords by <strong>75.6%</strong> without breaking math reasoning, yet when humans read outputs blind (<code>30</code> pairs), they still picked the untouched robotic model half the time (<strong>50.0%</strong> Naturalness vs. our <code>65%</code> bar).
       </p>
     </a>
   </section>
