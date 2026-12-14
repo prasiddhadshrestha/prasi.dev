@@ -7,6 +7,17 @@ const notes = (await getCollection("notes")).sort((a, b) => {
   const numB = parseInt((b.data.tag.match(/Field Note\s+(\d+)/i) || ["0", "0"])[1], 10);
   return numA - numB || a.data.date.localeCompare(b.data.date);
 });
+
+function shortBadge(tag: string, date: string) {
+  const num = (tag.match(/Field Note\s+(\d+)/i) || ["", "01"])[1];
+  const d = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  return `Note ${num} · ${d}`;
+}
 ---
 
 <BaseLayout
@@ -25,17 +36,60 @@ const notes = (await getCollection("notes")).sort((a, b) => {
   <div class="hatch"></div>
 
   <section class="section">
-    <div class="notes-list">
+    <div class="notes-grid">
       {
         notes.map((note) => (
-          <a class="note-row" href={`/notes/${note.id}`}>
-            <div class="note-row-meta">
-              <span class="tag">{note.data.tag}</span>
-              <span class="note-row-repo">{note.data.repo} · {note.data.readTime}</span>
+          <a class="note-card" href={`/notes/${note.id}`}>
+            <div class="note-thumb" aria-hidden="true">
+              {note.id === "rlhf-goodhart-gap" && (
+                <svg viewBox="0 0 320 180" fill="none">
+                  <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+                    <line x1="36" y1="36" x2="284" y2="36" />
+                    <line x1="36" y1="90" x2="284" y2="90" />
+                    <line x1="36" y1="144" x2="284" y2="144" />
+                  </g>
+                  <path d="M36 132 C100 120, 180 65, 284 42" stroke="currentColor" stroke-opacity="0.85" stroke-width="2" />
+                  <path d="M36 96 L120 94 L200 98 L284 95" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" stroke-dasharray="4 4" />
+                  <circle cx="284" cy="42" r="3.5" fill="currentColor" />
+                  <circle cx="284" cy="95" r="3.5" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              )}
+              {note.id === "sieve-visual-pdf-traps" && (
+                <svg viewBox="0 0 320 180" fill="none">
+                  <rect x="44" y="36" width="92" height="108" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" />
+                  <rect x="184" y="36" width="92" height="108" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.2" />
+                  <line x1="58" y1="58" x2="120" y2="58" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+                  <line x1="198" y1="58" x2="260" y2="58" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+                  <path d="M62 122 Q90 78 118 122" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.6" />
+                  <path d="M202 122 L230 82 L258 122" stroke="currentColor" stroke-opacity="0.9" stroke-width="1.6" />
+                  <line x1="146" y1="90" x2="174" y2="90" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3" />
+                </svg>
+              )}
+              {note.id === "tailbench-fat-tails" && (
+                <svg viewBox="0 0 320 180" fill="none">
+                  <line x1="36" y1="138" x2="284" y2="138" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+                  <path d="M40 137 C90 137, 120 44, 160 44 C200 44, 230 137, 280 137" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" />
+                  <path d="M36 124 C92 122, 126 54, 160 54 C194 54, 228 122, 284 124" stroke="currentColor" stroke-opacity="0.88" stroke-width="2" />
+                  <line x1="238" y1="40" x2="238" y2="144" stroke="currentColor" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="2 3" />
+                </svg>
+              )}
+              {note.id === "jevons-wall-plug-gap" && (
+                <svg viewBox="0 0 320 180" fill="none">
+                  <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+                    <line x1="40" y1="44" x2="280" y2="44" />
+                    <line x1="40" y1="92" x2="280" y2="92" />
+                    <line x1="40" y1="140" x2="280" y2="140" />
+                  </g>
+                  <path d="M44 52 C105 90, 180 124, 276 134" stroke="currentColor" stroke-opacity="0.9" stroke-width="2" />
+                  <path d="M44 56 C105 78, 180 100, 276 102" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.6" stroke-dasharray="4 4" />
+                  <circle cx="276" cy="134" r="3.5" fill="currentColor" />
+                  <circle cx="276" cy="102" r="3.5" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              )}
             </div>
+            <span class="note-badge">{shortBadge(note.data.tag, note.data.date)}</span>
             <h2>{note.data.title}</h2>
             <p>{note.data.summary}</p>
-            <span class="meta">Read Field Note -&gt;</span>
           </a>
         ))
       }
