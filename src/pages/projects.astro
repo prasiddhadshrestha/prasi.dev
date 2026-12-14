@@ -80,12 +80,12 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">Takeaway</span>
-          <span>Automated checks said AI writing got 76% less robotic. Blind human readers could not tell the difference.</span>
-        </div>
-        <div class="layer-row">
           <span class="layer-label">Question</span>
           <span>Post-training makes LLMs polite while compressing prose variety (-33.2% entropy on Qwen3-4B). Can we recover natural cadence without degrading GSM8K-50 accuracy?</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Takeaway</span>
+          <span>Automated checks said AI writing got 76% less robotic. Blind human readers could not tell the difference.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
@@ -113,24 +113,24 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
+          <span class="layer-label">Question</span>
+          <span>Does shrinking an AI model from 16-bit to 4-bit actually save wall-plug electricity once real runtime, batching, and idle GPU power are counted?</span>
+        </div>
+        <div class="layer-row">
           <span class="layer-label">Takeaway</span>
           <span>Shrinking an AI model to 4-bit looked 43% greener on paper, yet on an NVIDIA L4, simply batching full precision cut wall-plug energy by 90% and beat 4-bit at every batch size above 1.</span>
         </div>
         <div class="layer-row">
-          <span class="layer-label">Question</span>
-          <span>Shrinking Qwen3-4B from BF16 to NF4 4-bit cuts compute per answer, yet does slower batch=1 runtime keep idle hardware awake long enough to shrink the Jevons rebound margin?</span>
-        </div>
-        <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Ran 60 math questions across 5 counterbalanced AB/BA/AB/BA/AB pairs (10 blocks, 600 evals) on L4 under thermal/idle stability gates, verified the incremental-vs-gross energy split, and built the Layer B sensitivity calculator (m*, eps*).</span>
+          <span>Built the NVIDIA L4 power and cooldown harness, ran 600 batch=1 math evaluations plus the B = 1..16 crossover sweep, and modeled the break-even demand sensitivity chart below (17/17 pytest).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Phase 1 (B=1, 600 evals) falsified the expected 4-bit accuracy drop (76.67% tie, 46/60) yet saw 42.8% compute savings shrink to 5.7% at the wall. In v0.2.0 (B=1..16 sweep), scaling BF16 cut gross wall-plug energy 89.5% (1,272.5 J to 133.3 J), while NF4 ran slower and hungrier at every B &gt;= 2 with 56.6% pad waste at B=16 (17/17 pytest).</span>
+          <span>At batch=1, 4-bit cut compute energy 42.8% at tied accuracy (46/60) yet ran 29.1% slower, shrinking wall-plug savings to 5.7%. Across B = 2..16, 4-bit burned more wall-plug power than BF16, while batching BF16 (B = 1-&gt;16) cut gross energy 89.5% (1,272.5 J to 133.3 J).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>L4 measures per-inference and static-batched energy (B=1..16, n=40 at B=1..8 and n=32 at B=16). Rather than faking retry loops on the GPU to manufacture a rebound, Layer A stays purely physical and the Layer B chart below models hypothetical demand responses.</span>
+          <span>Static batching only (B = 16 ran 32 prompts vs. 40 at B = 1..8). The demand sensitivity chart below models hypothetical usage growth rather than measuring live market traffic.</span>
         </div>
       </div>
       <JevonsLab />
@@ -146,12 +146,12 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
-          <span class="layer-label">Takeaway</span>
-          <span>Plain text matchers think two math problems are identical if they share words, even when the plotted graph is completely different. Variable normalization plus a visual veto caught every trap on our 6-PDF suite without calling an LLM.</span>
-        </div>
-        <div class="layer-row">
           <span class="layer-label">Question</span>
           <span>Can a zero-LLM deterministic pipeline establish reliable equivalence when STEM prose, math notation, and plotted figures disagree?</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Takeaway</span>
+          <span>Plain text matchers think two math problems are identical if they share words, even when the plotted graph is completely different. Variable normalization plus a visual veto caught every trap on our 6-PDF suite without calling an LLM.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
