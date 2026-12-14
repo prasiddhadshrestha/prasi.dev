@@ -4,107 +4,327 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout
   title="Research & Failure Logs | prasi.dev"
-  description="Critique and next-test engineering logs documenting explicit baselines, failure modes, and methodological boundaries across AI and quantitative benchmarks."
+  description="Lab notebook of negative results, methodological boundaries, and next-test hypotheses across AI evaluation, hardware telemetry, document tooling, and tail risk."
   active="research"
 >
   <section class="section">
-    <p class="kicker">Critique &amp; Next-Test Logs</p>
+    <p class="kicker">Lab Notebook · Negative Results &amp; Next Tests</p>
     <h1>Research</h1>
     <p class="lead">
-      Every benchmark I ship documents what broke alongside what held up: explicit baselines, preregistered guardrails, what we would challenge in our own setup, and what to test next.
+      A running failure ledger across my benchmarks. Every track logs what broke under pressure, where our current evidence stops, and the exact next test we would run.
     </p>
   </section>
 
   <div class="hatch"></div>
 
-  <section class="section">
-    <article class="work-item">
-      <div class="work-header">
+  <section class="section ledger">
+    <article class="ledger-track">
+      <header class="ledger-header">
         <div>
-          <span class="tag">Track 1 · LLM Post-Training &amp; Evals</span>
-          <h2>rlhf-mode-collapse-bench (FN-01 to FN-06)</h2>
+          <span class="tag">Track 01 · LLM Post-Training &amp; Evals</span>
+          <h2>rlhf-mode-collapse-bench <span class="ledger-sub">(Core Failure Nodes)</span></h2>
         </div>
         <div class="cta-row">
           <a class="btn btn-secondary" href="/notes/rlhf-goodhart-gap">Read Field Note -&gt;</a>
           <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
         </div>
-      </div>
-      <div class="work-layers">
-        <div class="layer-row">
-          <span class="layer-label">FN-02 (TTT)</span>
-          <span><strong>What broke:</strong> Gentle test-time weight updates (1 to 3 steps without meta-pretraining) failed to beat baseline style and nudged math reasoning down (56.7% -&gt; 54.0%). <strong>Next test:</strong> check whether meta-pretrained TTT initialization avoids chunk memorization.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">FN-04 (DPO)</span>
-          <span><strong>What broke:</strong> Preference tuning cut clichés 46.7% on Qwen3-4B, but broke our math guardrail (-3/50) and collapsed Qwen3-8B vocabulary variety to 0.722. <strong>Next test:</strong> mask reasoning spans instead of applying global penalties.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">FN-05 (X-Fam)</span>
-          <span><strong>What broke:</strong> Cross-family transfer failed on Mistral-7B: prompt steering dropped math (-7/50) and Qwen-generated DPO pairs collapsed it (-17/50). <strong>Next test:</strong> generate on-policy Mistral preference pairs directly.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">FN-06 (Goodhart)</span>
-          <span><strong>What broke:</strong> Blind human evaluation split 11 vs. 11 (50.0% Naturalness, failing our 65% gate) even though Sentence Flow hit 65.0%. <strong>Next test:</strong> shrink rating batches to 10 pairs to remove fatigue and score Specificity directly.</span>
-        </div>
-      </div>
+      </header>
+      <ul class="ledger-list">
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-02 ]</span>
+            <span class="badge-sub">TTT</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Gentle test-time weight updates (1 to 3 steps without meta-pretraining) failed to beat baseline style and nudged math reasoning down (56.7% -&gt; 54.0%).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Check whether meta-pretrained TTT initialization avoids chunk memorization.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-03 ]</span>
+            <span class="badge-sub">DPO-50</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Small-scale QLoRA DPO (50 pairs, 70/30 style-to-math mix) saturated training loss quickly without shifting sentence rhythm, while losing 1 math item.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Scaled to 286 audited pairs with explicit regularizers (tracked in FN-04).</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-04 ]</span>
+            <span class="badge-sub">DPO-286</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Scaled preference tuning cut clichés 46.7% on Qwen3-4B, but broke our math guardrail (-3/50) and collapsed Qwen3-8B vocabulary variety to 0.722.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Mask reasoning spans instead of applying global KL and entropy penalties.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-05 ]</span>
+            <span class="badge-sub">X-Family</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Cross-family transfer failed on Mistral-7B: prompt steering dropped math (-7/50) and Qwen-generated DPO pairs collapsed it (-17/50).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Generate on-policy Mistral preference pairs directly instead of transferring Qwen pairs.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-06 ]</span>
+            <span class="badge-sub">Goodhart</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Blind human evaluation split 11 vs. 11 (50.0% Naturalness, failing our 65% gate) even though Sentence Flow hit 65.0% and clichés fell 75.6%.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Cap rating batches at 10 pairs across multiple raters to remove fatigue and score Specificity directly.</p>
+          </div>
+        </li>
+      </ul>
     </article>
 
-    <article class="work-item">
-      <div class="work-header">
+    <article class="ledger-track">
+      <header class="ledger-header">
         <div>
-          <span class="tag">Track 2 · Tail Risk &amp; Calibration</span>
-          <h2>tailbench (FN-01 to FN-05)</h2>
+          <span class="tag">Track 02 · Hardware Telemetry &amp; Economics</span>
+          <h2>jevons-compute-telemetry <span class="ledger-sub">(Methodological Limits)</span></h2>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-secondary" href="/notes/jevons-wall-plug-gap">Read Field Note -&gt;</a>
+          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
+        </div>
+      </header>
+      <ul class="ledger-list">
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ LIMIT-01 ]</span>
+            <span class="badge-sub">Sample</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>Limit:</strong> Phase 1 ran 5 counterbalanced pairs (600 evals). A strict 10% power formula estimates 6 pairs, though our observed -42.8% compute drop is over 4x larger.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Optionally add 1 pair for formal sample parity on single-prompt runs.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ LIMIT-02 ]</span>
+            <span class="badge-sub">Batching</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>Limit:</strong> At B = 16 (32 prompts vs. 40 at B = 1..8), 1 slow 4-bit answer held 15 faster prompts hostage (56.6% dead padding waste), pushing 4-bit energy and VRAM above full precision.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Benchmark continuous batching (vLLM) so slow prompts stop stalling fast ones.</p>
+          </div>
+        </li>
+      </ul>
+    </article>
+
+    <article class="ledger-track">
+      <header class="ledger-header">
+        <div>
+          <span class="tag">Track 03 · Deterministic Document Infra</span>
+          <h2>sieve <span class="ledger-sub">(FN-01 to FN-03)</span></h2>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-secondary" href="/notes/sieve-visual-pdf-traps">Read Field Note -&gt;</a>
+          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/sieve/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
+        </div>
+      </header>
+      <ul class="ledger-list">
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-01 ]</span>
+            <span class="badge-sub">Vectors</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Raster-only PDF image extraction missed LaTeX/TikZ vector-drawn graphs on a real 9-page calculus exam, returning zero diagram hashes.</p>
+            <p class="ledger-next"><strong>Fix &amp; next test:</strong> Clustered vector paths and hashed rendered clips; next, stress-test dense multi-figure physics sheets.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-02 ]</span>
+            <span class="badge-sub">Axes</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Pure horizontal and vertical axis lines have zero thickness, causing PyMuPDF to mark their bounding boxes empty and skip diagram clustering.</p>
+            <p class="ledger-next"><strong>Fix &amp; next test:</strong> Added 14 pt padding around cluster bounds before intersection checks; next, test rotated or dashed coordinate grids.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-03 ]</span>
+            <span class="badge-sub">Headers</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> Standalone problem headers like <code>3)</code> on their own line were swallowed into the previous question, collapsing 6 exam problems into 3 blocks.</p>
+            <p class="ledger-next"><strong>Fix &amp; next test:</strong> Allowed end-of-line problem headers; next, expand parsing to multi-column layouts and <code>Q1.</code> / <code>Part I</code> formats.</p>
+          </div>
+        </li>
+      </ul>
+    </article>
+
+    <article class="ledger-track">
+      <header class="ledger-header">
+        <div>
+          <span class="tag">Track 04 · Tail Risk &amp; Calibration</span>
+          <h2>tailbench <span class="ledger-sub">(FN-01 to FN-05)</span></h2>
         </div>
         <div class="cta-row">
           <a class="btn btn-secondary" href="/notes/tailbench-fat-tails">Read Field Note -&gt;</a>
           <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
         </div>
-      </div>
-      <div class="work-layers">
-        <div class="layer-row">
-          <span class="layer-label">FN-01 (Frozen)</span>
-          <span>Freezing 23/24 Premier League ratings defaulted promoted teams to 1.0 (~48.9 pts predicted vs. 25, 12, and 22 actual). <strong>Next test:</strong> add live squad-value and injury priors before matchweek 1.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">FN-02 (Shrink)</span>
-          <span>Over-anchoring shrinkage (shrink_k = 8.0) forced ~67% of decayed weights toward 1.0 (0.6062 Brier vs. 0.5839 at shrink_k = 2.5 with historical promoted priors). <strong>Next test:</strong> cross-validate shrink_k dynamically per season.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">FN-03 (Overfit)</span>
-          <span>14-day half-life overreacted to 2-week score noise (0.6040 Brier, worse than Frozen 0.5974), and raising min_edge 5% -&gt; 10% against closing odds worsened ROI (-1.50% -&gt; -3.11% PSC; -0.60% -&gt; -6.82% B365). <strong>Next test:</strong> incorporate closing-line injury news before sizing bets.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">FN-04 (Lag)</span>
-          <span>Rolling 252d Normal (15 breaks) and Student-t (9 breaks) failed 2022 99% VaR, while EWMA (0.94) + Student-t(df=4) passed 2022 (3/251 breaks, p_cc = 0.9214) yet still lagged 2020 COVID overnight shocks (8-11 breaks across all 4 models; n11 = 3 across 2020-2026). <strong>Next test:</strong> pair EWMA with intraday/overnight jump indicators.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">FN-05 (Precision)</span>
-          <span>Initial v0.2.0 audit caught point estimates without CIs, n11 mislabeled as clusters instead of consecutive-break transitions, and sparse 2022 tests lacking exact binomial checks (fixed via paired/7d-block bootstrap CIs + p_binom = 0.7431). <strong>Next test:</strong> expand multi-asset out-of-sample crisis checks.</span>
-        </div>
-      </div>
-    </article>
-
-    <article class="work-item">
-      <div class="work-header">
-        <div>
-          <span class="tag">Track 3 · Hardware Telemetry &amp; Economics</span>
-          <h2>jevons-compute-telemetry (v0.2.0)</h2>
-        </div>
-        <div class="cta-row">
-          <a class="btn btn-secondary" href="/notes/jevons-wall-plug-gap">Read Field Note -&gt;</a>
-          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo: jevons-compute-telemetry</a>
-        </div>
-      </div>
-      <div class="work-layers">
-        <div class="layer-row">
-          <span class="layer-label">Limit 1 (Sample)</span>
-          <span>Phase 1 ran 5 pairs (600 evals). A strict 10% power formula estimates 6 pairs, though our observed -42.8% compute drop is over 4x larger. <strong>Next test:</strong> optionally add 1 pair for formal sample parity.</span>
-        </div>
-        <div class="layer-row">
-          <span class="layer-label">Limit 2 (Batching)</span>
-          <span>At B = 16 (32 prompts vs. 40 at B = 1..8), 1 slow 4-bit answer held 15 faster prompts hostage (56.6% dead padding waste), pushing 4-bit energy and VRAM above full precision. <strong>Next test:</strong> test continuous batching (vLLM) so slow prompts stop stalling fast ones.</span>
-        </div>
-      </div>
+      </header>
+      <ul class="ledger-list">
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-01 ]</span>
+            <span class="badge-sub">Frozen</span>
+          </div>
+          <div class="ledger-body">
+            <p>Freezing 23/24 Premier League ratings defaulted promoted teams to 1.0 (~48.9 pts predicted vs. 25, 12, and 22 actual).</p>
+            <p class="ledger-next"><strong>Next test:</strong> add live squad-value and injury priors before matchweek 1.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-02 ]</span>
+            <span class="badge-sub">Shrink</span>
+          </div>
+          <div class="ledger-body">
+            <p>Over-anchoring shrinkage (shrink_k = 8.0) forced ~67% of decayed weights toward 1.0 (0.6062 Brier vs. 0.5839 at shrink_k = 2.5 with historical promoted priors).</p>
+            <p class="ledger-next"><strong>Next test:</strong> cross-validate shrink_k dynamically per season.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-03 ]</span>
+            <span class="badge-sub">Overfit</span>
+          </div>
+          <div class="ledger-body">
+            <p>14-day half-life overreacted to 2-week score noise (0.6040 Brier, worse than Frozen 0.5974), and raising min_edge 5% -&gt; 10% against closing odds worsened ROI (-1.50% -&gt; -3.11% PSC; -0.60% -&gt; -6.82% B365).</p>
+            <p class="ledger-next"><strong>Next test:</strong> incorporate closing-line injury news before sizing bets.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-04 ]</span>
+            <span class="badge-sub">Lag</span>
+          </div>
+          <div class="ledger-body">
+            <p>Rolling 252d Normal (15 breaks) and Student-t (9 breaks) failed 2022 99% VaR, while EWMA (0.94) + Student-t(df=4) passed 2022 (3/251 breaks, p_cc = 0.9214) yet still lagged 2020 COVID overnight shocks (8-11 breaks across all 4 models; n11 = 3 across 2020-2026).</p>
+            <p class="ledger-next"><strong>Next test:</strong> pair EWMA with intraday/overnight jump indicators.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">[ FN-05 ]</span>
+            <span class="badge-sub">Precision</span>
+          </div>
+          <div class="ledger-body">
+            <p>Initial v0.2.0 audit caught point estimates without CIs, n11 mislabeled as clusters instead of consecutive-break transitions, and sparse 2022 tests lacking exact binomial checks (fixed via paired/7d-block bootstrap CIs + p_binom = 0.7431).</p>
+            <p class="ledger-next"><strong>Next test:</strong> expand multi-asset out-of-sample crisis checks.</p>
+          </div>
+        </li>
+      </ul>
     </article>
   </section>
 </BaseLayout>
+
+<style>
+  .ledger {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .ledger-track {
+    border-top: 1px solid var(--border-strong);
+    padding-top: 1.75rem;
+  }
+
+  .ledger-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .ledger-header h2 {
+    margin: 0.35rem 0 0;
+  }
+
+  .ledger-sub {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.9em;
+  }
+
+  .ledger-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ledger-entry {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    gap: 1.25rem;
+    padding: 1.15rem 0;
+    border-top: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .ledger-id {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-family: var(--mono);
+  }
+
+  .badge {
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-sub {
+    color: var(--muted);
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .ledger-body p {
+    margin: 0;
+    line-height: 1.65;
+    font-size: 0.95rem;
+  }
+
+  .ledger-next {
+    margin-top: 0.45rem !important;
+    color: var(--muted);
+    font-size: 0.9rem !important;
+  }
+
+  .ledger-next strong {
+    color: var(--text);
+  }
+
+  @media (max-width: 680px) {
+    .ledger-entry {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .ledger-id {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.65rem;
+    }
+  }
+</style>
