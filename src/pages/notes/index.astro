@@ -8,15 +8,9 @@ const notes = (await getCollection("notes")).sort((a, b) => {
   return numA - numB || a.data.date.localeCompare(b.data.date);
 });
 
-function shortBadge(tag: string, date: string) {
+function shortBadge(tag: string, readTime: string) {
   const num = (tag.match(/Field Note\s+(\d+)/i) || ["", "01"])[1];
-  const d = new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-  return `Note ${num} · ${d}`;
+  return `Note ${num} · ${readTime}`;
 }
 ---
 
@@ -87,7 +81,7 @@ function shortBadge(tag: string, date: string) {
                 </svg>
               )}
             </div>
-            <span class="note-badge">{shortBadge(note.data.tag, note.data.date)}</span>
+            <span class="note-badge">{shortBadge(note.data.tag, note.data.readTime)}</span>
             <h2>{note.data.title}</h2>
             <p>{note.data.summary}</p>
           </a>
