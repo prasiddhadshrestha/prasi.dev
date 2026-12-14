@@ -91,6 +91,11 @@ const structuredData = jsonLd ?? {
         <slot />
       </main>
 
+      <div class="footer-inbound">
+        <span>Open to Summer 2027 SWE/ML internships (F-1 CPT), research &amp; open-source collabs.</span>
+        <a class="inline-link" href="/about#connect">Let's Connect -&gt;</a>
+      </div>
+
       <footer class="footer">
         <span>Prasiddha Das Shrestha · CS @ Knox '29</span>
         <div class="footer-links">
@@ -103,6 +108,27 @@ const structuredData = jsonLd ?? {
         </div>
       </footer>
     </div>
+
+    <style>
+      .footer-inbound {
+        border-top: 1px solid var(--border);
+        padding: 0.9rem 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      @media (max-width: 680px) {
+        .footer-inbound {
+          padding: 0.85rem 1.25rem;
+        }
+      }
+    </style>
 
     <script is:inline>
       function bindThemeToggle() {
