@@ -1,23 +1,24 @@
 <div class="diagram-box" id="jevons-lab">
-  <div class="diagram-caption">Sensitivity Explorer: Jevons Rebound Model (L4 Phase 1 B=1 Presets; see v0.2.0 for B=1..16)</div>
+  <div class="diagram-caption">When Does Cheaper AI Burn More Total Power? (Jevons Rebound)</div>
   <div class="preset-row">
-    <span class="preset-label">Load L4 Phase 1 (B=1) measurement:</span>
-    <button type="button" class="theme-btn preset-btn" data-re="0.57">L4 Compute Only (0.57)</button>
-    <button type="button" class="theme-btn preset-btn" data-re="0.94">L4 Real Wall-Plug (0.94)</button>
+    <span class="preset-label">Load L4 Preset:</span>
+    <button type="button" class="theme-btn preset-btn active" data-re="0.57">B=1 Compute Only (0.57x)</button>
+    <button type="button" class="theme-btn preset-btn" data-re="0.94">B=1 Wall-Plug (0.94x)</button>
+    <button type="button" class="theme-btn preset-btn" data-re="2.06">B=16 NF4 Wall-Plug (2.06x)</button>
   </div>
   <div class="controls-grid">
     <label class="slider-label">
-      <span>Energy Ratio (r_e, Measured / Adjustable): <strong id="re-val">0.57</strong></span>
-      <input type="range" id="re-slider" min="0.20" max="1.00" step="0.01" value="0.57" />
+      <span>Energy per Answer vs. BF16 (1.00 = Same): <strong id="re-val">0.57x</strong></span>
+      <input type="range" id="re-slider" min="0.20" max="2.20" step="0.01" value="0.57" />
     </label>
     <label class="slider-label">
-      <span>Assumed Price Ratio (p1/p0): <strong id="p-val">0.50</strong></span>
+      <span>Assumed Price Cut (0.50 = 50% off): <strong id="p-val">0.50</strong></span>
       <input type="range" id="p-slider" min="0.20" max="1.00" step="0.05" value="0.50" />
     </label>
   </div>
   <div class="readout-bar" id="jevons-readout"></div>
   <div id="jevons-plot" class="plot-host"></div>
-  <p class="lab-note">Boundary: Measures per-inference energy on L4; the demand curve is a sensitivity model (y-axis clipped at 3.0) and does not measure actual market rebound.</p>
+  <p class="lab-note">Hint: Below the red line saves power; above it burns more total power than before. Curve models hypothetical demand response from measured L4 energy ratios.</p>
 </div>
 
 <script>
@@ -34,12 +35,21 @@
 
     const r = parseFloat(reInput.value);
     const p = parseFloat(pInput.value);
-    reVal.textContent = r.toFixed(2);
-    pVal.textContent = p.toFixed(2);
+    reVal.textContent = `${r.toFixed(2)}x`;
+    pVal.textContent = `${p.toFixed(2)} (${Math.round((1 - p) * 100)}% off)`;
 
-    const mStar = (1 / r).toFixed(2);
-    const epsStar = p < 1 ? (Math.log(1 / r) / Math.log(1 / p)).toFixed(2) : "inf";
-    readout.textContent = `Break-even usage multiplier m* = ${mStar}x (+${Math.round((1 / r - 1) * 100)}% more traffic erases savings) | Critical elasticity eps* = ${epsStar}`;
+    document.querySelectorAll<HTMLButtonElement>("#jevons-lab .preset-btn").forEach((btn) => {
+      const match = Math.abs(parseFloat(btn.getAttribute("data-re") || "0") - r) < 0.015;
+      btn.classList.toggle("active", match);
+    });
+
+    if (r >= 1.0) {
+      readout.textContent = `Already burning +${Math.round((r - 1) * 100)}% more energy per answer (${r.toFixed(2)}x) from prompt #1`;
+    } else {
+      const mStar = (1 / r).toFixed(2);
+      const epsStar = p < 1 ? (Math.log(1 / r) / Math.log(1 / p)).toFixed(2) : "inf";
+      readout.textContent = `Savings vanish after +${Math.round((1 / r - 1) * 100)}% extra usage (${mStar}x) | Break-even sensitivity: ${epsStar}`;
+    }
 
     const curve = [];
     for (let eps = 0; eps <= 2.45; eps += 0.05) {
@@ -50,7 +60,7 @@
     const plot = Plot.plot({
       width: 640,
       height: 210,
-      marginLeft: 48,
+      marginLeft: 52,
       marginRight: 20,
       marginTop: 28,
       marginBottom: 34,
@@ -60,13 +70,13 @@
         fontFamily: "var(--mono)",
         fontSize: "11px",
       },
-      x: { label: "Demand Price Elasticity (epsilon)", domain: [0, 2.4], grid: true },
-      y: { label: "Aggregate Energy (E1 / E0, clipped at 3.0)", domain: [0, 3.0], grid: true },
+      x: { label: "How strongly users buy more when price drops (epsilon) ->", domain: [0, 2.4], grid: true },
+      y: { label: "Total Power vs. Before (1.0 = Break-Even)", domain: [0, 3.0], grid: true },
       marks: [
         Plot.ruleY([1.0], { stroke: "var(--accent)", strokeDasharray: "4,3", strokeWidth: 1.5 }),
         Plot.line(curve, { x: "eps", y: "energyRatio", stroke: "var(--text)", strokeWidth: 2, clip: true }),
         Plot.text(
-          [{ eps: 2.36, y: 0.84, txt: "E1/E0 = 1.0 (Rebound Threshold)" }],
+          [{ eps: 2.36, y: 0.84, txt: "1.0 = Break-Even (Above = Burning More Power)" }],
           { x: "eps", y: "y", text: "txt", textAnchor: "end", fill: "var(--accent)" }
         ),
       ],
