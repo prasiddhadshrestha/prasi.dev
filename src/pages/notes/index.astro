@@ -25,16 +25,17 @@ const notes = (await getCollection("notes")).sort((a, b) => {
   <div class="hatch"></div>
 
   <section class="section">
-    <div class="grid-2">
+    <div class="notes-list">
       {
         notes.map((note) => (
-          <a class="card" href={`/notes/${note.id}`}>
-            <div>
-              <span class="tag">{note.data.tag} · {note.data.readTime}</span>
-              <h3>{note.data.title}</h3>
-              <p>{note.data.summary}</p>
+          <a class="note-row" href={`/notes/${note.id}`}>
+            <div class="note-row-meta">
+              <span class="tag">{note.data.tag}</span>
+              <span class="note-row-repo">{note.data.repo} · {note.data.readTime}</span>
             </div>
-            <span class="meta">{note.data.repo} -&gt;</span>
+            <h2>{note.data.title}</h2>
+            <p>{note.data.summary}</p>
+            <span class="meta">Read Field Note -&gt;</span>
           </a>
         ))
       }
