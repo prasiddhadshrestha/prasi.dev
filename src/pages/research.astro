@@ -32,19 +32,19 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">FN-02 (TTT)</span>
-          <span>Gentle In-Place-TTT (1 to 3 steps @ 5e-5 without meta-initialization) failed to beat baseline style and nudged sampled GSM8K-50 down (56.7% -&gt; 54.0%). <strong>Next test:</strong> isolate whether meta-pretrained TTT init avoids chunk memorization.</span>
+          <span><strong>What broke:</strong> Gentle test-time weight updates (1 to 3 steps without meta-pretraining) failed to beat baseline style and nudged math reasoning down (56.7% -&gt; 54.0%). <strong>Next test:</strong> check whether meta-pretrained TTT initialization avoids chunk memorization.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">FN-04 (DPO)</span>
-          <span>Scaling DPO-286 with entropy + cliche regularizers cut cliches 46.7% on Qwen3-4B, but tripped our GSM8K-50 guardrail (-3/50) and collapsed Qwen3-8B MATTR-50 to 0.722. <strong>Next test:</strong> replace global KL/entropy penalties with token-level selective masking on reasoning spans.</span>
+          <span><strong>What broke:</strong> Preference tuning cut clichés 46.7% on Qwen3-4B, but broke our math guardrail (-3/50) and collapsed Qwen3-8B vocabulary variety to 0.722. <strong>Next test:</strong> mask reasoning spans instead of applying global penalties.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">FN-05 (X-Fam)</span>
-          <span>Cross-family generalization failed on Mistral-7B-Instruct-v0.3: KV steering dropped GSM8K-50 (-7/50) and off-policy DPO-286 collapsed it (-17/50). <strong>Next test:</strong> generate on-policy Mistral preference pairs instead of transferring Qwen pairs.</span>
+          <span><strong>What broke:</strong> Cross-family transfer failed on Mistral-7B: prompt steering dropped math (-7/50) and Qwen-generated DPO pairs collapsed it (-17/50). <strong>Next test:</strong> generate on-policy Mistral preference pairs directly.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">FN-06 (Goodhart)</span>
-          <span>Blind 30-pair human eval on Qwen3-8B split 11 vs. 11 (50.0% Naturalness, failing our 65% gate) even though Sentence Flow hit 65.0%. <strong>Next test:</strong> split rating batches to 10 pairs to remove fatigue and evaluate Specificity directly instead of surface cliche counts.</span>
+          <span><strong>What broke:</strong> Blind human evaluation split 11 vs. 11 (50.0% Naturalness, failing our 65% gate) even though Sentence Flow hit 65.0%. <strong>Next test:</strong> shrink rating batches to 10 pairs to remove fatigue and score Specificity directly.</span>
         </div>
       </div>
     </article>

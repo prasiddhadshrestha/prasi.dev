@@ -92,15 +92,15 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Designed the 4-tier comparison (decoding, KV steering, In-Place-TTT, DPO-286), ran the Colab L4/T4/A100 evaluations, conducted the Stage 5 blind pairwise rating (n=1 rater, 30 pairs), and documented failure modes (FN-01 to FN-06).</span>
+          <span>Built the 4-tier comparison (decoding, context steering, test-time training, preference tuning), ran Colab GPU evals, and conducted the 30-pair blind human rating.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>KV steering cut clichés by 75.6% on Qwen3-8B and stayed within our &lt;= 1/50 GSM8K-50 operational guardrail (n = 50 items). DPO-286 tripped GSM8K-50 (-3/50, FN-04) or collapsed vocabulary (0.722), and neither transferred to Mistral-7B (FN-05).</span>
+          <span>Context steering cut clichés 75.6% on Qwen3-8B while keeping math reasoning intact (-1/50). Weight tuning broke math (-3/50) or collapsed vocabulary, and failed on Mistral-7B.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>In Stage 5 blind evaluation (30 pairs, n=1 rater), Sentence Flow reached 65.0% (13/20 decisive pairs, 10 ties), while Naturalness split 11 vs. 11 (50.0% of 22 decisive pairs, 8 ties), failing our 65% operational gate. Automated counters disagreed with human judgment.</span>
+          <span>In blind rating (30 pairs, single rater), Sentence Flow reached 65.0%, while Naturalness split 50/50, failing our 65% gate. Automated counters disagreed with human judgment.</span>
         </div>
       </div>
       <RlhfChart />
