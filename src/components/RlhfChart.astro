@@ -18,7 +18,7 @@
       width: 640,
       height: 165,
       marginLeft: 165,
-      marginRight: 36,
+      marginRight: 72,
       marginTop: 14,
       marginBottom: 30,
       style: {
@@ -41,7 +41,7 @@
         Plot.text(data, {
           x: "pct",
           y: "metric",
-          text: (d) => `${d.pct}% (${d.status})`,
+          text: (d) => `${d.pct.toFixed(1)}% (${d.status})`,
           dx: 6,
           textAnchor: "start",
           fill: "var(--text)",
