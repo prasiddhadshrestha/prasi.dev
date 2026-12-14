@@ -3,8 +3,8 @@ title: "Why -42.8% GPU Compute Savings Shrank to -5.7% at the Wall"
 date: "2026-12-06"
 tag: "Field Note 04 · Hardware Telemetry & Econ"
 summary: "Across 5 counterbalanced L4 pairs (600 evals), 4-bit NF4 cut pure compute energy 42.8% yet ran 29.1% slower at batch=1, leaving wall-plug savings at 5.7%. In v0.2.0 (B=1..16), batching BF16 cut wall-plug energy 89.5% and beat NF4 at every B >= 2."
-repo: "jevons-compute-telemetry"
-repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
+repo: "jevons-compute-telemetry v0.2.0"
+repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry/releases/tag/v0.2.0"
 readTime: "4 min read"
 question: "Does shrinking Qwen3-4B from BF16 to NF4 4-bit still leave wide Jevons rebound headroom once batch=1 latency and idle GPU power are counted?"
 baseline: "5 counterbalanced AB/BA/AB/BA/AB BF16 vs. NF4 pairs on NVIDIA L4 (60 math questions x 5 blocks = 600 evals, 0 unstable blocks)."
@@ -47,10 +47,11 @@ To make sure leftover heat or boost-clock drift from one run could not spoil the
 
 ## `v0.2.0` Batch-Size Crossover Sweep (`B = 1..16`)
 
-To test whether batching rescues 4-bit `NF4`, we swept static batch sizes `B = 1, 2, 4, 8` (`n = 40` GSM8K items) and `B = 16` (`n = 32`) on NVIDIA `L4`:
+To test whether batching rescues 4-bit `NF4`, we swept static batch sizes `B = 1, 2, 4, 8` (`n = 40` GSM8K items) and `B = 16` (`n = 32`) on NVIDIA `L4`. Three surprises flipped our intuition:
 
-* **Batching `BF16` is the real lever:** Scaling `BF16` from `B = 1 -> 16` cut gross wall-plug energy by **`-89.5%`** (`1,272.5 J -> 133.3 J` per correct answer) and boosted throughput `9.8x` (`15.2 -> 149.2 tok/s`).
-* **No `NF4` crossover (`B >= 2`):** On-the-fly dequantization kept `NF4` slower at every batch size (`0.53x-0.83x`) and made `NF4` **more energy-hungry than `BF16` at the wall plug for every `B >= 2`** (`274.9 J` vs. `133.3 J` at `B = 16`), amplified by **`56.6%` pad waste** from straggler sequences.
+1. **4-bit burned MORE wall-plug power than `BF16` at every `B >= 2`:** Think of Tensor Cores as a chef who only cooks with `16-bit` ingredients, and VRAM as the pantry. `NF4` is 4x lighter to carry from the pantry, but has to be unpacked back to `16-bit` on the fly. Once `B >= 2`, `BF16` carries its heavy box once and cooks for multiple prompts, while `NF4` still pays the unpacking lag and burns extra idle watts (`274.9 J` vs `133.3 J` at `B = 16`).
+2. **Simply batching `BF16` cut wall-plug energy by `89.5%`:** Scaling `BF16` from `B = 1 -> 16` dropped gross wall-plug energy from `1,272.5 J -> 133.3 J` per correct answer (`9.5x` greener) and boosted throughput `9.8x` (`15.2 -> 149.2 tok/s`).
+3. **4-bit used MORE peak VRAM than `BF16` at `B = 16` (`13.1 GB` vs `11.3 GB`):** Picture a 16-lane tollbooth where `15` cars finish in `100` tokens while `1` slow `NF4` straggler drags to `768` tokens. Static batching forced all `16` lanes to stay open (`56.6%` dead waiting slots vs `33.0%` on `BF16`), holding memory and unpacking buffers hostage.
 
 ---
 

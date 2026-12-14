@@ -30,7 +30,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="jct">
         <span class="proj-name">jevons-compute-telemetry</span>
         <span class="proj-track">Hardware &amp; Econ · v0.2.0</span>
-        <span class="proj-note">Batching BF16 cut wall-plug energy 89.5% and beat 4-bit NF4 at every batch size above 1.</span>
+        <span class="proj-note">Shrinking an AI model to 4-bit looked 43% greener on paper, yet on an NVIDIA L4, batching full precision cut wall-plug energy 90% and beat 4-bit above B=1.</span>
         <span class="proj-action">Inspect</span>
       </button>
 
@@ -109,9 +109,13 @@ import TailbenchLab from "../components/TailbenchLab.astro";
           <span class="tag">Primary Supporting · Hardware &amp; Econ · v0.2.0</span>
           <h2>jevons-compute-telemetry</h2>
         </div>
-        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
+        <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry/releases/tag/v0.2.0" target="_blank" rel="noreferrer">GitHub v0.2.0</a>
       </div>
       <div class="work-layers">
+        <div class="layer-row">
+          <span class="layer-label">Takeaway</span>
+          <span>Shrinking an AI model to 4-bit looked 43% greener on paper, yet on an NVIDIA L4, simply batching full precision cut wall-plug energy by 90% and beat 4-bit at every batch size above 1.</span>
+        </div>
         <div class="layer-row">
           <span class="layer-label">Question</span>
           <span>Shrinking Qwen3-4B from BF16 to NF4 4-bit cuts compute per answer, yet does slower batch=1 runtime keep idle hardware awake long enough to shrink the Jevons rebound margin?</span>
