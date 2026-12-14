@@ -10,7 +10,7 @@
   </div>
   <div class="readout-bar" id="qwen-verdict"></div>
   <div id="qwen-plot" class="plot-host"></div>
-  <p class="lab-note">Each method is compared against its own model baseline (4B or 8B). GSM8K-50 checks whether math reasoning stayed intact.</p>
+  <p class="lab-note">Each method is compared against its own baseline (4B or 8B) and checked on 50 math word problems (GSM8K-50).</p>
 </div>
 
 <script>
@@ -21,30 +21,35 @@
       name: "4B Instruct (Baseline)",
       short: "4B: Instruct",
       cutPct: 0.0,
+      tag: "Baseline",
       summary: "Untouched RLHF baseline (roughly half the sentence-length variety of the base model).",
     },
     {
       name: "4B Min-P (T=1.1)",
       short: "4B: Min-P",
       cutPct: 14.9,
+      tag: "Flat rhythm",
       summary: "Cut cliches 14.9% (no weight change), but sentence rhythm stayed flat.",
     },
     {
       name: "4B Logit Bias (-3.0)",
       short: "4B: Logit Bias",
       cutPct: 11.9,
+      tag: "Synonym swap",
       summary: "Cut cliches 11.9% by swapping synonyms while keeping the same rigid phrasing.",
     },
     {
       name: "4B DPO-286",
       short: "4B: DPO-286",
       cutPct: 46.7,
+      tag: "Math broke",
       summary: "Cut cliches 46.7%, but broke math reasoning (-3/50 on GSM8K-50, FN-04).",
     },
     {
       name: "8B KV Prompt",
       short: "8B: KV Prompt",
       cutPct: 75.6,
+      tag: "Humans 50/50",
       summary: "Cut cliches 75.6% while keeping math intact (<= 1/50), yet blind humans still split 50/50 on Naturalness.",
     },
   ];
@@ -69,14 +74,15 @@
     const bars = TIERS.map((row, i) => ({
       tier: row.short,
       cutPct: row.cutPct,
+      tag: row.tag,
       selected: i === activeIdx ? "Selected" : "Other",
     }));
 
     const plot = Plot.plot({
       width: 640,
       height: 190,
-      marginLeft: 120,
-      marginRight: 48,
+      marginLeft: 112,
+      marginRight: 132,
       marginTop: 18,
       marginBottom: 32,
       style: {
@@ -85,22 +91,22 @@
         fontFamily: "var(--mono)",
         fontSize: "10.5px",
       },
-      x: { label: "AI Cliches Cut vs. Own Baseline (%) ->", domain: [0, 88], grid: true },
+      x: { label: "AI Cliches Cut vs. Own Baseline (%)", domain: [0, 90], grid: true },
       y: { label: null, domain: bars.map((b) => b.tier) },
       marks: [
         Plot.ruleX([0], { stroke: "var(--muted)", strokeDasharray: "4,3", strokeWidth: 1.2 }),
         Plot.barX(bars, {
           x: "cutPct",
           y: "tier",
-          fill: (d) => (d.selected === "Selected" ? "var(--text)" : "var(--border-strong)"),
+          fill: (d) => (d.selected === "Selected" ? "var(--accent)" : "var(--border-strong)"),
         }),
         Plot.text(bars, {
           x: "cutPct",
           y: "tier",
-          text: (d) => `${d.cutPct.toFixed(1)}%`,
+          text: (d) => `${d.cutPct.toFixed(1)}% · ${d.tag}`,
           dx: 6,
           textAnchor: "start",
-          fill: "var(--text)",
+          fill: (d) => (d.selected === "Selected" ? "var(--accent)" : "var(--text)"),
         }),
       ],
     });

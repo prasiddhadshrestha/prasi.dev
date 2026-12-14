@@ -9,7 +9,7 @@ readTime: "4 min read"
 question: "Can we recover natural prose cadence in RLHF models without breaking math reasoning?"
 baseline: "Qwen3-4B / Qwen3-8B / Mistral-7B instruct defaults + length-matched prompt control."
 whatBroke: "DPO-286 tripped math reasoning (-3/50) or collapsed vocabulary (0.722); KV steering passed automated counters (-75.6% cliches, 65% Flow) yet split 50/50 in blind human Naturalness."
-whatChanges: "Never ship alignment or style interventions on automated proxy counters alone; pair them with blind human checks and capability guardrails."
+whatChanges: "Treat automated style counters as a fast filter, not the finish line; pair them with a capability guardrail and a blind human check."
 ---
 
 import QwenSlider from "../../components/QwenSlider.astro";
@@ -42,7 +42,7 @@ Instead of mutating weights, we placed carefully chosen high-burstiness human pr
 
 On `Qwen3-8B`, `kv_high_burstiness` cut clichés by **75.6%** (`2.63` vs. `10.77` per 1k words) and lifted sentence burstiness (`0.325` vs. `0.291`) while keeping math reasoning intact (`46/50` vs. `47/50`).
 
-*(Audit note: token-matched check used `348` vs. `344` prompt tokens across `30` prompts x `3` seeds; bootstrap delta vs. shuffled control was `-2.122 [-3.233, -1.073]` clichés/1k and `+0.034 [+0.014, +0.052]` burstiness.)*
+*(Audit note: To prove the writing examples mattered and not just extra prompt length, we tested a length-matched scrambled placebo prompt of `344` vs. `348` tokens across `30` prompts x `3` runs. Real examples still beat the placebo by `-2.12` clichés per 1k words and `+0.034` burstiness, with 95% error bars clear of zero.)*
 
 <QwenSlider />
 
@@ -64,7 +64,7 @@ Even worse, extreme burstiness (`0.75` on one prompt) produced choppy, slogan-li
 
 ## So What?
 
-**Goodhart's Law applies directly to AI writing evals:** when a benchmark optimizes for "low cliché count + high sentence variance," the model can hit both targets while still feeling unnatural to a human reader.
+**Goodhart's Law** states: *"When a measure becomes a target, it ceases to be a good measure."* Our Stage 5 split is a concrete example of that trap in AI writing evals: when a benchmark optimizes for low cliché counts and high sentence variance, a model can hit both targets while still feeling unnatural to a human reader.
 
-* **What changes for builders:** Never ship an alignment or style intervention on automated proxy counters alone. Always pair proxy metrics with a blind human sanity check and a reasoning guardrail (`GSM8K-50`).
+* **What changes for builders:** Treat automated style counters as a fast filter, not the finish line. Before trusting a prompt or weight tweak, pair proxy counters with a task-relevant capability guardrail (math, code, or domain accuracy) and a blind human check.
 * **Where this goes next:** Shifting the evaluation target from banning surface buzzwords to measuring **intent preservation and revision rounds** across multi-turn edits.
