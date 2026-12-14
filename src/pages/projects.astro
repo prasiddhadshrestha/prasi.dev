@@ -124,7 +124,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Takeaway</span>
-          <span>Shrinking an AI model to 4-bit looked 43% greener on paper, yet on an NVIDIA L4, simply batching full precision cut wall-plug energy by 90% and beat 4-bit at every batch size above 1.</span>
+          <span>Shrinking an AI model to 4-bit looked 43% greener on paper, yet simply batching full precision cut wall-plug energy by 90% and beat quantized runs above batch 1.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
@@ -132,7 +132,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>At batch=1, 4-bit cut compute energy 42.8% at tied accuracy (46/60) yet ran 29.1% slower, shrinking wall-plug savings to 5.7%. Across B = 2..16, 4-bit burned more wall-plug power than BF16, while batching BF16 (B = 1-&gt;16) cut gross energy 89.5% (1,272.5 J to 133.3 J).</span>
+          <span>At batch=1, 4-bit cut compute energy 42.8% at tied accuracy yet ran 29.1% slower, leaving 5.7% wall-plug savings; batching full precision to B=16 cut gross energy 89.5% (details in Field Note 04).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
