@@ -49,6 +49,11 @@ To keep leftover heat or boost-clock drift from spoiling the next run, every blo
 
 To test whether batching rescues 4-bit `NF4`, we swept static batch sizes `B = 1, 2, 4, 8` (`n = 40` GSM8K items) and `B = 16` (`n = 32`) on NVIDIA `L4`. Three surprises flipped our intuition:
 
+<div class="diagram-box">
+  <div class="diagram-caption">Measured NVIDIA L4 Sweep (B = 1..16): Energy per Correct Answer &amp; Throughput</div>
+  <img src="/images/jevons-batch-crossover.webp" alt="Batch size vs energy per correct answer and throughput on NVIDIA L4 for BF16 vs NF4 4-bit" width="1600" height="608" loading="lazy" style="width:100%;height:auto;display:block;" />
+</div>
+
 1. **4-bit burned MORE wall-plug power than `BF16` at every `B >= 2`:** Think of Tensor Cores as a chef who only cooks with `16-bit` ingredients, and VRAM as the pantry. `NF4` is 4x lighter to carry from the pantry, but has to be unpacked back to `16-bit` on the fly. Once `B >= 2`, `BF16` carries its heavy box once and cooks for multiple prompts, while `NF4` still pays the unpacking lag and burns extra idle watts (`274.9 J` vs `133.3 J` at `B = 16`).
 2. **Simply batching `BF16` cut wall-plug energy by `89.5%`:** Scaling `BF16` from `B = 1 -> 16` dropped gross wall-plug energy from `1,272.5 J -> 133.3 J` per correct answer (`9.5x` greener) and boosted throughput `9.8x` (`15.2 -> 149.2 tok/s`).
 3. **4-bit used MORE peak VRAM than `BF16` at `B = 16` (`13.1 GB` vs `11.3 GB`):** Picture a 16-lane tollbooth where `15` cars finish in `100` tokens while `1` slow `NF4` straggler drags to `768` tokens. Static batching forced all `16` lanes to stay open (`56.6%` dead waiting slots vs `33.0%` on `BF16`), holding memory and unpacking buffers hostage.
