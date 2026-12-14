@@ -32,6 +32,11 @@ Every "easy fix" hit a wall:
 2. **Fast test-time training (`In-Place-TTT`) memorized the reference passage.** Taking 8 steps on a short chunk drove training loss down (`3.74 -> 0.0855`) while hurting held-out perplexity (`36.94 -> 63.36`) and truncating long arithmetic chains (`8/8 -> 6/8`).
 3. **Aggressive weight retraining (`DPO-286`) broke math or vocabulary.** On `Qwen3-4B`, it cut clichés by `46.7%` and tripped our math guardrail (`-3/50`, [`FN-04`](/research)). On `Qwen3-8B`, vocabulary variety collapsed (`0.722`) via repetitive noun-phrase looping. On `Mistral-7B`, neither prompting nor off-policy DPO transferred ([`FN-05`](/research)).
 
+<div class="diagram-box">
+  <div class="diagram-caption">Style Gain vs. Reasoning &amp; Vocabulary Tax Across Models (Qwen3-4B, Qwen3-8B, Mistral-7B)</div>
+  <img src="/images/rlhf-style-vs-reasoning.webp" alt="Side-by-side comparison of cliche reduction vs GSM8K-50 math and vocabulary collapse across Qwen3-4B, Qwen3-8B, and Mistral-7B" width="1890" height="728" loading="lazy" style="width:100%;height:auto;display:block;" />
+</div>
+
 ---
 
 ## Mechanism
