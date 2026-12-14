@@ -2,21 +2,21 @@
 title: "Why -42.8% GPU Compute Savings Shrank to -5.7% at the Wall"
 date: "2026-12-06"
 tag: "Field Note 04 · Hardware Telemetry & Econ"
-summary: "Across 5 counterbalanced L4 pairs (600 evals), 4-bit NF4 cut pure compute energy 42.8% yet ran 29.1% slower at batch=1, leaving wall-plug savings at 5.7%. In v0.2.0 (B=1..16), batching BF16 cut wall-plug energy 89.5% and beat NF4 at every B >= 2."
+summary: "Shrinking a model to 4-bit looked 43% greener on paper, yet on a real NVIDIA L4 GPU, slower runtime and idle power shrank wall-plug savings to 5.7%, and batching full precision beat 4-bit at every step above 1."
 repo: "jevons-compute-telemetry v0.2.0"
 repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
 readTime: "4 min read"
-question: "Does shrinking Qwen3-4B from BF16 to NF4 4-bit still leave wide Jevons rebound headroom once batch=1 latency and idle GPU power are counted?"
-baseline: "5 counterbalanced AB/BA/AB/BA/AB BF16 vs. NF4 pairs on NVIDIA L4 (60 math questions x 5 blocks = 600 evals, 0 unstable blocks)."
-whatBroke: "Unpacking 4-bit weights at batch=1 ran 29.1% slower, keeping idle hardware awake so total wall-plug energy dropped only 5.7% instead of 42.8%."
-whatChanges: "Total wall-plug savings vanish after +6.1% extra traffic (1.06x, eps* = 0.085), far sooner than the +74.7% (1.75x) margin predicted from compute-only energy."
+question: "Does shrinking an AI model from 16-bit to 4-bit actually save wall-plug electricity once real runtime and idle GPU power are counted?"
+baseline: "Full precision (BF16) vs. 4-bit (NF4) on an NVIDIA L4 GPU across 600 math questions (batch=1) and batched sweeps (B = 1..16)."
+whatBroke: "At batch=1, unpacking 4-bit weights ran 29% slower and kept idle hardware awake, cutting wall-plug savings from 42.8% down to 5.7%. At every batch size above 1, 4-bit burned more wall-plug power than full precision."
+whatChanges: "Never judge AI efficiency by compute alone: at batch=1, just +6.1% extra usage wipes out all 4-bit savings, while simply batching full precision cuts wall-plug energy by 89.5%."
 ---
 
 ## Intuition
 
 It stemmed from **Jevons Paradox**: in 1865, making steam engines more efficient actually caused Britain to burn *more* coal because engines became cheaper and everyone used more of them.
 
-My initial assumption for AI was similar: shrinking a model from `16-bit` (`BF16`) to `4-bit` (`NF4`) should cut electricity way down per answer, so total power would only go back up if usage exploded.
+My initial assumption for AI was similar: shrinking a model from `16-bit` (`BF16`) to `4-bit` (`NF4`) should cut electricity way down per answer, so total power would only go back up if usage exploded. On paper, `42.8%` compute savings meant usage would have to jump `+74.7%` before wiping out the win. **Real hardware flipped that math upside down.**
 
 ---
 
@@ -34,14 +34,14 @@ If a "more efficient" mode runs slower, the hardware stays awake longer burning 
 
 ## Mechanism & `N = 5` Measurements (NVIDIA `L4`, `600` Evals)
 
-To make sure leftover heat or boost-clock drift from one run could not spoil the next run, every block passed a strict **cooldown bouncer (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), across `10` counterbalanced blocks (`5` `AB/BA` pairs) on `Qwen3-4B`:
+To keep leftover heat or boost-clock drift from spoiling the next run, every block had to pass a **cooldown check (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), across `10` alternating `BF16` vs. `NF4` blocks on `Qwen3-4B`:
 
-* **Pooled Accuracy (`GSM8K-40 + MATH-20`):** Tested our hypothesis (`H2`) that `4-bit` quantization would hurt reasoning accuracy and **falsified it** on `Qwen3-4B`: both tied at **`76.67%` (`230/300` across 5 blocks, `46/60` per block)** (`GSM8K`: `90.0%` vs. `87.5%`; `MATH`: `50.0%` vs. `55.0%`).
-* **Pure Compute Energy:** Dropped **`42.75%`** (`925.36 J` to `529.76 J` per correct answer, ratio `r_e = 0.5725`).
-* **Runtime:** Unpacking `4-bit` weights one question at a time (`batch=1`) ran **`29.05%` slower** (`8,322.76s` vs. `6,449.06s` across 5 blocks).
-* **Total Wall-Plug Energy:** Because the `L4` stayed awake burning idle power longer, total wall-plug savings shrank to just **`5.73%`** (**`1,792.3 J` to `1,689.7 J` per correct answer** across `230/300` tied correct answers; `412.24 kJ` to `388.63 kJ` 5-block gross totals, ratio `0.9427`).
+* **Accuracy (`GSM8K-40 + MATH-20`):** Tied at **`76.7%`** (`230/300` correct answers per precision, falsifying the expected 4-bit accuracy drop).
+* **Compute Energy:** Dropped **`42.8%`** (`925 J -> 530 J` per correct answer).
+* **Runtime (`batch=1`):** Unpacking 4-bit weights one question at a time ran **`29.1%` slower**.
+* **Total Wall-Plug Energy:** Because the GPU stayed awake burning idle power longer, real wall-plug savings shrank to **`5.7%`** (`1,792 J -> 1,690 J` per correct answer).
 
-*(Verification: telemetry, batch-sweep, grading, and sensitivity calculations are covered by `17/17` local `pytest` checks and `0` `ruff` issues.)*
+*(Audit totals across all 5 pairs: `6,449.1s` vs `8,322.8s` runtime; `412.24 kJ` vs `388.63 kJ` gross energy; `r_e = 0.5725` compute ratio vs `0.9427` wall-plug ratio; `17/17` local `pytest` checks and `0` `ruff` issues.)*
 
 ---
 
@@ -55,11 +55,11 @@ To test whether batching rescues 4-bit `NF4`, we swept static batch sizes `B = 1
 
 ---
 
-## So What? (Sensitivity Model Boundary)
+## So What?
 
-Rather than faking Jevons Paradox by hardcoding synthetic GPU retry loops, we kept **hardware physics (`Layer A`)** strictly separate from **market demand (`Layer B`)**. Plugging the two measured `L4` Phase 1 ratios into our Jevons break-even calculator (`src/jct/econ.py`) flips the conclusion:
+Measuring the GPU only tells us the energy cost per answer. Plugging our two `batch=1` numbers into the break-even math flips the takeaway:
 
-* **Compute-only view (`-42.8%`):** Looks like usage can grow **`+74.7%` (`1.75x`)** before all savings disappear (`eps* = 0.8047` at `50%` price cut).
-* **Real wall-plug view (`-5.7%`):** Just **`+6.1%` more usage (`1.06x`, `eps* = 0.085` at `50%` price cut)** puts total electricity right back where it started.
+* **Compute-only view (`-42.8%`):** Usage would have to grow **`+74.7%` (`1.75x`)** before all savings disappear (`eps* = 0.8047` at a 50% price cut).
+* **Real wall-plug view (`-5.7%`):** Just **`+6.1%` extra usage (`1.06x`, `eps* = 0.085` at a 50% price cut)** wipes out the entire win, and for every batch size `B >= 2`, 4-bit starts behind from prompt #1.
 
-*(Boundary note: Phase 1 measures `B=1` across `5` pairs and `v0.2.0` measures static batching `B=1..16` on `L4`. The rebound multiplier is a sensitivity calculation in `src/jct/econ.py`, not an empirical measurement of market-wide AI demand.)*
+*(Boundary note: Phase 1 measures `B=1` across `5` pairs and `v0.2.0` measures static batching `B=1..16` on `L4`. The break-even demand multiplier is a sensitivity calculation, not an empirical measurement of market-wide AI demand.)*
