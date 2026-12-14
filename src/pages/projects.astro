@@ -29,8 +29,8 @@ import TailbenchLab from "../components/TailbenchLab.astro";
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="jct">
         <span class="proj-name">jevons-compute-telemetry</span>
-        <span class="proj-track">Hardware &amp; Econ · L4 Phase 1</span>
-        <span class="proj-note">Compute energy dropped 42.8%, yet batch=1 latency left wall-plug savings at 5.7%.</span>
+        <span class="proj-track">Hardware &amp; Econ · v0.2.0</span>
+        <span class="proj-note">Batching BF16 cut wall-plug energy 89.5% and beat 4-bit NF4 at every batch size above 1.</span>
         <span class="proj-action">Inspect</span>
       </button>
 
@@ -106,7 +106,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="jct" data-panel="jct">
       <div class="work-header">
         <div>
-          <span class="tag">Primary Supporting · Hardware &amp; Econ · L4 Phase 1</span>
+          <span class="tag">Primary Supporting · Hardware &amp; Econ · v0.2.0</span>
           <h2>jevons-compute-telemetry</h2>
         </div>
         <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
@@ -122,11 +122,11 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Falsified the expected 4-bit accuracy drop (pooled tie at 76.67%, 46/60: GSM8K 90.0% vs. 87.5%, MATH 50.0% vs. 55.0%). Pure compute energy dropped 42.8% (925.4 J to 529.8 J), yet batch=1 4-bit unpacking ran 29.1% slower (8,322.8s vs. 6,449.1s), leaving total wall-plug savings at only 5.7%.</span>
+          <span>Phase 1 (B=1, 600 evals) falsified the expected 4-bit accuracy drop (76.67% tie, 46/60) yet saw 42.8% compute savings shrink to 5.7% at the wall. In v0.2.0 (B=1..16 sweep), scaling BF16 cut gross wall-plug energy 89.5% (1,272.5 J to 133.3 J), while NF4 ran slower and hungrier at every B &gt;= 2 with 56.6% pad waste at B=16 (17/17 pytest).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>L4 measures per-inference energy across 5 pairs (batch=1 only). Rather than faking retry loops on the GPU to manufacture a rebound, Layer A stays purely physical and the Layer B chart below models hypothetical demand responses.</span>
+          <span>L4 measures per-inference and static-batched energy (B=1..16, n=40 at B=1..8 and n=32 at B=16). Rather than faking retry loops on the GPU to manufacture a rebound, Layer A stays purely physical and the Layer B chart below models hypothetical demand responses.</span>
         </div>
       </div>
       <JevonsLab />

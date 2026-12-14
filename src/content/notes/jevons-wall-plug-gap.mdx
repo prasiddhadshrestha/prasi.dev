@@ -2,7 +2,7 @@
 title: "Why -42.8% GPU Compute Savings Shrank to -5.7% at the Wall"
 date: "2026-12-06"
 tag: "Field Note 04 · Hardware Telemetry & Econ"
-summary: "Across 5 counterbalanced L4 pairs (600 evals), 4-bit NF4 cut pure compute energy 42.8% yet ran 29.1% slower at batch=1, leaving wall-plug savings at just 5.7%."
+summary: "Across 5 counterbalanced L4 pairs (600 evals), 4-bit NF4 cut pure compute energy 42.8% yet ran 29.1% slower at batch=1, leaving wall-plug savings at 5.7%. In v0.2.0 (B=1..16), batching BF16 cut wall-plug energy 89.5% and beat NF4 at every B >= 2."
 repo: "jevons-compute-telemetry"
 repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
 readTime: "4 min read"
@@ -41,15 +41,24 @@ To make sure leftover heat or boost-clock drift from one run could not spoil the
 * **Runtime:** Unpacking `4-bit` weights one question at a time (`batch=1`) ran **`29.05%` slower** (`8,322.76s` vs. `6,449.06s` across 5 blocks).
 * **Total Wall-Plug Energy:** Because the `L4` stayed awake burning idle power longer, total wall-plug savings shrank to just **`5.73%`** (**`1,792.3 J` to `1,689.7 J` per correct answer** across `230/300` tied correct answers; `412.24 kJ` to `388.63 kJ` 5-block gross totals, ratio `0.9427`).
 
-*(Verification: telemetry, grading, and sensitivity calculations are covered by `10/10` local `pytest` checks and `0` `ruff` issues.)*
+*(Verification: telemetry, batch-sweep, grading, and sensitivity calculations are covered by `17/17` local `pytest` checks and `0` `ruff` issues.)*
+
+---
+
+## `v0.2.0` Batch-Size Crossover Sweep (`B = 1..16`)
+
+To test whether batching rescues 4-bit `NF4`, we swept static batch sizes `B = 1, 2, 4, 8` (`n = 40` GSM8K items) and `B = 16` (`n = 32`) on NVIDIA `L4`:
+
+* **Batching `BF16` is the real lever:** Scaling `BF16` from `B = 1 -> 16` cut gross wall-plug energy by **`-89.5%`** (`1,272.5 J -> 133.3 J` per correct answer) and boosted throughput `9.8x` (`15.2 -> 149.2 tok/s`).
+* **No `NF4` crossover (`B >= 2`):** On-the-fly dequantization kept `NF4` slower at every batch size (`0.53x-0.83x`) and made `NF4` **more energy-hungry than `BF16` at the wall plug for every `B >= 2`** (`274.9 J` vs. `133.3 J` at `B = 16`), amplified by **`56.6%` pad waste** from straggler sequences.
 
 ---
 
 ## So What? (Sensitivity Model Boundary)
 
-Rather than faking Jevons Paradox by hardcoding synthetic GPU retry loops, we kept **hardware physics (`Layer A`)** strictly separate from **market demand (`Layer B`)**. Plugging the two measured `L4` ratios into our Jevons break-even calculator (`src/jct/econ.py`) flips the conclusion:
+Rather than faking Jevons Paradox by hardcoding synthetic GPU retry loops, we kept **hardware physics (`Layer A`)** strictly separate from **market demand (`Layer B`)**. Plugging the two measured `L4` Phase 1 ratios into our Jevons break-even calculator (`src/jct/econ.py`) flips the conclusion:
 
 * **Compute-only view (`-42.8%`):** Looks like usage can grow **`+74.7%` (`1.75x`)** before all savings disappear (`eps* = 0.8047` at `50%` price cut).
 * **Real wall-plug view (`-5.7%`):** Just **`+6.1%` more usage (`1.06x`, `eps* = 0.085` at `50%` price cut)** puts total electricity right back where it started.
 
-*(Boundary note: The `L4` runs measure per-inference energy at `batch=1` across `5` pairs. The rebound multiplier is a sensitivity calculation in `src/jct/econ.py`, not an empirical measurement of market-wide AI demand.)*
+*(Boundary note: Phase 1 measures `B=1` across `5` pairs and `v0.2.0` measures static batching `B=1..16` on `L4`. The rebound multiplier is a sensitivity calculation in `src/jct/econ.py`, not an empirical measurement of market-wide AI demand.)*

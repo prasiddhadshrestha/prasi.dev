@@ -39,7 +39,7 @@ Never publish a bare bug list. Every Failure Node (`FN-XX`) on `/research` must 
 
 Before pushing any edit to `prasi.dev`:
 * **Zero private application targets or deadlines:** Never mention specific fellowship/company targets, application dates, or personal academic timelines on public pages.
-* **Zero internal agent/OS terminology:** Never publish internal workspace filenames (`PRAS.md`, `VOCAB.md`), private protocol names, or staged/private repositories.
+* **Zero internal agent/OS terminology:** Never publish internal workspace filenames, private protocol names, or staged/private repositories.
 * **Verify with build + audit:** Run `npm run build` (`0` errors) and scan `src/` before pushing to `main`.
 
 ---
@@ -51,4 +51,4 @@ Every project card and `README.md` top fold must pass a 5-second non-specialist 
 2. **Verified Reversal second:** State the exact empirical twist that broke that expectation.
 3. **Real-world cause third:** Explain why in plain human terms before introducing symbols.
 4. **No orphan numbers above the fold:** Cap the selector/summary fold at plain-English takeaways (max 2-3 numbers); push secondary metrics, CIs, and p-values into the Evidence layer or Field Note.
-5. **Post-Clearance "What Actually Surprised Me" Rewrite (Mandatory):** Immediately after a repository clears `OWNGIT` (`0` `PARTIAL`s), rewrite the top fold of its `README.md` (above metric tables) and its `prasi.dev` Field Note (`Intuition` / `Complication`) around a **3-item "What Actually Surprised Me" block** using the exact 3-beat loop: `Naive expectation -> Verified flip -> Real-world physical cause`. Never ship this prose before the modules are cleared.
+5. **Post-Clearance "What Actually Surprised Me" Rewrite (Mandatory):** Immediately after a repository clears internal module verification, rewrite the top fold of its `README.md` (above metric tables) and its `prasi.dev` Field Note (`Intuition` / `Complication`) around a **3-item "What Actually Surprised Me" block** using the exact 3-beat loop: `Naive expectation -> Verified flip -> Real-world physical cause`. Never ship this prose before the modules are verified.
