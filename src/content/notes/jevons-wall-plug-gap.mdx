@@ -38,7 +38,7 @@ If a "more efficient" mode runs slower, the GPU stays awake longer drawing idle 
 
 To keep leftover heat or boost-clock drift from spoiling the next run, every block had to pass a **cooldown check (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), across `10` alternating `BF16` vs. `NF4` blocks (`60` unique math questions answered `5` times per precision = `600` evaluations) on `Qwen3-4B`:
 
-* **Accuracy (`GSM8K-40 + MATH-20`):** Tied at **`76.7%`** (`230/300` correct answers per precision, falsifying the expected 4-bit accuracy drop).
+* **Accuracy (`GSM8K-40 + MATH-20`):** Tied at **`76.7%`** (`230/300` correct answers per precision, which did not show the expected 4-bit accuracy drop in this run).
 * **Compute Energy:** Dropped **`42.8%`** (`925 J -> 530 J` per correct answer).
 * **Runtime (`batch=1`):** Unpacking 4-bit weights one question at a time ran **`29.1%` slower**.
 * **Gross GPU Energy (idle-inclusive):** Because the GPU stayed awake drawing idle power longer, gross GPU savings shrank to **`5.7%`** (`1,792 J -> 1,690 J` per correct answer).
@@ -60,7 +60,7 @@ To test whether batching rescues 4-bit `NF4`, we ran a single-pass static-batchi
 
 1. **4-bit used MORE gross GPU energy than `BF16` at every `B >= 2` in this sweep (despite drawing less power):** Think of Tensor Cores as a chef who only cooks with `16-bit` ingredients, and VRAM as the pantry. `NF4` weights are ~4x smaller on paper (`2.35x` lower peak VRAM measured at `B=1`), but have to be unpacked back to `16-bit` on the fly. Once `B >= 2`, `BF16` carries its heavier weights once and cooks for multiple prompts, while `NF4` drew lower average power (`60.8 W` vs `69.0 W` at `B=16`) yet ran so much longer that it used **more total energy** (`274.9 J` vs `133.3 J` at `B = 16`).
 2. **Simply batching `BF16` cut gross GPU energy by `89.5%`:** Scaling `BF16` from `B = 1` (`n=40`) to `B = 16` (`n=32`) dropped gross GPU energy from `1,272.5 J -> 133.3 J` per correct answer (`9.5x` less energy) and boosted throughput `9.8x` (`15.2 -> 149.2 tok/s`). That used `9.1x` less energy than `NF4` at `B=1` (batching plus precision), and `2.06x` less than `NF4` at equal `B=16`.
-3. **4-bit used MORE peak VRAM than `BF16` at `B = 16` (`13.1 GB` vs `11.3 GB`):** Picture a 16-lane tollbooth where, for example, `15` cars finish in `100` tokens while `1` slow `NF4` straggler drags to `768` tokens. Static batching forced all `16` lanes to stay open (`56.6%` dead waiting slots vs `33.0%` on `BF16`), holding KV and unpacking buffers hostage.
+3. **4-bit used MORE peak VRAM than `BF16` at `B = 16` (`13.1 GB` vs `11.3 GB`):** Picture a 16-lane tollbooth where, for example, `15` cars finish in `100` tokens while `1` slow `NF4` straggler drags to `768` tokens. Static batching forced all `16` lanes to stay open (`56.6%` dead waiting slots vs `33.0%` on `BF16`), likely because the longest sequence keeps the whole batch's KV cache allocated.
 
 ---
 
