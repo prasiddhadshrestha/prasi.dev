@@ -9,7 +9,7 @@ readTime: "3 min read"
 question: "Can an offline deterministic pipeline catch STEM PDF duplicates and diagram mismatches without LLM calls?"
 baseline: "Raw TF-IDF cosine similarity (F1 = 0.286 on a 6-PDF synthetic trap suite)."
 whatBroke: "Raw text matching missed variable renames (x^2 vs. t^2) and falsely matched identical prompts with different embedded graphs."
-whatChanges: "Run cross-doc boilerplate pruning, alpha-renaming, and 64-bit dHash diagram vetoes ($0, 22.55 ms/page, F1 = 1.000) before any Vision LLM sees the page."
+whatChanges: "Run cross-doc boilerplate pruning, alpha-renaming, and 64-bit dHash diagram vetoes ($0, about 20 ms/page on my laptop, F1 = 1.000 on designed traps) before any Vision LLM sees the page."
 ---
 
 ## Intuition
@@ -46,9 +46,9 @@ Built on `PyMuPDF`, `sieve` runs a **5-stage deterministic pipeline** (`extracto
 On a controlled **6-PDF, 7-page synthetic trap suite** (`5` positive pairs and `3` negative traps, `14/14` passing `pytest` checks, `0` ruff warnings):
 
 * **Raw TF-IDF baseline:** `F1 = 0.286` (missed `4` of `5` renamed or reworded pairs and matched `1` pair whose graphs differ). A naive substring matcher (`F1 = 0.25`) was the one fooled by boilerplate.
-* **`sieve`:** **`F1 = 1.000`** (`0` FPs, `0` FNs) at **`22.55 ms/page`** (`18.87 ms/page` on re-run) in this test environment.
+* **`sieve`:** **`F1 = 1.000`** (`0` FPs, `0` FNs) at **about `20 ms/page` on my laptop** (`18.87-22.55 ms/page` depending on load).
 
-*(Scope note: this is an initial controlled check on 6 synthetic PDFs (`7` pages, `5` positive pairs), not evidence of generalization across arbitrary real-world scanned exams or multi-column textbooks.)*
+*(Scope note: this is an initial controlled check on 6 synthetic PDFs (`7` pages, `5` positive pairs) whose weights and thresholds (`0.45 / 0.55`, `0.65` cut-off, `15`-bit dHash veto) were set by hand alongside the suite; it is not a held-out accuracy estimate across arbitrary real-world scanned exams or multi-column textbooks.)*
 
 ---
 
