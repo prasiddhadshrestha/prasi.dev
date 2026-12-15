@@ -15,37 +15,37 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <p class="kicker">Project Directory &amp; Workbench</p>
     <h1>Projects</h1>
     <p class="lead">
-      Select any project below to inspect its question, my role, measured evidence, and interactive explorer. Primary evaluation research is listed first, followed by applied engineering.
+      My three evaluation projects ask one question: does the number you optimize measure what you care about? Each is a small replication or audit (one GPU, one betting season, one human rater), and each panel cites the published work it lines up with. What they add is the measurement: in each one, the easy metric and the measure that matters came apart. Applied engineering projects follow.
     </p>
 
     <div class="proj-index" id="proj-index" role="tablist" aria-label="Project Selector">
-      <div class="proj-group-label">Primary Research &amp; Evaluation</div>
+      <div class="proj-group-label">Evaluation Research</div>
       <button type="button" class="proj-row active" role="tab" aria-selected="true" data-target="rlhf">
         <span class="proj-name">rlhf-mode-collapse-bench</span>
         <span class="proj-track">LLM Eval · v0.3.1</span>
-        <span class="proj-note">An automated counter said prompt steering cut AI clichés by 75.6%. In a 30-pair single-rater blind test, Naturalness still split 11 vs. 11.</span>
+        <span class="proj-note">A cliché counter said prompt steering cut AI clichés 75.6%. One blind reader (me, 30 pairs) saw no gain in Naturalness: 10 vs. 12 on the first pass, a tie after one correction.</span>
         <span class="proj-action">Inspect</span>
       </button>
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="jct">
         <span class="proj-name">jevons-compute-telemetry</span>
         <span class="proj-track">Hardware &amp; Econ · v0.2.0</span>
-        <span class="proj-note">Shrinking an AI model to 4-bit looked 43% greener on compute energy, yet on an NVIDIA L4, batching full precision cut gross GPU energy 89.5% and beat 4-bit above B=1 in a single-pass sweep.</span>
+        <span class="proj-note">Counted above idle, bitsandbytes NF4 quantization used 43% less energy. Counted on the whole GPU board, idle included, it used 5.7% less, because it ran 29% longer.</span>
         <span class="proj-action">Inspect</span>
       </button>
 
-      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="sieve">
-        <span class="proj-name">sieve</span>
-        <span class="proj-track">Deterministic Infra · v0.1.0</span>
-        <span class="proj-note">Plain text matchers merge math problems with identical words even when their plotted graphs differ.</span>
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="tailbench">
+        <span class="proj-name">tailbench</span>
+        <span class="proj-track">Uncertainty &amp; Risk · v0.3.0</span>
+        <span class="proj-note">One season of paper bets returned +2.43%, which looks like an edge. The interval around it spans zero, and closing odds were better calibrated in all four seasons.</span>
         <span class="proj-action">Inspect</span>
       </button>
 
       <div class="proj-group-label">Other Engineering &amp; Applied Systems</div>
-      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="tailbench">
-        <span class="proj-name">tailbench</span>
-        <span class="proj-track">Uncertainty &amp; Risk · v0.3.0</span>
-        <span class="proj-note">Pinnacle closing odds beat our goal model on 1,520 matches, and the stock-bond hedge stopped working in 2022.</span>
+      <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="sieve">
+        <span class="proj-name">sieve</span>
+        <span class="proj-track">Deterministic Infra · v0.1.0</span>
+        <span class="proj-note">Plain text matchers merge math problems with identical words even when their plotted graphs differ.</span>
         <span class="proj-action">Inspect</span>
       </button>
 
@@ -73,7 +73,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="rlhf" data-panel="rlhf">
       <div class="work-header">
         <div>
-          <span class="tag">Primary Research · LLM Evaluation · v0.3.1</span>
+          <span class="tag">Evaluation Research · LLM Evaluation · v0.3.1</span>
           <h2>rlhf-mode-collapse-bench</h2>
         </div>
         <div class="cta-row">
@@ -84,11 +84,11 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Question</span>
-          <span>Post-training makes LLMs polite while compressing prose variety (-33.2% entropy on Qwen3-4B). Can we recover natural cadence without losing accuracy on our 50-item reasoning check?</span>
+          <span>When a cliché counter says AI prose got more natural, does a blind human reader agree, and does a 50-item reasoning check hold?</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Takeaway</span>
-          <span>An automated counter said prompt steering cut AI clichés by 75.6%. In a 30-pair single-rater blind test, Naturalness still split 11 vs. 11.</span>
+          <span>A cliché counter said prompt steering cut AI clichés 75.6%. One blind reader (me, 30 pairs) saw no gain in Naturalness: 10 vs. 12 on the first pass, a tie after one correction.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
@@ -102,6 +102,10 @@ import TailbenchLab from "../components/TailbenchLab.astro";
           <span class="layer-label">Boundary</span>
           <span>In blind rating (30 pairs, n=1 author), initial Sentence Flow was 61.9% (13/21, FAIL) and reached 65.0% (13/20, p=0.26, not significant) only after 1 post-unblinding correction; Naturalness split 11 vs. 11 (50.0%).</span>
         </div>
+        <div class="layer-row">
+          <span class="layer-label">Prior work</span>
+          <span>A small-scale replication on distilled Qwen3 models. That post-training narrows style and diversity is established (Kirk et al., ICLR 2024; Reinhart et al., PNAS 2025), and Antislop (Paech et al., 2025) shows banning surface phrases hits limits.</span>
+        </div>
       </div>
       <RlhfChart />
     </article>
@@ -109,7 +113,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="jct" data-panel="jct">
       <div class="work-header">
         <div>
-          <span class="tag">Primary Supporting · Hardware &amp; Econ · v0.2.0</span>
+          <span class="tag">Evaluation Research · Hardware &amp; Econ · v0.2.0</span>
           <h2>jevons-compute-telemetry</h2>
         </div>
         <div class="cta-row">
@@ -124,7 +128,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Takeaway</span>
-          <span>Shrinking a model to 4-bit looked 43% greener on compute energy alone, yet batching full precision cut gross GPU energy by 89.5% and beat 4-bit above batch 1.</span>
+          <span>Counted above idle, shrinking the model (bitsandbytes NF4 quantization) used 43% less energy. Counted on the whole GPU board, idle included, it used 5.7% less, because it ran 29% longer at batch size 1.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
@@ -138,6 +142,10 @@ import TailbenchLab from "../components/TailbenchLab.astro";
           <span class="layer-label">Boundary</span>
           <span>NVML GPU-board energy only (excludes CPU, RAM, cooling). Single-pass static batching (n=1 block per cell, no CIs; B=16 ran 32 items vs. 40 at B=1..8). Demand curve is a sensitivity model.</span>
         </div>
+        <div class="layer-row">
+          <span class="layer-label">Prior work</span>
+          <span>Poddar et al. (NAACL 2025) already reported that bitsandbytes 4-bit is slower and uses more total energy at a fixed batch size, and ML.ENERGY (Chung et al., NeurIPS 2025) shows batching is the bigger lever. What this run adds is the accounting: 42.8% saved above idle vs. 5.7% of total GPU-board energy.</span>
+        </div>
       </div>
       <JevonsLab />
     </article>
@@ -145,7 +153,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="sieve" data-panel="sieve">
       <div class="work-header">
         <div>
-          <span class="tag">Primary Supporting · Deterministic Infra · v0.1.0</span>
+          <span class="tag">Applied Systems · Deterministic Infra · v0.1.0</span>
           <h2>sieve</h2>
         </div>
         <div class="cta-row">
@@ -194,7 +202,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="tailbench" data-panel="tailbench">
       <div class="work-header">
         <div>
-          <span class="tag">Statistical Engineering · v0.3.0</span>
+          <span class="tag">Evaluation Research · Uncertainty &amp; Risk · v0.3.0</span>
           <h2>tailbench</h2>
         </div>
         <div class="cta-row">
@@ -204,8 +212,12 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       </div>
       <div class="work-layers">
         <div class="layer-row">
+          <span class="layer-label">Question</span>
+          <span>When a textbook betting model or market risk model looks good on one season or one year of data, is there enough data to tell?</span>
+        </div>
+        <div class="layer-row">
           <span class="layer-label">Takeaway</span>
-          <span>I tested textbook models against 1,520 Premier League matches and 10 years of ETF returns. Closing odds beat our goal model in every season, and a 2022 rate shock broke both Normal VaR and the stock-bond hedge.</span>
+          <span>A +2.43% paper-betting season looked like an edge, but its interval spans zero and closing odds were better calibrated in all 4 seasons. A risk model that was not rejected by its 2022 backtest had only 251 days of data, too few for that test to confirm it.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Track A · Prem</span>
@@ -218,6 +230,14 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         <div class="layer-row">
           <span class="layer-label">My Role</span>
           <span>Verified walk-forward ratings (180d half-life, shrink_k=2.5), 99% VaR backtests, and the 2022 correlation regime shift.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Boundary</span>
+          <span>Score-only goal model (no lineup or injury news). One betting season (380 matches), and every ROI interval spans zero. The Kupiec test has low power at 251 days, so not being rejected is consistent with a good model, not proof of one.</span>
+        </div>
+        <div class="layer-row">
+          <span class="layer-label">Prior work</span>
+          <span>A reproduction of known methods, not a new result: Dixon &amp; Coles (1997) for the goal model, Kupiec (1995) and Lopez (1998) for VaR backtests and their low power. Hubáček et al. (2019) only profited after decorrelating their model from bookmaker odds, which this model does not do.</span>
         </div>
       </div>
       <TailbenchLab />
