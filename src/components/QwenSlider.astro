@@ -10,7 +10,7 @@
   </div>
   <div class="readout-bar" id="qwen-verdict"></div>
   <div id="qwen-plot" class="plot-host"></div>
-  <p class="lab-note">Each method is compared against its own baseline (4B or 8B) and checked on 50 math word problems (GSM8K-50).</p>
+  <p class="lab-note">Each method is compared against its own baseline (4B or 8B) and checked on our 50-item synthetic reasoning suite (Reasoning-50).</p>
 </div>
 
 <script>
@@ -35,22 +35,22 @@
       name: "4B Logit Bias (-3.0)",
       short: "4B: Logit Bias",
       cutPct: 11.9,
-      tag: "Synonym swap",
-      summary: "Cut cliches 11.9% by swapping synonyms while keeping the same rigid phrasing.",
+      tag: "Word penalty",
+      summary: "Cut cliches 11.9% by penalizing listed words while sentence rhythm stayed flat.",
     },
     {
       name: "4B DPO-286",
       short: "4B: DPO-286",
       cutPct: 46.7,
-      tag: "Math broke",
-      summary: "Cut cliches 46.7%, but broke math reasoning (-3/50 on GSM8K-50, FN-04).",
+      tag: "Tripped gate",
+      summary: "Cut cliches 46.7%, but tripped the Reasoning-50 guardrail (-3/50, within noise; FN-04).",
     },
     {
       name: "8B KV Prompt",
       short: "8B: KV Prompt",
       cutPct: 75.6,
-      tag: "Humans 50/50",
-      summary: "Cut cliches 75.6% while keeping math intact (<= 1/50), yet blind humans still split 50/50 on Naturalness.",
+      tag: "Rater 50/50",
+      summary: "Cut cliches 75.6% with no clear Reasoning-50 loss (-1/50), yet a single blind rater still split 11 vs. 11 on Naturalness.",
     },
   ];
 

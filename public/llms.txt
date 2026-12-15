@@ -5,7 +5,7 @@
 
 ## Core Pages
 - Home: https://prasi.dev/
-- Projects Workbench (6 active shipped systems): https://prasi.dev/projects
+- Projects (6 projects: 3 research benchmarks, 3 applied builds): https://prasi.dev/projects
 - Case Studies / Field Notes: https://prasi.dev/notes
 - Research & Failure Logs: https://prasi.dev/research
 - About & Background: https://prasi.dev/about

@@ -45,7 +45,7 @@ Built on `PyMuPDF`, `sieve` runs a **5-stage deterministic pipeline** (`extracto
 
 On a controlled **6-PDF, 7-page synthetic trap suite** (`5` positive pairs and `3` negative traps, `14/14` passing `pytest` checks, `0` ruff warnings):
 
-* **Raw TF-IDF baseline:** `F1 = 0.286` (fooled by boilerplate, variable swaps, and mismatched graphs).
+* **Raw TF-IDF baseline:** `F1 = 0.286` (missed `4` of `5` renamed or reworded pairs and matched `1` pair whose graphs differ). A naive substring matcher (`F1 = 0.25`) was the one fooled by boilerplate.
 * **`sieve`:** **`F1 = 1.000`** (`0` FPs, `0` FNs) at **`22.55 ms/page`** (`18.87 ms/page` on re-run) in this test environment.
 
 *(Scope note: this is an initial controlled check on 6 synthetic PDFs (`7` pages, `5` positive pairs), not evidence of generalization across arbitrary real-world scanned exams or multi-column textbooks.)*

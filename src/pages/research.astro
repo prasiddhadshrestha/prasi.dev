@@ -56,7 +56,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">DPO-286</span>
           </div>
           <div class="ledger-body">
-            <p><strong>What broke:</strong> Scaled preference tuning cut clichés 46.7% on Qwen3-4B, but broke our math guardrail (-3/50) and collapsed Qwen3-8B vocabulary variety to 0.722.</p>
+            <p><strong>What broke:</strong> Scaled preference tuning cut clichés 46.7% on Qwen3-4B, but tripped our preset Reasoning-50 guardrail (-3/50, paired CI includes zero) and dropped Qwen3-8B vocabulary variety to 0.722.</p>
             <p class="ledger-next"><strong>Next test:</strong> Mask reasoning spans instead of applying global KL and entropy penalties.</p>
           </div>
         </li>
@@ -66,7 +66,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">X-Family</span>
           </div>
           <div class="ledger-body">
-            <p><strong>What broke:</strong> Cross-family transfer failed on Mistral-7B: prompt steering dropped math (-7/50) and Qwen-generated DPO pairs collapsed it (-17/50).</p>
+            <p><strong>What broke:</strong> Cross-family transfer failed on Mistral-7B: prompt steering dropped Reasoning-50 (-7/50, CI includes zero) and Qwen-generated DPO pairs clearly degraded it (-17/50, CI -50 to -18 pts).</p>
             <p class="ledger-next"><strong>Next test:</strong> Generate on-policy Mistral preference pairs directly instead of transferring Qwen pairs.</p>
           </div>
         </li>
@@ -76,8 +76,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Goodhart</span>
           </div>
           <div class="ledger-body">
-            <p><strong>What broke:</strong> Blind human evaluation split 11 vs. 11 (50.0% Naturalness, failing our 65% gate) even though Sentence Flow hit 65.0% and clichés fell 75.6%.</p>
-            <p class="ledger-next"><strong>Next test:</strong> Cap rating batches at 10 pairs across multiple raters to remove fatigue and score Specificity directly.</p>
+            <p><strong>What broke:</strong> Single-rater blind evaluation (n=1 author, 30 pairs) split 11 vs. 11 on Naturalness (50.0%, FAIL; initial pass 10 vs. 12) even though clichés fell 75.6% and Sentence Flow reached 65.0% (13/20, p=0.26, not significant; 61.9% initial pass).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Cap rating batches at 10 pairs across multiple independent raters to remove fatigue and score Specificity directly.</p>
           </div>
         </li>
       </ul>
@@ -136,7 +136,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Vectors</span>
           </div>
           <div class="ledger-body">
-            <p><strong>What broke:</strong> Raster-only PDF image extraction missed LaTeX/TikZ vector-drawn graphs on a real 9-page calculus exam, returning zero diagram hashes.</p>
+            <p><strong>What broke:</strong> Raster-only PDF image extraction missed LaTeX/TikZ vector-drawn graphs on a real 9-page calculus exam (private test file, not in the repo), returning zero diagram hashes.</p>
             <p class="ledger-next"><strong>Fix &amp; next test:</strong> Clustered vector paths and hashed rendered clips; next, stress-test dense multi-figure physics sheets.</p>
           </div>
         </li>
@@ -201,7 +201,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Overfit</span>
           </div>
           <div class="ledger-body">
-            <p><strong>What broke:</strong> A 14-day decay window chased 2-week goal noise (worse than frozen ratings), and raising the betting edge bar (5% -&gt; 10%) worsened ROI against sharper closing odds.</p>
+            <p><strong>What broke:</strong> A 14-day decay window chased 2-week goal noise (worse than frozen ratings), and paper-betting ROI at a 5% or 10% edge bar could not be distinguished from zero on one season (380 matches).</p>
             <p class="ledger-next"><strong>Next test:</strong> Incorporate closing-line injury and lineup news before sizing stakes.</p>
           </div>
         </li>

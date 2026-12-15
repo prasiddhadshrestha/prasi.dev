@@ -1,5 +1,5 @@
 <div class="diagram-box">
-  <div class="diagram-caption">Did Blind Humans Prefer It? (30 Pairs, Qwen3-8B · Target: 65%)</div>
+  <div class="diagram-caption">Did a Blind Rater Prefer It? (30 Pairs, Qwen3-8B, n=1 Author · Target: 65%)</div>
   <div id="rlhf-plot" class="plot-host"></div>
 </div>
 
@@ -10,7 +10,7 @@
     const el = document.getElementById("rlhf-plot");
     if (!el) return;
     const data = [
-      { metric: "Sentence Flow (13/20)", pct: 65.0, status: "PASS" },
+      { metric: "Sentence Flow (13/20)", pct: 65.0, status: "n.s." },
       { metric: "Naturalness (11/22)", pct: 50.0, status: "FAIL" },
       { metric: "Specificity (9/22)", pct: 40.91, status: "FAIL" },
     ];
@@ -33,7 +33,7 @@
         Plot.barX(data, {
           x: "pct",
           y: "metric",
-          fill: (d) => (d.status === "PASS" ? "var(--text)" : "var(--accent)"),
+          fill: (d) => (d.status === "n.s." ? "var(--text)" : "var(--accent)"),
           fillOpacity: 0.88,
           rx: 2,
         }),
