@@ -2,53 +2,57 @@
 title: "Why 'Safe' Portfolios and Betting Models Snap in the Tail"
 date: "2026-12-05"
 tag: "Field Note 03 · Tail Risk & Calibration"
-summary: "10,000 random SPY rules looked smart in-sample and bombed forward, aggressive Kelly bets lost money, and 2022 flipped the stock-bond shield upside down."
+summary: "Two arenas, one math trap: being more selective lost more money on 1,520 football matches, quarter-Kelly flipped winning picks negative, and 2022 broke the stock-bond shield."
 repo: "tailbench v0.3.0"
 repoUrl: "https://github.com/prasiddhadshrestha/tailbench"
 readTime: "4 min read"
-question: "Where do static Gaussian risk models, un-paired backtests, and aggressive Kelly sizing break under real tail shocks?"
-baseline: "Frozen team ratings, Normal 99% VaR, and naive single-point ROI across 1,520 matches and SPY/QQQ/TLT/GLD."
-whatBroke: "Normal VaR broke 15/251 days in 2022, compounded Kelly lost -10.47% on noisy edges, and SPY/TLT correlation flipped -0.3510 to +0.0848."
-whatChanges: "Use adaptive EWMA + Student-t tail models, block-bootstrapped CIs for clustered events, and separate stake-sizing from prediction quality."
+question: "Where do smooth historical averages, aggressive bet sizing, and classic bond safety shields snap when real-world conditions shift underneath them?"
+baseline: "Frozen team ratings, textbook Normal 99% VaR, and naive flat ROI across 1,520 football matches and 10 years of SPY/QQQ/TLT/GLD."
+whatBroke: "Raising the betting edge bar lost more money, quarter-Kelly flipped +2.43% flat picks to -10.47%, Normal VaR broke 15 times in 2022, and SPY/TLT correlation flipped -0.35 to +0.08."
+whatChanges: "Use block-bootstrapped error bars for clustered time series, separate prediction quality from stake sizing, and pair adaptive volatility with heavy tails."
 ---
+
+import TailbenchLab from "../../components/TailbenchLab.astro";
 
 ## Intuition
 
-Standard point forecasts and Gaussian risk models break first in the **tail**: rare market crashes, regime flips, and noisy edges where textbook averages underestimate variance.
+Most textbook models look calm and accurate during normal weeks, then snap in the **tail**: sudden market crashes, promoted football clubs, or noisy edges where yesterday's averages stop describing tomorrow's reality.
 
-`tailbench` puts two different worlds inside the same wind tunnel: **Premier League match odds (`1,520` matches)** and **multi-asset market risk (`SPY`, `QQQ`, `TLT`, `GLD`)**.
-
----
-
-## Complication
-
-Before writing anything fancy, we ran a CPU baseline sanity check:
-
-1. **Frozen football ratings failed immediately (`FN-01`).** Using `23/24` ratings for `24/25` predicted Liverpool at `75.7` points (actual Champions: `84`) and Nottingham Forest at `37.9` (actual 7th: `65`).
-2. **In-sample trading rules lied.** Out of `10,000` completely random rules on `SPY`, the best-looking rule scored `+1.4542` Sharpe in-sample and crashed to `-0.5544` out-of-sample.
+`tailbench` runs one shared statistical audit engine across **two completely different noisy arenas** to see if the exact same failure modes show up in both: **Premier League match odds (`1,520` matches)** and **US financial markets (`2015-2026`)**.
 
 ---
 
-## Mechanism & Evidence
+## Complication: Arena A (Premier League, `1,520` Matches)
 
-Across both domains, replacing static textbook assumptions with adaptive memory and honest uncertainty revealed three sharp lessons:
+Before building anything complex, our baseline sanity check failed immediately: freezing `2023-24` ratings into `2024-25` predicted Liverpool at `75.7` points (actual Champions: `84`) and Nottingham Forest at `37.9` (actual 7th: `65`), while defaulting newly promoted clubs to average strength ([`FN-01`](/research)).
 
-### 1. Bet Sizing Beats Raw Accuracy (`src/tailbench/prem/market.py`)
-Across `4` seasons (`1,520` matches), our Dixon-Coles goal model (`0.5744` Brier) trailed Pinnacle closing odds (`0.5566`, `7d`-block 95% CI `[+0.0108, +0.0246]`). On the `2024-25` season (`380` matches), separating flat `1`-unit bets from compounded Kelly sizing (`5%` min edge) exposed volatility drag:
-* **Flat 1-unit bets:** `+2.43%` vs. Pinnacle (`95%` CI `[-16.42%, +24.09%]`) and `+9.25%` vs. Bet365 (`[-11.87%, +30.92%]`), both indistinguishable from zero.
-* **Compounded Kelly:** **`-10.47%` vs. Pinnacle (`7d`-block CI `[-73.97%, +203.77%]`)** and `-3.14%` vs. Bet365 (`[-67.89%, +177.97%]`). Over-betting a shaky edge blows up a bankroll faster.
+Once we switched to walk-forward goal ratings against real closing bookmaker odds (`Pinnacle` and `Bet365`), three surprises flipped intuition:
 
-### 2. Adaptive Volatility and Heavy Tails Reduced 2022 VaR Exceptions (`src/tailbench/quant/tail_risk.py`)
-Across `251` trading days in `2022` (`99%` VaR, `2.51` expected exceptions), a textbook Normal model broke **`15` times**. Switching to `EWMA + Student-t(df=4)` reduced exceptions to **`3` times** with zero clustered wipeouts (`p_cc = 0.9214`, exact binomial `p = 0.7431`).
+1. **Adapting too fast scored worse than doing nothing.** A `14`-day decay window overreacted to two weeks of match luck (`0.6040` Brier, worse than frozen ratings at `0.5974`), while a slow `180`-day memory window beat both (`0.5839`).
+2. **Being "more selective" lost *more* money.** Raising our minimum betting edge from `5%` to `10%` worsened ROI against closing odds (`-1.50% -> -3.11%` on Pinnacle; `-0.60% -> -6.82%` on Bet365) because sharp closing markets already priced in late injuries and lineups our score-only model could not see ([`FN-03`](/research)).
+3. **Bet sizing flipped a winning strategy into a loser.** On the exact same `2024-25` picks (`380` matches), flat `1`-unit bets finished positive (`+2.43%` vs. Pinnacle, `+9.25%` vs. Bet365), yet compounding with quarter-Kelly (`5%` cap) lost **`-10.47%`** (`-3.14%` on Bet365). Volatility drag plus larger stakes on phantom edges punished the bankroll.
 
-### 3. Safety Rules Flip Mid-Game (`src/tailbench/core/regimes.py` & `src/tailbench/quant/synthetic.py`)
-Normally, bonds (`TLT`) cushion stock drops (`SPY`). From `2015-2019`, their correlation was `-0.3510`. In `2022`, inflation and rate hikes pushed both down together (`+0.0848`, a `+0.4358` swing).
+*(Audit note: Across `4` seasons / `1,520` matches, Pinnacle closing odds scored `0.5566` Brier vs. `0.5744` for our Dixon-Coles ratings, `7d`-block 95% CI `[+0.0108, +0.0246]`. On `2024-25` paper betting, zero sits inside all four 95% CIs: flat Pinnacle `[-16.42%, +24.09%]`, compounded Kelly `[-73.97%, +203.77%]`.)*
 
-And in our `300`-seed synthetic regime lab (`1% -> 3% -> 1%` volatility + spikes), memory speed (`lambda`) proved to be a strict U-shaped tradeoff: fast memory (`0.80`) spots storms in `3.8` days but overreacts `+1.20%` to single-day fakeouts, while slow memory (`0.99`) takes `48.5` days just to notice the storm started.
+---
+
+## Mechanism: Arena B (Financial Markets, `2015-2026`)
+
+Switching from football odds to `SPY`, `QQQ`, `TLT`, and `GLD` exposed the exact same trap under a different mask. Even our baseline sanity check warned us: out of `10,000` completely random `SPY` trading rules, the best-looking rule scored `+1.45` Sharpe in-sample and crashed to `-0.55` out-of-sample.
+
+1. **The "safe" stock-bond shield flipped upside down in `2022`.** In calm years (`2015-2019`), long-term Treasury bonds (`TLT`) cushioned stock drops (`SPY`), with a negative correlation of **`-0.35`**. In `2022`, rapid interest-rate hikes crushed both together, flipping correlation positive to **`+0.08`**.
+2. **Adaptive volatility beat Normal VaR in `2022`, yet `2020` COVID gaps broke every model.** Across `251` trading days in `2022` (`99%` VaR, `2.51` expected breaks), a textbook Normal model broke **`15` times**, while adaptive `EWMA + Student-t` cut breaks to **`3`** with zero consecutive wipeouts. Still, abrupt `2020` COVID overnight shocks broke all `4` backward-looking models (`8` to `11` breaks, [`FN-04`](/research)).
+3. **There is no magic adaptation speed (`lambda`).** In our `300`-seed synthetic shock lab (`1% -> 3% -> 1%` volatility + fake-out spikes), fast memory (`0.80`) spotted storms in `3.8` days but racked up **`33.9` breaks** from false alarms, while slow memory (`0.99`) took **`48.5` days** just to wake up.
+
+<TailbenchLab />
+
+*(Audit note: `2022` `EWMA (0.94) + Student-t(df=4)` passed Christoffersen conditional coverage `p_cc = 0.9214` and exact binomial `p = 0.7431`, with `n11 = 3` consecutive-break transitions across `2020-2026`. `SPY/TLT` correlation shifted `-0.3510 -> +0.0848`, delta `+0.4358`.)*
 
 ---
 
 ## So What?
 
-* **Never trust an un-paired, un-bootstrapped backtest.** Use block bootstrapping (`core/calibration.py`) when events cluster in time.
-* **Respect sizing and regime shifts.** Most real-world blowups come from over-sizing noisy edges or assuming yesterday's diversification shield still holds tomorrow.
+Different arenas, **identical math trap**: smooth historical averages and aggressive sizing look brilliant in calm water and snap the moment the regime shifts underneath them.
+
+* **Never trust un-paired or un-clustered error bars:** Resampling correlated days or matchweeks independently produces artificially narrow, overconfident confidence intervals. Group them into 7-day blocks before measuring uncertainty.
+* **Separate prediction skill from stake sizing:** A noisy edge that looks mildly positive on flat stakes can still bleed money under compounding, and a diversification shield that worked for 5 calm years can invert in 1 inflation shock.

@@ -181,8 +181,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Frozen</span>
           </div>
           <div class="ledger-body">
-            <p>Freezing 23/24 Premier League ratings defaulted promoted teams to 1.0 (~48.9 pts predicted vs. 25, 12, and 22 actual).</p>
-            <p class="ledger-next"><strong>Next test:</strong> add live squad-value and injury priors before matchweek 1.</p>
+            <p><strong>What broke:</strong> Freezing 2023-24 Premier League ratings defaulted promoted clubs to average strength (~49 predicted pts vs. 25, 12, and 22 actual).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Add live pre-season squad-value and injury priors before matchweek 1.</p>
           </div>
         </li>
         <li class="ledger-entry">
@@ -191,8 +191,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Shrink</span>
           </div>
           <div class="ledger-body">
-            <p>Over-anchoring shrinkage (shrink_k = 8.0) forced ~67% of decayed weights toward 1.0 (0.6062 Brier vs. 0.5839 at shrink_k = 2.5 with historical promoted priors).</p>
-            <p class="ledger-next"><strong>Next test:</strong> cross-validate shrink_k dynamically per season.</p>
+            <p><strong>What broke:</strong> Heavy small-sample shrinkage pulled ~67% of decayed team weights back toward average, worsening Brier calibration (0.6062 vs. 0.5839 with lighter shrinkage and promoted priors).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Cross-validate shrinkage strength dynamically per season.</p>
           </div>
         </li>
         <li class="ledger-entry">
@@ -201,8 +201,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Overfit</span>
           </div>
           <div class="ledger-body">
-            <p>14-day half-life overreacted to 2-week score noise (0.6040 Brier, worse than Frozen 0.5974), and raising min_edge 5% -&gt; 10% against closing odds worsened ROI (-1.50% -&gt; -3.11% PSC; -0.60% -&gt; -6.82% B365).</p>
-            <p class="ledger-next"><strong>Next test:</strong> incorporate closing-line injury news before sizing bets.</p>
+            <p><strong>What broke:</strong> A 14-day decay window chased 2-week goal noise (worse than frozen ratings), and raising the betting edge bar (5% -&gt; 10%) worsened ROI against sharper closing odds.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Incorporate closing-line injury and lineup news before sizing stakes.</p>
           </div>
         </li>
         <li class="ledger-entry">
@@ -211,8 +211,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Lag</span>
           </div>
           <div class="ledger-body">
-            <p>Rolling 252d Normal (15 breaks) and Student-t (9 breaks) failed 2022 99% VaR, while EWMA (0.94) + Student-t(df=4) passed 2022 (3/251 breaks, p_cc = 0.9214) yet still lagged 2020 COVID overnight shocks (8-11 breaks across all 4 models; n11 = 3 across 2020-2026).</p>
-            <p class="ledger-next"><strong>Next test:</strong> pair EWMA with intraday/overnight jump indicators.</p>
+            <p><strong>What broke:</strong> Normal VaR (15 breaks) and static Student-t (9 breaks) failed 2022, while adaptive EWMA + Student-t passed 2022 (3 breaks) yet still lagged abrupt 2020 COVID overnight shocks (8-11 breaks across all 4 models).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Pair EWMA volatility with intraday and overnight jump indicators.</p>
           </div>
         </li>
         <li class="ledger-entry">
@@ -221,8 +221,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Precision</span>
           </div>
           <div class="ledger-body">
-            <p>Initial v0.2.0 audit caught point estimates without CIs, n11 mislabeled as clusters instead of consecutive-break transitions, and sparse 2022 tests lacking exact binomial checks (fixed via paired/7d-block bootstrap CIs + p_binom = 0.7431).</p>
-            <p class="ledger-next"><strong>Next test:</strong> expand multi-asset out-of-sample crisis checks.</p>
+            <p><strong>What broke:</strong> Early backtests reported single point estimates without confidence intervals and needed exact binomial + 7-day block bootstrap checks for sparse crisis samples.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Expand multi-asset out-of-sample crisis checks across longer rate cycles.</p>
           </div>
         </li>
       </ul>
