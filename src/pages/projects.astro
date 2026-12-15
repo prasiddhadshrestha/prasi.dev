@@ -120,23 +120,23 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Question</span>
-          <span>Does shrinking an AI model from 16-bit to 4-bit actually save wall-plug electricity once real runtime, batching, and idle GPU power are counted?</span>
+          <span>Does shrinking an AI model from 16-bit to 4-bit actually save gross GPU energy once real runtime, batching, and idle GPU power are counted?</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Takeaway</span>
-          <span>Shrinking an AI model to 4-bit looked 43% greener on paper, yet simply batching full precision cut wall-plug energy by 90% and beat quantized runs above batch 1.</span>
+          <span>Shrinking a model to 4-bit looked 43% greener on compute energy alone, yet batching full precision cut gross GPU energy by 89.5% and beat 4-bit above batch 1.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Built the NVIDIA L4 power and cooldown harness, ran 600 batch=1 math evaluations plus the B = 1..16 crossover sweep, and modeled the break-even demand sensitivity chart below (17/17 pytest).</span>
+          <span>Built the NVIDIA L4 power and cooldown harness, ran 600 single-prompt math evals plus the B = 1..16 sweep, and modeled the break-even chart below (17/17 pytest).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>At batch=1, 4-bit cut compute energy 42.8% at tied accuracy yet ran 29.1% slower, leaving 5.7% wall-plug savings; batching full precision to B=16 cut gross energy 89.5% (details in Field Note 04).</span>
+          <span>At batch=1, 4-bit cut compute energy 42.8% yet ran 29.1% slower, leaving 5.7% gross GPU savings; batching BF16 to B=16 cut gross energy 89.5% (2.06x less than NF4).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>Static batching only (B = 16 ran 32 prompts vs. 40 at B = 1..8). The demand sensitivity chart below models hypothetical usage growth rather than measuring live market traffic.</span>
+          <span>NVML GPU-board energy only (excludes CPU, RAM, cooling). Single-pass static batching (n=1 block per cell, no CIs; B=16 ran 32 items vs. 40 at B=1..8). Demand curve is a sensitivity model.</span>
         </div>
       </div>
       <JevonsLab />

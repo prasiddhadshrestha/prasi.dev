@@ -1,10 +1,10 @@
 <div class="diagram-box" id="jevons-lab">
-  <div class="diagram-caption">When Does Cheaper AI Burn More Total Power? (Jevons Rebound)</div>
+  <div class="diagram-caption">When Does Cheaper AI Use More Total Energy? (Jevons Rebound)</div>
   <div class="preset-row">
     <span class="preset-label">Load L4 Preset:</span>
     <button type="button" class="theme-btn preset-btn active" data-re="0.57">B=1 Compute Only (0.57x)</button>
-    <button type="button" class="theme-btn preset-btn" data-re="0.94">B=1 Wall-Plug (0.94x)</button>
-    <button type="button" class="theme-btn preset-btn" data-re="2.06">B=16 NF4 Wall-Plug (2.06x)</button>
+    <button type="button" class="theme-btn preset-btn" data-re="0.94">B=1 Gross GPU (0.94x)</button>
+    <button type="button" class="theme-btn preset-btn" data-re="2.06">B=16 NF4 Gross GPU (2.06x)</button>
   </div>
   <div class="controls-grid">
     <label class="slider-label">
@@ -17,8 +17,12 @@
     </label>
   </div>
   <div class="readout-bar" id="jevons-readout"></div>
-  <div id="jevons-plot" class="plot-host"></div>
-  <p class="lab-note">Hint: Below the red line saves power; above it burns more total power than before. Curve models hypothetical demand response from measured L4 energy ratios.</p>
+  <div id="jevons-plot" class="plot-host">
+    <noscript>
+      <p class="lab-note">Enable JavaScript to interact with the break-even energy curve (at B=1 gross GPU 0.94x, +6.1% extra usage wipes out savings; at B=16 NF4 2.06x, energy is already +106% higher from prompt #1).</p>
+    </noscript>
+  </div>
+  <p class="lab-note">Hint: Below the red line saves energy; above it uses more total energy than before. Curve models hypothetical demand response from measured L4 GPU-board energy ratios.</p>
 </div>
 
 <script>
@@ -70,13 +74,13 @@
         fontFamily: "var(--mono)",
         fontSize: "11px",
       },
-      x: { label: "How strongly users buy more when price drops (epsilon) ->", domain: [0, 2.4], grid: true },
-      y: { label: "Total Power vs. Before (1.0 = Break-Even)", domain: [0, 3.0], grid: true },
+      x: { label: "How strongly users buy more when price drops (epsilon)", domain: [0, 2.4], grid: true },
+      y: { label: "Total Energy vs. Before (1.0 = Break-Even)", domain: [0, 3.0], grid: true },
       marks: [
         Plot.ruleY([1.0], { stroke: "var(--accent)", strokeDasharray: "4,3", strokeWidth: 1.5 }),
         Plot.line(curve, { x: "eps", y: "energyRatio", stroke: "var(--text)", strokeWidth: 2, clip: true }),
         Plot.text(
-          [{ eps: 2.36, y: 0.84, txt: "1.0 = Break-Even (Above = Burning More Power)" }],
+          [{ eps: 2.36, y: 0.84, txt: "1.0 = Break-Even (Above = Using More Energy)" }],
           { x: "eps", y: "y", text: "txt", textAnchor: "end", fill: "var(--accent)" }
         ),
       ],

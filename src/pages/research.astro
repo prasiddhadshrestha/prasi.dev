@@ -98,11 +98,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <li class="ledger-entry">
           <div class="ledger-id">
             <span class="badge">[ LIMIT-01 ]</span>
-            <span class="badge-sub">Sample</span>
+            <span class="badge-sub">Scope</span>
           </div>
           <div class="ledger-body">
-            <p><strong>Limit:</strong> Phase 1 ran 5 counterbalanced pairs (600 evals). A strict 10% power formula estimates 6 pairs, though our observed -42.8% compute drop is over 4x larger.</p>
-            <p class="ledger-next"><strong>Next test:</strong> Optionally add 1 pair for formal sample parity on single-prompt runs.</p>
+            <p><strong>Limit:</strong> NVML measures GPU-board energy only (CPU, RAM, and cooling excluded), and Phase 1 ran 5 pairs (60 items x 10 blocks = 600 evals; strict 10% power formula estimates 6 pairs).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Add host/RAPL power telemetry and replicate blocks per batch size for confidence intervals.</p>
           </div>
         </li>
         <li class="ledger-entry">
@@ -111,8 +111,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="badge-sub">Batching</span>
           </div>
           <div class="ledger-body">
-            <p><strong>Limit:</strong> At B = 16 (32 prompts vs. 40 at B = 1..8), 1 slow 4-bit answer held 15 faster prompts hostage (56.6% dead padding waste), pushing 4-bit energy and VRAM above full precision.</p>
-            <p class="ledger-next"><strong>Next test:</strong> Benchmark continuous batching (vLLM) so slow prompts stop stalling fast ones.</p>
+            <p><strong>Limit:</strong> Single-pass static batching (n=1 block per cell; B=16 ran 32 items vs. 40 at B=1..8). One slow 4-bit answer held 15 faster prompts hostage (56.6% padding waste), pushing 4-bit energy and VRAM above BF16.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Benchmark continuous batching (vLLM) with replicated blocks so slow prompts stop stalling fast ones.</p>
           </div>
         </li>
       </ul>

@@ -1,62 +1,66 @@
 ---
-title: "Why -42.8% GPU Compute Savings Shrank to -5.7% at the Wall"
+title: "Why -42.8% GPU Compute Savings Shrank to -5.7% Once Idle Power Counted"
 date: "2026-12-06"
 tag: "Field Note 04 · Hardware Telemetry & Econ"
-summary: "Shrinking an AI model to 4-bit looked 43% greener on paper, yet idle power cut wall-plug savings to 5.7% while batching full precision beat quantized runs."
+summary: "Shrinking an AI model to 4-bit looked 43% greener on compute-only energy, yet idle GPU power cut gross savings to 5.7% while batching full precision beat quantized runs."
 repo: "jevons-compute-telemetry v0.2.0"
 repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
 readTime: "4 min read"
-question: "Does shrinking an AI model from 16-bit to 4-bit actually save wall-plug electricity once real runtime and idle GPU power are counted?"
-baseline: "Full precision (BF16) vs. 4-bit (NF4) on an NVIDIA L4 GPU across 600 math questions (batch=1) and batched sweeps (B = 1..16)."
-whatBroke: "At batch=1, unpacking 4-bit weights ran 29% slower and kept idle hardware awake, cutting wall-plug savings from 42.8% down to 5.7%. At every batch size above 1, 4-bit burned more wall-plug power than full precision."
-whatChanges: "Never judge AI efficiency by compute alone: at batch=1, just +6.1% extra usage wipes out all 4-bit savings, while simply batching full precision cuts wall-plug energy by 89.5%."
+question: "Does shrinking an AI model from 16-bit to 4-bit actually save gross GPU energy once real runtime and idle GPU power are counted?"
+baseline: "Full precision (BF16) vs. 4-bit (NF4) on an NVIDIA L4 GPU across 60 math questions answered 5 times per precision (600 evaluations at B=1) and a single-pass batched sweep (B = 1..16)."
+whatBroke: "At batch=1, unpacking 4-bit weights ran 29% slower and kept idle hardware awake, cutting gross GPU energy savings from 42.8% down to 5.7%. At every batch size above 1 in our sweep, 4-bit used more gross GPU energy than full precision."
+whatChanges: "Never judge AI efficiency by incremental compute alone: at batch=1, just +6.1% extra usage wipes out all 4-bit gross GPU savings, while simply batching full precision cuts gross GPU energy by 89.5%."
 ---
 
 ## Intuition
 
 It stemmed from **Jevons Paradox**: in 1865, making steam engines more efficient actually caused Britain to burn *more* coal because engines became cheaper and everyone used more of them.
 
-My initial assumption for AI was similar: shrinking a model from `16-bit` (`BF16`) to `4-bit` (`NF4`) should cut electricity way down per answer, so total power would only go back up if usage exploded. On paper, `42.8%` compute savings meant usage would have to jump `+74.7%` before wiping out the win. **Real hardware flipped that math upside down.**
+My initial assumption for AI was similar: shrinking a model from `16-bit` (`BF16`) to `4-bit` (`NF4`) should cut electricity way down per answer, so total energy would only go back up if usage exploded. On compute-only energy, `42.8%` savings meant usage would have to jump `+74.7%` before wiping out the win. **Counting idle GPU power flipped that math upside down.**
 
 ---
 
 ## Complication (Idle Power vs. Compute Power)
 
-Think of a laptop sitting idle on your desk: just keeping the screen, fans, and board alive burns electricity every minute, even when you do zero work.
+Think of a laptop sitting idle on your desk: just keeping the screen, fans, and board alive draws power every minute, even when you do zero work.
 
-When you run an AI model, there are two completely different bills:
-* **Compute Energy (`incremental`):** Only the extra electricity the GPU burned to actually solve the problems.
-* **Wall-Plug Energy (`gross`):** Everything paid at the outlet (the compute effort **plus** the idle hardware sitting awake the whole time you wait).
+When you run an AI model, there are two completely different GPU energy bills:
+* **Compute Energy (`incremental`):** Only the extra GPU energy burned above idle while actively solving the problems.
+* **Gross GPU Energy (`idle-inclusive`):** Total NVML GPU-board energy across the entire run (the compute effort **plus** the idle GPU sitting awake the whole time you wait).
 
-If a "more efficient" mode runs slower, the hardware stays awake longer burning idle power.
+If a "more efficient" mode runs slower, the GPU stays awake longer drawing idle power.
+
+*(System boundary: all energy numbers are NVML GPU-board energy only; CPU, host RAM, storage, and datacenter cooling/PUE are excluded.)*
 
 ---
 
 ## Mechanism & `N = 5` Measurements (NVIDIA `L4`, `600` Evals)
 
-To keep leftover heat or boost-clock drift from spoiling the next run, every block had to pass a **cooldown check (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), across `10` alternating `BF16` vs. `NF4` blocks on `Qwen3-4B`:
+To keep leftover heat or boost-clock drift from spoiling the next run, every block had to pass a **cooldown check (`evaluate_stability`)** first (`20s` of polling showing temperature slope `<= 0.1 C/s` and idle power spread `<= 5%`), across `10` alternating `BF16` vs. `NF4` blocks (`60` unique math questions answered `5` times per precision = `600` evaluations) on `Qwen3-4B`:
 
 * **Accuracy (`GSM8K-40 + MATH-20`):** Tied at **`76.7%`** (`230/300` correct answers per precision, falsifying the expected 4-bit accuracy drop).
 * **Compute Energy:** Dropped **`42.8%`** (`925 J -> 530 J` per correct answer).
 * **Runtime (`batch=1`):** Unpacking 4-bit weights one question at a time ran **`29.1%` slower**.
-* **Total Wall-Plug Energy:** Because the GPU stayed awake burning idle power longer, real wall-plug savings shrank to **`5.7%`** (`1,792 J -> 1,690 J` per correct answer).
+* **Gross GPU Energy (idle-inclusive):** Because the GPU stayed awake drawing idle power longer, gross GPU savings shrank to **`5.7%`** (`1,792 J -> 1,690 J` per correct answer).
 
-*(Audit totals across all 5 pairs: `6,449.1s` vs `8,322.8s` runtime; `412.24 kJ` vs `388.63 kJ` gross energy; `r_e = 0.5725` compute ratio vs `0.9427` wall-plug ratio; `17/17` local `pytest` checks and `0` `ruff` issues.)*
+*(Audit totals across all 5 pairs: `6,449.1s` vs `8,322.8s` runtime; `412.24 kJ` vs `388.63 kJ` gross GPU energy; `r_e = 0.5725` compute ratio vs `0.9427` gross GPU ratio; `17/17` local `pytest` checks and `0` `ruff` issues.)*
 
 ---
 
 ## `v0.2.0` Batch-Size Crossover Sweep (`B = 1..16`)
 
-To test whether batching rescues 4-bit `NF4`, we swept static batch sizes `B = 1, 2, 4, 8` (`n = 40` GSM8K items) and `B = 16` (`n = 32`) on NVIDIA `L4`. Three surprises flipped our intuition:
+To test whether batching rescues 4-bit `NF4`, we ran a single-pass static-batching sweep (`1` block per precision per batch size, `n = 1` per cell, no confidence intervals) across `B = 1, 2, 4, 8` (`n = 40` GSM8K items) and `B = 16` (`n = 32` items) on NVIDIA `L4`. Three surprises flipped our intuition:
 
 <div class="diagram-box">
-  <div class="diagram-caption">Measured NVIDIA L4 Sweep (B = 1..16): Energy per Correct Answer &amp; Throughput</div>
-  <img src="/images/jevons-batch-crossover.webp" alt="Batch size vs energy per correct answer and throughput on NVIDIA L4 for BF16 vs NF4 4-bit" width="1600" height="608" loading="lazy" style="width:100%;height:auto;display:block;" />
+  <div class="diagram-caption">Measured NVIDIA L4 Sweep (B = 1..16): Gross GPU Energy per Correct Answer &amp; Throughput (click to enlarge)</div>
+  <a href="/images/jevons-batch-crossover.webp" target="_blank" rel="noreferrer">
+    <img src="/images/jevons-batch-crossover.webp" alt="Batch size vs gross GPU energy per correct answer and throughput on NVIDIA L4 for BF16 vs NF4 4-bit" width="1600" height="608" loading="lazy" style="width:100%;height:auto;display:block;" />
+  </a>
 </div>
 
-1. **4-bit burned MORE wall-plug power than `BF16` at every `B >= 2`:** Think of Tensor Cores as a chef who only cooks with `16-bit` ingredients, and VRAM as the pantry. `NF4` is 4x lighter to carry from the pantry, but has to be unpacked back to `16-bit` on the fly. Once `B >= 2`, `BF16` carries its heavy box once and cooks for multiple prompts, while `NF4` still pays the unpacking lag and burns extra idle watts (`274.9 J` vs `133.3 J` at `B = 16`).
-2. **Simply batching `BF16` cut wall-plug energy by `89.5%`:** Scaling `BF16` from `B = 1 -> 16` dropped gross wall-plug energy from `1,272.5 J -> 133.3 J` per correct answer (`9.5x` greener) and boosted throughput `9.8x` (`15.2 -> 149.2 tok/s`).
-3. **4-bit used MORE peak VRAM than `BF16` at `B = 16` (`13.1 GB` vs `11.3 GB`):** Picture a 16-lane tollbooth where `15` cars finish in `100` tokens while `1` slow `NF4` straggler drags to `768` tokens. Static batching forced all `16` lanes to stay open (`56.6%` dead waiting slots vs `33.0%` on `BF16`), holding memory and unpacking buffers hostage.
+1. **4-bit used MORE gross GPU energy than `BF16` at every `B >= 2` in this sweep (despite drawing less power):** Think of Tensor Cores as a chef who only cooks with `16-bit` ingredients, and VRAM as the pantry. `NF4` weights are ~4x smaller on paper (`2.35x` lower peak VRAM measured at `B=1`), but have to be unpacked back to `16-bit` on the fly. Once `B >= 2`, `BF16` carries its heavier weights once and cooks for multiple prompts, while `NF4` drew lower average power (`60.8 W` vs `69.0 W` at `B=16`) yet ran so much longer that it used **more total energy** (`274.9 J` vs `133.3 J` at `B = 16`).
+2. **Simply batching `BF16` cut gross GPU energy by `89.5%`:** Scaling `BF16` from `B = 1` (`n=40`) to `B = 16` (`n=32`) dropped gross GPU energy from `1,272.5 J -> 133.3 J` per correct answer (`9.5x` less energy) and boosted throughput `9.8x` (`15.2 -> 149.2 tok/s`). That used `9.1x` less energy than `NF4` at `B=1` (batching plus precision), and `2.06x` less than `NF4` at equal `B=16`.
+3. **4-bit used MORE peak VRAM than `BF16` at `B = 16` (`13.1 GB` vs `11.3 GB`):** Picture a 16-lane tollbooth where, for example, `15` cars finish in `100` tokens while `1` slow `NF4` straggler drags to `768` tokens. Static batching forced all `16` lanes to stay open (`56.6%` dead waiting slots vs `33.0%` on `BF16`), holding KV and unpacking buffers hostage.
 
 ---
 
@@ -65,6 +69,6 @@ To test whether batching rescues 4-bit `NF4`, we swept static batch sizes `B = 1
 Measuring the GPU only tells us the energy cost per answer. Plugging our two `batch=1` numbers into the break-even math flips the takeaway:
 
 * **Compute-only view (`-42.8%`):** Usage would have to grow **`+74.7%` (`1.75x`)** before all savings disappear (`eps* = 0.8047` at a 50% price cut).
-* **Real wall-plug view (`-5.7%`):** Just **`+6.1%` extra usage (`1.06x`, `eps* = 0.085` at a 50% price cut)** wipes out the entire win, and for every batch size `B >= 2`, 4-bit starts behind from prompt #1.
+* **Gross GPU view (`-5.7%`):** Just **`+6.1%` extra usage (`1.06x`, `eps* = 0.085` at a 50% price cut)** wipes out the entire win, and at every batch size `B >= 2` in our sweep, 4-bit starts behind from prompt #1.
 
-*(Boundary note: Phase 1 measures `B=1` across `5` pairs and `v0.2.0` measures static batching `B=1..16` on `L4`. The break-even demand multiplier is a sensitivity calculation, not an empirical measurement of market-wide AI demand.)*
+*(Boundary note: Phase 1 measures `B=1` across `5` pairs (`60` unique items x `10` blocks) and `v0.2.0` measures a single-pass static-batching sweep `B=1..16` on `L4` (NVML GPU-board energy only; CPU, host RAM, storage, and cooling excluded). The break-even demand multiplier is a sensitivity calculation, not an empirical measurement of market-wide AI demand.)*
