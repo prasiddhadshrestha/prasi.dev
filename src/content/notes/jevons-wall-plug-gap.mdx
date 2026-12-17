@@ -2,8 +2,8 @@
 title: "Why -42.8% GPU Compute Savings Shrank to -5.7% Once Idle Power Counted"
 date: "2026-12-06"
 tag: "Field Note 04 · Hardware Telemetry & Econ"
-summary: "Quantizing an AI model with bitsandbytes NF4 looked 43% greener on above-idle energy, yet idle GPU power cut gross GPU-board savings to 5.7% while batching BF16 beat bitsandbytes NF4."
-repo: "jevons-compute-telemetry v0.2.0"
+summary: "Quantizing with bitsandbytes NF4 in HF cut above-idle energy 43% yet only 5.7% on the GPU board; in v0.3, AWQ-Marlin in vLLM cut GPU-board energy per correct answer 58.8%-62.9% vs. BF16."
+repo: "jevons-compute-telemetry v0.3.0"
 repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
 readTime: "4 min read"
 question: "Does quantizing an AI model from BF16 to bitsandbytes NF4 actually save gross GPU energy once real runtime and idle GPU power are counted?"
@@ -62,11 +62,29 @@ To test whether batching rescues `bitsandbytes NF4`, we ran a single-pass static
 
 ---
 
+## `v0.3.0` Follow-Up: AWQ-Marlin in `vLLM 0.35.0` vs. BF16
+
+To test a different quantization checkpoint, fused kernel, and serving engine on the same NVIDIA `L4` (`72 W` board limit, `Qwen3-4B`, `40` GSM8K questions, greedy decoding, `3` timing/energy repeats with precision order alternated), we ran a `24`-cell ablation comparing `Qwen/Qwen3-4B` (`BF16`) against `Qwen/Qwen3-4B-AWQ` (`MarlinLinearKernel` verified on all `144` linear layers in `vLLM 0.35.0`) at `c = 1, 4, 16` concurrent prompts (offline), plus `HF static` `BF16` at `B = 1, 16`:
+
+<div class="diagram-box">
+  <div class="diagram-caption">v0.3.0 NVIDIA L4 Ablation (3 repeats): AWQ-Marlin vs. BF16 in vLLM 0.35.0 (click to enlarge)</div>
+  <a href="/images/jevons-v030-awq-vs-bf16.webp" target="_blank" rel="noreferrer">
+    <img src="/images/jevons-v030-awq-vs-bf16.webp" alt="GPU-board energy per correct answer and throughput for AWQ-Marlin vs BF16 in vLLM 0.35.0 on NVIDIA L4" width="1600" height="645" loading="lazy" style="width:100%;height:auto;display:block;" />
+  </a>
+</div>
+
+* **AWQ-Marlin vs. BF16 inside `vLLM 0.35.0`:** AWQ-Marlin finished the `40` GSM8K questions **`2.58x-2.93x` faster** at the same `72 W` board limit (`71.7-72.0 W` for both), cutting GPU-board energy per correct answer by **`58.8%` at `c=1`** (`732.84 -> 301.77 J`), **`61.5%` at `c=4`** (`210.03 -> 80.87 J`), and **`62.9%` at `c=16`** (`79.57 -> 29.52 J`; spread under `0.3` points across `3` repeats; raw gross energy fell `61.2%-66.0%`). With both at the `72 W` limit, above-idle (`-59.0%` to `-63.2%`) and gross savings coincide.
+* **Accuracy (`n = 40`):** AWQ answered `33/40` correctly vs. `35-36/40` for BF16, a gap that `40` questions are too few to confirm or rule out (decoding was deterministic, so accuracy is a single `40`-question sample).
+* **Engine stack (`BF16` only):** On the same L4 and questions, `BF16` under `vLLM` used **`35.1%` less** GPU-board energy per correct answer than Hugging Face `generate` at batch `1` (`1,128.54 -> 732.84 J`) and **`53.7%` less** at `16` concurrent prompts (`171.83 -> 79.57 J`; `HF` measured `41.4%` padding waste).
+* **Relation to `v0.2`:** `v0.2` found that `bitsandbytes NF4` under Hugging Face static batching used more GPU-board energy than `BF16` at batch `>= 2`, consistent with Poddar et al. (NAACL 2025). `v0.3.0` found the opposite for an AWQ checkpoint with the Marlin kernel under `vLLM` (consistent with Frantar et al., MARLIN, PPoPP 2025 for the speedup mechanism and Basta 2026 for energy tracking runtime vs. FP32 in HF). Quantizer, kernel, and engine all changed, and `bitsandbytes` could not be run inside `vLLM 0.35.0`, so this does not show which change mattered.
+
+---
+
 ## So What? (Break-Even Demand Sensitivity)
 
 Measuring the GPU only tells us the energy cost per answer. As a sensitivity check (inspired by Jevons Paradox, where efficiency gains can be offset by higher usage), the break-even identity `m* = 1 / r_e` reports how much demand growth would cancel the `batch=1` saving:
 
 * **Compute-only view (`-42.8%`):** Usage would have to grow **`+74.7%` (`1.75x`)** before all savings disappear (`eps* = 0.8047` at a 50% price cut).
-* **Gross GPU view (`-5.7%`):** Just **`+6.1%` extra usage (`1.06x`, `eps* = 0.085` at a 50% price cut)** wipes out the entire win, and at every batch size `B >= 2` in our sweep, `bitsandbytes NF4` starts behind from prompt #1.
+* **Gross GPU view (`-5.7%`):** Just **`+6.1%` extra usage (`1.06x`, `eps* = 0.085` at a 50% price cut)** wipes out the entire win, and at every batch size `B >= 2` in our `v0.2` sweep, `bitsandbytes NF4` starts behind from prompt #1.
 
-*(Boundary note: Results are for `bitsandbytes NF4` through Hugging Face `generate` with static batching on one 72 W NVIDIA `L4` (Phase 1: `B=1` across `5` pairs, `60` unique items x `10` blocks; `v0.2.0`: single-pass sweep `B=1..16`; NVML GPU-board energy only, excluding CPU, host RAM, storage, and cooling). Fused or non-bitsandbytes 4-bit methods (`GPTQ`, `AWQ`, `llama.cpp`) have been reported to save energy (Basta 2026; Laskowski et al. 2026), and continuous batching removes the straggler waste seen at `B=16` (Orca, OSDI 2022). The break-even demand multiplier `m* = 1 / r_e` is an algebraic sensitivity identity, not an empirical measurement of market-wide AI demand.)*
+*(Boundary note: GPU-board energy from NVML on one NVIDIA L4 (72 W limit), Qwen3-4B, 40 GSM8K questions, greedy decoding, vLLM 0.35.0; steady-state generation only (CPU, host RAM, storage, and cooling excluded). AWQ uses Qwen's published AWQ checkpoint, not on-the-fly quantization. bitsandbytes could not be loaded in vLLM 0.35.0, so kernel and engine effects are not separated. Idle baseline (~18 W in v0.3) is measured differently from v0.2 (~34.8 W); above-idle numbers are not comparable across versions. The break-even demand multiplier `m* = 1 / r_e` is an algebraic sensitivity identity, not an empirical measurement of market-wide AI demand.)*

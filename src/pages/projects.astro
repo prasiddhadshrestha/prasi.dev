@@ -29,7 +29,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="jct">
         <span class="proj-name">jevons-compute-telemetry</span>
-        <span class="proj-track">Hardware &amp; Econ · v0.2.0</span>
+        <span class="proj-track">Hardware &amp; Econ · v0.3.0</span>
         <span class="proj-note">Counted above idle, bitsandbytes NF4 quantization used 43% less energy. Counted on the whole GPU board, idle included, it used 5.7% less, because it ran 29% longer.</span>
         <span class="proj-action">Inspect</span>
       </button>
@@ -113,7 +113,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="jct" data-panel="jct">
       <div class="work-header">
         <div>
-          <span class="tag">Evaluation Research · Hardware &amp; Econ · v0.2.0</span>
+          <span class="tag">Evaluation Research · Hardware &amp; Econ · v0.3.0</span>
           <h2>jevons-compute-telemetry</h2>
         </div>
         <div class="cta-row">
@@ -124,7 +124,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <div class="work-layers">
         <div class="layer-row">
           <span class="layer-label">Question</span>
-          <span>Does shrinking an AI model from 16-bit to 4-bit actually save gross GPU energy once real runtime, batching, and idle GPU power are counted?</span>
+          <span>Does shrinking an AI model from 16-bit to 4-bit actually save GPU-board energy once real runtime, batching, engine choice, and idle GPU power are counted?</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Takeaway</span>
@@ -132,19 +132,19 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Built the NVIDIA L4 power and cooldown harness, ran 600 single-prompt math evals plus the B = 1..16 sweep, and modeled the break-even chart below (17/17 pytest).</span>
+          <span>Built the NVIDIA L4 NVML telemetry harness, ran 600 single-prompt evals (v0.1), the B = 1..16 static sweep (v0.2), and the 24-cell vLLM AWQ-Marlin vs. BF16 ablation (v0.3; 21/21 pytest).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>At batch=1, 4-bit cut compute energy 42.8% yet ran 29.1% slower, leaving 5.7% gross GPU savings; batching BF16 to B=16 cut gross energy 89.5% (2.06x less than NF4).</span>
+          <span>In v0.1-v0.2 (HF static), bitsandbytes NF4 saved 5.7% GPU-board energy at B=1 and used more energy than BF16 above B=1. In v0.3 (vLLM 0.35.0), AWQ-Marlin cut GPU-board energy per correct GSM8K answer by 58.8%-62.9% vs. BF16 (2.6-2.9x faster at 72 W; 33/40 vs. 35-36/40, unresolved at n=40).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>NVML GPU-board energy only (excludes CPU, RAM, cooling). Single-pass static batching (n=1 block per cell, no CIs; B=16 ran 32 items vs. 40 at B=1..8). Demand curve is a sensitivity model.</span>
+          <span>GPU-board energy from NVML on one L4 (72 W limit), steady-state generation only (CPU, RAM, cooling excluded). bitsandbytes could not be loaded in vLLM 0.35.0, so kernel and engine effects are not separated. v0.3 (~18 W idle) and v0.2 (~34.8 W idle) above-idle numbers are not comparable across versions.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Prior work</span>
-          <span>Poddar et al. (NAACL 2025) already reported that bitsandbytes 4-bit is slower and uses more total energy at a fixed batch size, and ML.ENERGY (Chung et al., NeurIPS 2025) shows batching is the bigger lever. What this run adds is the accounting: 42.8% saved above idle vs. 5.7% of total GPU-board energy.</span>
+          <span>Consistent with Poddar et al. (NAACL 2025) for v0.2 bnb NF4, Frantar et al. (MARLIN, PPoPP 2025) for the v0.3 speedup mechanism, ML.ENERGY (Chung et al., NeurIPS 2025) for batching, and Basta (2026) for energy tracking runtime (vs. FP32, in HF). To our knowledge, no published AWQ-vs.-BF16 energy-per-correct-answer measurement with an idle split under vLLM on an L4.</span>
         </div>
       </div>
       <JevonsLab />
