@@ -9,6 +9,7 @@
 - Case Studies / Field Notes: https://prasi.dev/notes
 - Research & Failure Logs: https://prasi.dev/research
 - About & Background: https://prasi.dev/about
+- Archive & Changelog: https://prasi.dev/archive
 - RSS: https://prasi.dev/rss.xml
 - Sitemap: https://prasi.dev/sitemap-index.xml
 

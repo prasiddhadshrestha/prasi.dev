@@ -1,0 +1,98 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Archive & Changelog | prasi.dev"
+  description="Version history of prasi.dev eras, retired framings, and public claim corrections."
+  active="archive"
+>
+  <section class="section">
+    <p class="kicker">Site History &amp; Public Corrections</p>
+    <h1>Archive</h1>
+    <p class="lead">
+      A running record of how this site and its public claims evolved. When a measurement boundary tightens, a framing turns out to be too broad, or a follow-up run supersedes an earlier version, the change is logged here instead of quietly rewritten.
+    </p>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <p class="kicker">Site &amp; Research Eras</p>
+    <div class="work-layers">
+      <div class="layer-row">
+        <span class="layer-label">v2.1 · 2026-12-17</span>
+        <span>
+          Added <code>jevons-compute-telemetry v0.3.0</code> (24-cell NVIDIA L4 ablation comparing AWQ-Marlin vs. BF16 in <code>vLLM 0.35.0</code> and Hugging Face static batching, 3 timing/energy repeats) across <a class="inline-link" href="/projects#jct">/projects</a> and <a class="inline-link" href="/notes/jevons-wall-plug-gap">Field Note 04</a> (<code>448f28c</code>).
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">v2.0 · 2026-12-15</span>
+        <span>
+          Reframed <a class="inline-link" href="/projects">/projects</a> around one unifying Evaluation Research line (<em>"Does the number you optimize measure what you care about?"</em>), moving <code>tailbench</code> into Evaluation Research alongside <code>rlhf</code> and <code>jevons</code>, moving <code>sieve</code> to Applied Systems, and adding <code>Prior work</code> citations to each panel (<code>42f2c6e</code>).
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">v1.5 · 2026-12-15</span>
+        <span>
+          Full claim-to-data audit and literature placement pass across all six projects and field notes: aligned every public number with committed JSON/parquet outputs, added explicit scope disclosures, and cited closest published work (<code>305f2a5</code> through <code>bdc24ca</code>).
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">v1.2 · 2026-12-14</span>
+        <span>
+          Rebuilt <a class="inline-link" href="/research">/research</a> as an open Lab Ledger tracking preregistered failure nodes and next tests, added interactive dark-mode charts, and added the F-1-safe <a class="inline-link" href="/about#connect">/about#connect</a> section (<code>3fb9d50</code>, <code>83765ab</code>).
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">v1.0 · 2026-12</span>
+        <span>
+          Initial static Astro launch of <code>prasi.dev</code> with six project workbenches, four field notes, and zero-dependency interactive explorers.
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <div class="hatch"></div>
+
+  <section class="section">
+    <p class="kicker">Retired Framings &amp; Public Corrections</p>
+    <div class="work-layers">
+      <div class="layer-row">
+        <span class="layer-label">jevons · Energy Label</span>
+        <span>
+          <strong>Retired:</strong> "wall-plug energy" and "burned more power."
+          <strong>Replaced with:</strong> "GPU-board energy (NVML)" and "used more energy (Joules) because it ran longer" (NVML excludes CPU, RAM, storage, and cooling; <code>NF4</code> drew lower average watts than <code>BF16</code>).
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">jevons · 4-Bit Scope</span>
+        <span>
+          <strong>Retired:</strong> broad "4-bit uses more energy" phrasing from <code>v0.2.0</code>.
+          <strong>Replaced with:</strong> explicit <code>bitsandbytes NF4</code> in Hugging Face static batching (<code>v0.2</code>) vs. <code>AWQ-Marlin</code> in <code>vLLM 0.35.0</code> (<code>v0.3</code>), with kernel and engine effects disclosed as unseparated across versions.
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">rlhf · Benchmark Name</span>
+        <span>
+          <strong>Retired:</strong> calling the 50-item synthetic reasoning guardrail <code>GSM8K-50</code> and describing <code>n = 1</code> blind rating as "blind readers."
+          <strong>Replaced with:</strong> <code>Reasoning-50</code> (10 hand-written + 40 templated problems), single-rater author disclosure, and reporting the initial blind pass (<code>45.5%</code> Naturalness, <code>61.9%</code> Flow) as primary.
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">tailbench · ROI &amp; Power</span>
+        <span>
+          <strong>Retired:</strong> older <code>v0.1.0</code> negative-ROI phrasing ("being more selective lost more money") and unqualified "Passes" on 2022 VaR.
+          <strong>Replaced with:</strong> current <code>v0.3.0</code> numbers (<code>+2.43%</code> to <code>+2.17%</code> Linux / <code>+3.04%</code> Windows platform-sensitive row, all CIs spanning zero) and Lopez (1998) low-power caveat at <code>251</code> days.
+        </span>
+      </div>
+      <div class="layer-row">
+        <span class="layer-label">sieve · Scope</span>
+        <span>
+          <strong>Retired:</strong> attributing boilerplate false positives to raw TF-IDF in Field Note 02.
+          <strong>Replaced with:</strong> exact benchmark breakdown (boilerplate false positives came from naive substring; TF-IDF missed 4 renamed pairs and matched 1 diagram mismatch) and explicit disclosure that matcher weights were hand-set alongside the 6-PDF suite.
+        </span>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

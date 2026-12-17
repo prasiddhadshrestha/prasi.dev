@@ -5,7 +5,7 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
-  active?: "home" | "projects" | "research" | "notes" | "about";
+  active?: "home" | "projects" | "research" | "notes" | "about" | "archive";
   ogType?: "website" | "article";
   jsonLd?: Record<string, unknown>;
 }
@@ -104,6 +104,7 @@ const structuredData = jsonLd ?? {
           <a href="/notes">Notes</a>
           <a href="/research">Research</a>
           <a href="/about">About</a>
+          <a href="/archive">Archive</a>
           <a href="/rss.xml">RSS</a>
         </div>
       </footer>
