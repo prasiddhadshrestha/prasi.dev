@@ -21,6 +21,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <p class="kicker">Site &amp; Research Eras</p>
     <div class="work-layers">
       <div class="layer-row">
+        <span class="layer-label">v2.2 · 2026-12-18</span>
+        <span>
+          Added <code>rlhf-mode-collapse-bench v0.4.0</code> across <a class="inline-link" href="/projects#rlhf">/projects</a> and <a class="inline-link" href="/notes/rlhf-goodhart-gap">Field Note 01</a>: 2,400-essay Phase 1 comparison on <code>Qwen3-4B</code> descriptively answering the <code>v0.3.1</code> open question (local <code>MATTR-50</code> rose 0.74 to 0.87 while cross-sample cosine jumped 0.75 to 0.90), plus a single 200-step GRPO LoRA diagnostic on <code>Qwen3-1.7B-Base</code> (strict <code>pass@1</code> 0.27 to 0.48 via format compliance, <code>pass@1/format</code> flat near 0.77; <a class="inline-link" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/commit/f969506" target="_blank" rel="noreferrer"><code>f969506</code></a>, <a class="inline-link" href="https://github.com/prasiddhadshrestha/prasi.dev/commit/183f62b" target="_blank" rel="noreferrer"><code>183f62b</code></a>).
+        </span>
+      </div>
+      <div class="layer-row">
         <span class="layer-label">v2.1 · 2026-12-17</span>
         <span>
           Added <code>jevons-compute-telemetry v0.3.0</code> (24-cell NVIDIA L4 ablation comparing AWQ-Marlin vs. BF16 in <code>vLLM 0.35.0</code> and Hugging Face static batching, 3 timing/energy repeats) across <a class="inline-link" href="/projects#jct">/projects</a> and <a class="inline-link" href="/notes/jevons-gpu-board-gap">Field Note 04</a> (<a class="inline-link" href="https://github.com/prasiddhadshrestha/prasi.dev/commit/448f28c" target="_blank" rel="noreferrer"><code>448f28c</code></a>, <a class="inline-link" href="https://github.com/prasiddhadshrestha/prasi.dev/commit/5731a28" target="_blank" rel="noreferrer"><code>5731a28</code></a>).
