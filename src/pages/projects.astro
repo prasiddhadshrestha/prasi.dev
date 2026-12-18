@@ -96,15 +96,36 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>Context steering cut clichés 75.6% on Qwen3-8B with no clear change on our 50-item reasoning check (-1/50). Preference tuning tripped that guardrail on Qwen3-4B (-3/50, within noise) and clearly hurt Mistral-7B (-17/50).</span>
+          <span>Context steering cut clichés on Qwen3-8B with no clear Reasoning-50 loss, while preference tuning tripped the guardrail on Qwen3-4B (within noise) and degraded Mistral-7B.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
-          <span>In blind rating (30 pairs, n=1 author), initial Sentence Flow was 61.9% (13/21, FAIL) and reached 65.0% (13/20, p=0.26, not significant) only after 1 post-unblinding correction; Naturalness split 11 vs. 11 (50.0%).</span>
+          <span>Single blind rater (author, 30 pairs). Initial Sentence Flow was 61.9% (FAIL) and reached 65.0% (p=0.26, not significant) only after 1 post-unblinding correction.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Prior work</span>
           <span>A small-scale replication on distilled Qwen3 models. That post-training narrows style and diversity is established (Kirk et al., ICLR 2024; Reinhart et al., PNAS 2025), and Antislop (Paech et al., 2025) shows banning surface phrases hits limits.</span>
+        </div>
+      </div>
+      <div class="measured-strip">
+        <div class="measured-hero">
+          <span class="measured-kicker">Proxy vs. Human (Qwen3-8B)</span>
+          <span class="measured-stat">-75.6% / 50.0%</span>
+          <span class="measured-scope">cliché cut vs. blind Naturalness · 30 pairs · n=1 author</span>
+        </div>
+        <div class="measured-ladder">
+          <div class="measured-row">
+            <span class="measured-label">Matched Baseline (8B)</span>
+            <span class="measured-val">10.75 clichés/1k · 47/50 Reasoning-50</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">KV Steering (8B)</span>
+            <span class="measured-val">2.63 clichés/1k · 10 vs. 12 first pass (tie post-fix)</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">DPO-286 (4B / Mistral-7B)</span>
+            <span class="measured-val">-46.7% clichés · -3/50 (noise) / -17/50</span>
+          </div>
         </div>
       </div>
       <RlhfChart />
@@ -132,11 +153,11 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">My Role</span>
-          <span>Built the NVIDIA L4 NVML telemetry harness, ran 600 single-prompt evals (v0.1), the B = 1..16 static sweep (v0.2), and the 24-cell vLLM AWQ-Marlin vs. BF16 ablation (v0.3; 21/21 pytest).</span>
+          <span>Built the NVIDIA L4 NVML telemetry harness and ran the v0.1 single-prompt evals, v0.2 static batch sweep, and v0.3 24-cell vLLM AWQ-Marlin vs. BF16 ablation (21/21 pytest).</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Evidence</span>
-          <span>In v0.1-v0.2 (HF static), bitsandbytes NF4 saved 5.7% GPU-board energy at B=1 and used more energy than BF16 above B=1. In v0.3 (vLLM 0.35.0), AWQ-Marlin cut GPU-board energy per correct GSM8K answer by 58.8%-62.9% vs. BF16 (2.6-2.9x faster at 72 W; 33/40 vs. 35-36/40, unresolved at n=40).</span>
+          <span>In HF static batching (v0.1-v0.2), bitsandbytes NF4 saved 5.7% GPU-board energy at B=1 and used more energy than BF16 above B=1; in vLLM 0.35.0 (v0.3), AWQ-Marlin ran faster at the same 72 W limit and cut GPU-board energy per correct answer.</span>
         </div>
         <div class="layer-row">
           <span class="layer-label">Boundary</span>
@@ -144,7 +165,28 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         </div>
         <div class="layer-row">
           <span class="layer-label">Prior work</span>
-          <span>Consistent with Poddar et al. (NAACL 2025) for v0.2 bnb NF4, Frantar et al. (MARLIN, PPoPP 2025) for the v0.3 speedup mechanism, ML.ENERGY (Chung et al., NeurIPS 2025) for batching, and Basta (2026) for energy tracking runtime (vs. FP32, in HF). To our knowledge, no published AWQ-vs.-BF16 energy-per-correct-answer measurement with an idle split under vLLM on an L4.</span>
+          <span>Consistent with Poddar et al. (NAACL 2025) for v0.2 bnb NF4, Frantar et al. (MARLIN, PPoPP 2025) for the v0.3 speedup mechanism, ML.ENERGY (Chung et al., NeurIPS 2025) for batching, and Basta (2026) for energy tracking runtime (vs. FP32, in HF).</span>
+        </div>
+      </div>
+      <div class="measured-strip">
+        <div class="measured-hero">
+          <span class="measured-kicker">v0.3.0 vLLM AWQ-Marlin vs. BF16</span>
+          <span class="measured-stat">-58.8% to -62.9%</span>
+          <span class="measured-scope">GPU-board J/correct · 2.6-2.9x faster at 72 W · L4 · 3 repeats</span>
+        </div>
+        <div class="measured-ladder">
+          <div class="measured-row">
+            <span class="measured-label">HF static BF16 (B=1)</span>
+            <span class="measured-val">1,128.5 J/ok · 36/40</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">vLLM BF16 (c=16)</span>
+            <span class="measured-val">79.6 J/ok · 36/40</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">vLLM AWQ-Marlin (c=16)</span>
+            <span class="measured-val">29.5 J/ok · 33/40 (unresolved at n=40)</span>
+          </div>
         </div>
       </div>
       <JevonsLab />
@@ -238,6 +280,27 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         <div class="layer-row">
           <span class="layer-label">Prior work</span>
           <span>A reproduction of known methods, not a new result: Dixon &amp; Coles (1997) for the goal model, Kupiec (1995) and Lopez (1998) for VaR backtests and their low power. Hubáček et al. (2019) only profited after decorrelating their model from bookmaker odds, which this model does not do.</span>
+        </div>
+      </div>
+      <div class="measured-strip">
+        <div class="measured-hero">
+          <span class="measured-kicker">4-Season Calibration Gap</span>
+          <span class="measured-stat">0.018 Brier</span>
+          <span class="measured-scope">Pinnacle vs. Dixon-Coles · 1,520 matches · 4-ETF VaR</span>
+        </div>
+        <div class="measured-ladder">
+          <div class="measured-row">
+            <span class="measured-label">2024-25 Flat ROI (5% edge)</span>
+            <span class="measured-val">+2.43% [-16.4%, +24.1%] (spans zero)</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">2022 Normal 99% VaR</span>
+            <span class="measured-val">15 / 251 breaks (rejected)</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">2022 EWMA-t 99% VaR</span>
+            <span class="measured-val">3 / 251 breaks (low power at 251d)</span>
+          </div>
         </div>
       </div>
       <TailbenchLab />

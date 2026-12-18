@@ -36,7 +36,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <div class="hatch"></div>
 
   <section class="section">
-    <p class="kicker">Featured Investigation · Goodhart's Law in Style Evals</p>
+    <p class="kicker">01 · Featured Investigation · Goodhart's Law in Style Evals</p>
     <a class="featured-box" href="/notes/rlhf-goodhart-gap">
       <div class="featured-top">
         <span class="tag">rlhf-mode-collapse-bench · v0.3.1 · Qwen3-8B</span>
@@ -52,13 +52,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <div class="hatch"></div>
 
   <section class="section">
-    <p class="kicker">Primary Research &amp; Evaluation</p>
+    <p class="kicker">02 · Evaluation Research</p>
     <div class="grid-3">
       <a class="card" href="/projects#rlhf">
         <div>
           <span class="tag">LLM Eval · v0.3.1</span>
           <h3>rlhf-mode-collapse-bench</h3>
           <p>Tests whether decoding, KV steering, In-Place-TTT, and DPO-286 recover natural cadence without failing blind human evaluation.</p>
+          <div class="card-metric">-75.6% clichés · 11 vs. 11 Naturalness (n=1)</div>
         </div>
         <span class="meta">Inspect Case Study -&gt;</span>
       </a>
@@ -68,15 +69,17 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="tag">Hardware &amp; Econ · v0.3.0</span>
           <h3>jevons-compute-telemetry</h3>
           <p>Measures GPU-board energy (NVML) per correct answer on an L4 across bitsandbytes NF4 in HF and AWQ-Marlin in vLLM.</p>
+          <div class="card-metric">-58.8% to -62.9% GPU-board J/ok (vLLM, L4)</div>
         </div>
         <span class="meta">Inspect Case Study -&gt;</span>
       </a>
 
-      <a class="card" href="/projects#sieve">
+      <a class="card" href="/projects#tailbench">
         <div>
-          <span class="tag">Deterministic Infra · v0.1.0</span>
-          <h3>sieve</h3>
-          <p>Offline 5-stage STEM PDF pipeline catching variable renames and diagram mismatches without calling a Vision LLM.</p>
+          <span class="tag">Uncertainty &amp; Risk · v0.3.0</span>
+          <h3>tailbench</h3>
+          <p>Stress-tests walk-forward football odds calibration and 99% VaR models on an equal-weight stock, bond, and gold ETF portfolio.</p>
+          <div class="card-metric">0.018 Brier gap vs. Pinnacle · 1,520 matches</div>
         </div>
         <span class="meta">Inspect Case Study -&gt;</span>
       </a>
@@ -86,13 +89,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <div class="hatch"></div>
 
   <section class="section">
-    <p class="kicker">Other Engineering &amp; Applied Systems</p>
-    <div class="grid-2">
-      <a class="card" href="/projects#tailbench">
+    <p class="kicker">03 · Applied Systems</p>
+    <div class="grid-3">
+      <a class="card" href="/projects#sieve">
         <div>
-          <span class="tag">Uncertainty &amp; Risk · v0.3.0</span>
-          <h3>tailbench</h3>
-          <p>Stress-tests walk-forward football odds calibration and 99% VaR models on an equal-weight stock, bond, and gold ETF portfolio.</p>
+          <span class="tag">Deterministic Infra · v0.1.0</span>
+          <h3>sieve</h3>
+          <p>Offline 5-stage STEM PDF pipeline catching variable renames and diagram mismatches without calling a Vision LLM.</p>
         </div>
         <span class="meta">View Work -&gt;</span>
       </a>
@@ -101,7 +104,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <div>
           <span class="tag">Accessibility &amp; Audio · NASA Space Apps</span>
           <h3>spadio</h3>
-          <p>Client-side Web Audio engine mapping NASA Earth imagery into interactive browser soundscapes and spoken narration.</p>
+          <p>Client-side Web Audio engine mapping bundled NASA Earth imagery into interactive browser soundscapes and spoken narration.</p>
+        </div>
+        <span class="meta">View Work -&gt;</span>
+      </a>
+
+      <a class="card" href="/projects#videogen">
+        <div>
+          <span class="tag">Video Diffusion · Wan 2.1 LoRA</span>
+          <h3>video-gen-lab</h3>
+          <p>Heading-aware caption ablation turning a backwards-driving Porsche forward on the same seed without changing training frames.</p>
         </div>
         <span class="meta">View Work -&gt;</span>
       </a>
