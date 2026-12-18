@@ -22,7 +22,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <div class="proj-group-label">Evaluation Research</div>
       <button type="button" class="proj-row active" role="tab" aria-selected="true" data-target="rlhf">
         <span class="proj-name">rlhf-mode-collapse-bench</span>
-        <span class="proj-track">LLM Eval · v0.3.1</span>
+        <span class="proj-track">LLM Eval · v0.4.0</span>
         <span class="proj-note">A cliché counter said prompt steering cut AI clichés 75.6%. One blind reader (me, 30 pairs) saw no gain in Naturalness: 10 vs. 12 on the first pass, a tie after one correction.</span>
         <span class="proj-action">Inspect</span>
       </button>
@@ -73,7 +73,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
     <article class="work-item" id="rlhf" data-panel="rlhf">
       <div class="work-header">
         <div>
-          <span class="tag">Evaluation Research · LLM Evaluation · v0.3.1</span>
+          <span class="tag">Evaluation Research · LLM Evaluation · v0.4.0</span>
           <h2>rlhf-mode-collapse-bench</h2>
         </div>
         <div class="cta-row">
@@ -125,6 +125,14 @@ import TailbenchLab from "../components/TailbenchLab.astro";
           <div class="measured-row">
             <span class="measured-label">DPO-286 (4B / Mistral-7B)</span>
             <span class="measured-val">-46.7% clichés · -3/50 (noise) / -17/50</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">v0.4.0 Local vs. Corpus (4B, 2,400 essays)</span>
+            <span class="measured-val">MATTR 0.74 -&gt; 0.87 · Cos 0.75 -&gt; 0.90 · OpenH 2.57 -&gt; 0.32</span>
+          </div>
+          <div class="measured-row">
+            <span class="measured-label">v0.4.0 GRPO Diagnostic (1.7B, 200 steps)</span>
+            <span class="measured-val">pass@1 0.27 -&gt; 0.48 via format (35% -&gt; 63%) · pass@1/fmt ~0.77</span>
           </div>
         </div>
       </div>

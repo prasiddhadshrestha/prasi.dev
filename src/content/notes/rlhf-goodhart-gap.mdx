@@ -3,7 +3,7 @@ title: "When AI Counters Say '75.6% Fewer Cliches,' Why Did a Blind Rater Still 
 date: "2026-12-05"
 tag: "Field Note 01 · Goodhart's Law"
 summary: "Context steering cut AI cliches 75.6%, yet in a 30-pair single-rater blind test (author), Naturalness still split 11 vs. 11. Here is what the counters missed."
-repo: "rlhf-mode-collapse-bench v0.3.1"
+repo: "rlhf-mode-collapse-bench v0.4.0"
 repoUrl: "https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench"
 readTime: "4 min read"
 question: "Can we recover natural prose cadence in post-trained models without tripping our 50-item reasoning guardrail (Reasoning-50)?"
@@ -47,7 +47,7 @@ Instead of mutating weights, we placed carefully chosen high-burstiness human pr
 
 On `Qwen3-8B`, `kv_high_burstiness` cut clichés by **75.6%** (`2.63` vs. `10.75` per 1k words) and lifted sentence burstiness (`0.325` vs. `0.222`) while keeping `Reasoning-50` within one question (`46/50` vs. `47/50`).
 
-*(Audit note: To prove the writing examples mattered and not just extra prompt length, we tested a length-matched scrambled placebo prompt of `344` vs. `348` tokens across `30` prompts x `3` runs. Real examples still beat the placebo by `-2.12` clichés per 1k words and `+0.034` burstiness, with 95% error bars clear of zero.)*
+*(Audit note: To check whether the writing examples mattered and not just extra prompt length, we tested a length-matched scrambled placebo prompt of `344` vs. `348` tokens across `30` prompts x `3` runs. Real examples still beat the placebo by `-2.12` clichés per 1k words and `+0.034` burstiness, with 95% error bars clear of zero.)*
 
 <QwenSlider />
 
@@ -74,5 +74,5 @@ Even worse, extreme burstiness (`0.75` on `plos_0004`) produced choppy, slogan-l
 **Goodhart's Law** states: *"When a measure becomes a target, it ceases to be a good measure."* Automated style counters moved dramatically (`-75.6%` clichés) while a single blind rater saw no Naturalness gain (`50%`, CI `31%` to `69%`). One rater and 30 pairs cannot prove a universal rule, but that gap is a clear warning.
 
 * **What changes for builders:** Treat automated style counters as a fast filter, not the finish line. Before trusting a prompt or weight tweak, pair proxy counters with a task-relevant capability guardrail and a multi-rater blind human check.
-* **Related work:** Post-training narrowing diversity and shifting style away from human prose is established (Kirk et al., ICLR 2024; Reinhart et al., PNAS 2025), and Antislop (Paech et al., 2025) documents phrase-banning limits and DPO lexical-diversity loss; this run is a small-scale replication on distilled `Qwen3` models that also flags why local `MATTR-50` is slightly higher after post-training (`0.785` base vs. `0.794` instruct, one run) and rises further under sampling pressure (`0.823` with logit bias) while corpus-level diversity is reported to fall.
+* **Related work & `v0.4.0` follow-up:** Post-training narrowing diversity and shifting style away from human prose is established (Kirk et al., ICLR 2024; Reinhart et al., PNAS 2025), and Antislop (Paech et al., 2025) documents phrase-banning limits and DPO lexical-diversity loss. In `v0.4.0` (`Qwen3-4B`, `30` prompts x `20` samples = `2,400` essays, `160`-word common span), chat-templated distilled instruct raised local within-essay `MATTR-50` (`0.74 -> 0.87`) while cross-sample sameness jumped (`clean cosine 0.75 -> 0.90`, `Self-BLEU-4 0.11 -> 0.22`, `opening-bigram entropy 2.57 -> 0.32 nats`); `KV` steering partially recovered cross-sample diversity while `58`-token logit clamping recovered none (`120/600` samples byte-identical to default). A single `200`-step GRPO LoRA diagnostic (`Qwen3-1.7B-Base`, `seed=42`) raised strict GSM8K-40 `pass@1` (`0.27 -> 0.48`) almost entirely via `####` format compliance (`35.0% -> 63.4%`, `pass@1/format` flat at `0.76-0.78`) with no detectable diversity shift at that small scale.
 * **Where this goes next:** Shifting the evaluation target from banning surface buzzwords to measuring **intent preservation and revision rounds** across multi-turn edits.
