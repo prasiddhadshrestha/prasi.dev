@@ -12,8 +12,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </div>
         <h1>I build and stress-test AI systems, then explain what broke in plain English.</h1>
         <p class="lead">
-          Most AI demos only show what worked. I build reproducible benchmarks to catch where models inflate their own scores, waste hardware power, or fail under stress,
-          <span class="dim">and translate every failure into plain English so any founder, engineer, or teammate can act on it.</span>
+          I build benchmarks that check where AI systems inflate their own scores, waste GPU power, or break under stress, and I write up what broke.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/projects">Selected Projects</a>
@@ -42,10 +41,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <span class="tag">rlhf-mode-collapse-bench · v0.4.1 · Qwen3 1.7B-8B</span>
         <span class="meta">Read Field Note 01 -&gt;</span>
       </div>
-      <h2>An automated counter said prompt steering cut AI clichés by 75.6%. In a single-rater blind test, Naturalness still split 11 vs. 11.</h2>
-      <p>
-        Prompt steering cut AI clichés by <strong>75.6%</strong> with no clear loss on our 50-item reasoning check, yet in a <code>30</code>-pair blind check (<code>n = 1</code> author rater), Naturalness still tied at <strong>50.0%</strong> (vs. our <code>65%</code> bar).
-      </p>
+      <h2>An automated counter said prompt steering cut AI clichés by 75.6%, with no clear loss on our 50-item reasoning check. In a 30-pair blind check with one rater (me), Naturalness split 11 vs. 11 with 8 ties, short of our 65% bar.</h2>
     </a>
   </section>
 
@@ -58,8 +54,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <div>
           <span class="tag">LLM Eval · v0.4.1</span>
           <h3>rlhf-mode-collapse-bench</h3>
-          <p>Tests whether decoding, KV steering, In-Place-TTT, and DPO-286 recover natural cadence without failing blind human evaluation.</p>
-          <div class="card-metric">-75.6% clichés · 11 vs. 11 Naturalness (n=1)</div>
+          <p>Tests whether decoding settings, in-prompt examples, short test-time training, or DPO on 286 pairs bring back natural style without failing a blind human check.</p>
+          <div class="card-metric">-75.6% clichés · 11 vs. 11 with 8 ties (n=1)</div>
         </div>
         <span class="meta">Inspect Case Study -&gt;</span>
       </a>
@@ -69,7 +65,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="tag">Hardware &amp; Econ · v0.3.0</span>
           <h3>jevons-compute-telemetry</h3>
           <p>Measures GPU-board energy (NVML) per correct answer on an L4 across bitsandbytes NF4 in HF and AWQ-Marlin in vLLM.</p>
-          <div class="card-metric">-58.8% to -62.9% GPU-board J/ok (vLLM, L4)</div>
+          <div class="card-metric">58.8% to 62.9% less GPU energy per correct answer (vLLM, L4)</div>
         </div>
         <span class="meta">Inspect Case Study -&gt;</span>
       </a>
@@ -79,7 +75,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <span class="tag">Uncertainty &amp; Risk · v0.3.0</span>
           <h3>tailbench</h3>
           <p>Stress-tests walk-forward football odds calibration and 99% VaR models on an equal-weight stock, bond, and gold ETF portfolio.</p>
-          <div class="card-metric">0.018 Brier gap vs. Pinnacle · 1,520 matches</div>
+          <div class="card-metric">Our goal model's predictions trailed closing betting odds by 0.018 Brier over 1,520 matches.</div>
         </div>
         <span class="meta">Inspect Case Study -&gt;</span>
       </a>
