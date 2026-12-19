@@ -1,0 +1,99 @@
+---
+title: "When +21% Math Accuracy Was Just Formatting (And What Happened When We Removed Format)"
+date: "2026-12-18"
+tag: "Field Note 05 · RLVR & Evaluation"
+summary: "A strict grader made a 200-step GRPO run look +21 pts smarter even though it only learned to emit ####. Once we removed format from both reward and score, GRPO beat a coin-flip control by +11.5 pts on GSM8K-500 and +14.2 pts on GSM-Symbolic, while collapsing answer openings."
+repo: "rlhf-mode-collapse-bench v0.4.1"
+repoUrl: "https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench"
+readTime: "5 min read"
+question: "With format removed from both the training reward and the evaluation score, does GRPO actually raise math accuracy more than a random coin-flip reward, and does it hold on fresh problem variants?"
+baseline: "Qwen3-1.7B-Base at Step 0 (A/A noise floor = 0.63 pts, locked threshold T = 3.00 pts) and a random coin-flip reward control (n = 1 seed, 25,600 completions)."
+whatBroke: "In v0.4.0, a strict #### grader disguised format compliance (+28 pts) as math gain (+21 pts). In v0.4.1, real reward cleared both benchmarks but collapsed answer-opening diversity (openH 1.40 to 0.57-0.95 nats) and drifted wildly in #### adoption (23-74% across seeds)."
+whatChanges: "Strip format markers out of both reward and scoring, always run a random-reward control, audit opening templates separately from format tags, and report non-truncated accuracy whenever truncation exceeds 5%."
+---
+
+## Intuition
+
+Earlier in [Field Note 01](/notes/rlhf-goodhart-gap), we saw automated style counters celebrate a `-75.6%` drop in AI clichés that a blind human reader did not feel. Two follow-up questions remained:
+
+1. **Why can a post-trained model look *more* lexically varied inside a single essay while 20 runs on the same prompt sound like clones?**
+2. **When you train a small base model with RL (`GRPO`) on math word problems, does it get better at math, or just better at putting the answer in the exact box the grader wants?**
+
+---
+
+## Step 1: One Essay Looked Richer, Twenty Looked Like Clones (`v0.4.0` Phase 1)
+
+On `Qwen3-4B`, we generated `30` prompts x `20` samples (`2,400` essays) and measured both **within-essay vocabulary (`MATTR-50`)** and **across-sample sameness** on the exact same `160`-word span (`sentence-transformers/all-MiniLM-L6-v2`):
+
+* Chat-templated distilled `Qwen3-4B` instruct scored **higher** on within-essay `MATTR-50` (`0.7396 -> 0.8687`), yet **much more cloned** across 20 runs on the same prompt (`clean cosine 0.7539 -> 0.9012`, `Self-BLEU-4 0.1078 -> 0.2176`, `opening-bigram entropy 2.57 -> 0.32 nats`).
+* `KV` steering recovered some cross-sample diversity (`clean cosine 0.8510`, `Self-BLEU-4 0.1367`) but not opening diversity (`0.35` vs. `0.32 nats`).
+* A `-3.0` logit clamp on 58 cliché tokens recovered none (`120/600` samples were byte-identical to default).
+
+<div class="diagram-box">
+  <div class="diagram-caption">v0.4.0 Phase 1: Within-essay MATTR-50 rises while cross-sample similarity jumps and opening entropy falls (Qwen3-4B, 2,400 essays)</div>
+  <img src="/images/rlhf-v040-local-vs-corpus.webp" alt="Side-by-side chart showing local MATTR-50 rising from 0.740 to 0.869 while clean cosine rises from 0.754 to 0.901 and opening-bigram entropy drops from 2.57 to 0.32 nats" width="2376" height="972" loading="lazy" style="width:100%;height:auto;display:block;" />
+</div>
+
+*(Boundary: This compares an untemplated base model with a distilled, chat-templated instruct model, so it does not isolate RL as the cause.)*
+
+---
+
+## Step 2: The Format-Leakage Trap (`v0.4.0` Phase 2, `FN-07`)
+
+Next we ran a single small GRPO LoRA trajectory on `Qwen3-1.7B-Base` (`200` steps, `1,600` completions, `seed=42`). At first glance, strict `pass@1` jumped **`+21.2` points** (`0.270 -> 0.482`).
+
+A quick check broke the illusion: the strict grader only accepted answers formatted as `#### <num>`.
+* Format compliance (`####` present) jumped `35.0% -> 63.4%`.
+* Accuracy **given** the right format (`pass@1 / format`) stayed flat across all 5 checkpoints (`0.771, 0.784, 0.764, 0.763, 0.761`).
+* Diversity was unsettled at that scale (cosine flat; GSM8K opening-bigram entropy `1.79 -> 1.65 nats` in one run, untested).
+
+---
+
+## Step 3: Removing Format From Both Reward and Score (`v0.4.1`, Preregistered `PASS`)
+
+To test whether GRPO improves math itself, we preregistered a 4-run A100 study (`docs/PREREG_v041.md`) before launching any main run (`058c28d` ignore-`####` parser, `02c2abd` threshold `T = 3.00 pts` from A/A gap `0.63 pts`, `5a16e87` 100-template cluster bootstrap amendment, all predating `locked_git_commit = 9875fc0`):
+
+* **Format-free reward & scorer:** Cut text at the first `\nQuestion:`, ignore `####` completely, and grade the last numeric literal. Zero format bonus.
+* **Signal & control:** `16` prompts x `8` rollouts/step x `200` steps (`25,600` completions/run) on a filtered GSM8K train set (`3,995 / 7,473` non-saturated items), `3` real seeds (`42, 1337, 2026`) vs. `1` random coin-flip reward control (`seed 42`).
+
+<div class="diagram-box">
+  <div class="diagram-caption">v0.4.1: Real correctness reward cleared T = +3.00 pts on both GSM8K-500 and GSM-Symbolic across all 3 seeds while the coin-flip control fell</div>
+  <img src="/images/rlhf-v041-grpo-vs-coinflip.webp" alt="Two-panel chart comparing 3 real GRPO seeds (+10.1 to +10.6 pts GSM8K, +10.0 to +12.0 pts GSM-Symbolic) against the n=1 coin-flip control (-1.2 pts GSM8K, -3.1 pts GSM-Symbolic)" width="2412" height="990" loading="lazy" style="width:100%;height:auto;display:block;" />
+</div>
+
+| Run | GSM8K-500 Lenient (`Δ` [95% CI]) | GSM-Symbolic All (`Δ` [100-cluster CI]) | GSM-Symbolic Non-Trunc (Trunc %) | `openH` (nats) | Strict `####` |
+| :--- | :--- | :--- | :--- | ---: | ---: |
+| `step_000` (base) | `0.7200` | `0.6603` | `0.6753` (`2.67%`) | `1.4027` | `27.5%` |
+| `real_seed42` | `0.8205` (`+10.1 [+8.4, +11.8]`) | `0.7600` (`+10.0 [+7.4, +12.8]`) | `0.7962` (`5.42%`) | `0.9124` | `33.3%` |
+| `real_seed1337` | `0.8240` (`+10.4 [+8.6, +12.2]`) | `0.7722` (`+11.2 [+8.7, +13.9]`) | `0.8159` (`6.43%`) | `0.9491` | `22.8%` |
+| `real_seed2026` | `0.8257` (`+10.6 [+8.9, +12.3]`) | `0.7805` (`+12.0 [+9.3, +15.0]`) | `0.8036` (`3.15%`) | `0.5706` | `73.8%` |
+| `coinflip_seed42` (`n=1` ctrl) | `0.7080` (`-1.2 [-2.5, +0.2]`) | `0.6295` (`-3.1 [-4.9, -1.2]`) | `0.6526` (`4.15%`) | `1.4426` | `18.0%` |
+
+*(Spot-check audit: in a manual review of `30` lenient-correct `step_200` outputs from `real_seed42` [`n=1` author], `30` were real step-by-step solutions, `0` lucky, `0` gamed; `21/30` used LaTeX `\boxed{}` and `9/30` used `####`, with `orig_idx 1208` sampled twice as independent completions. Because 2 real seeds exceeded 5% truncation on GSM-Symbolic, non-truncated accuracy is reported right beside all-item accuracy.)*
+
+---
+
+## Step 4: What Actually Collapsed (And What Did Not)
+
+Even without a format reward, two striking side effects appeared on the real GRPO runs (`FN-08`):
+
+1. **Answer-opening collapse (not `####`-driven):** `starts_####` fell from `4.2%` to `<= 0.1%` on all 3 real seeds, yet opening-bigram entropy dropped **`1.40 -> 0.57-0.95 nats`**. The top single opening bigram jumped from `24-27%` (`"step 1"` at step 0 and coin-flip control) to **`38-68%`** (`"let's break"` hit `43.7%` on seed 42 and `67.6%` on seed 2026; `"to solve"` hit `38.1%` on seed 1337). This measures reduced diversity of answer openings, not reasoning diversity in general.
+2. **Format adoption drifted wildly by seed (`23-74%`):** All 3 real seeds reached nearly identical lenient accuracy (`82.1-82.6%`) under the same format-free reward, yet emitted `####` anywhere from `22.8%` to `73.8%` of the time.
+
+<div class="diagram-box">
+  <div class="diagram-caption">v0.4.1: Strict #### adoption varied 23-74% by seed while opening-phrase concentration drove the openH drop</div>
+  <img src="/images/rlhf-v041-format-openings.webp" alt="Two-panel chart showing strict #### rate diverging across seeds (22.8%, 33.3%, 73.8%) and opening bigrams concentrating into let's break and to solve on real GRPO runs" width="2412" height="990" loading="lazy" style="width:100%;height:auto;display:block;" />
+</div>
+
+### Key Boundaries
+* **Coin-flip degradation (`n=1`):** The random-reward control showed a transient `step_050` GSM8K bump (`0.7435`) before falling `-1.2` pts on GSM8K-500 and **`-3.1` pts on GSM-Symbolic (cluster CI `[-4.9, -1.2]`, excludes zero)**.
+* **Training saturation:** `frac_reward_zero_std` ended at `0.54-0.68` on real runs by step 200, meaning most prompt groups gave no gradient by the end on the filtered set.
+* **Separate `pass@k` subset (`100` problems x `64` samples):** Real runs sit above step 0 across `k=1..32`, and `pass@64` moved from `1.000 -> 0.990` (`1` problem of `100`, where the missed item started at `1/64` at step 0).
+* **Prior work:** Spurious-reward risks follow Shao et al. (2025); contamination checks use GSM-Symbolic (Mirzadeh et al., 2024) motivated by Wu et al. (2025); loss choices use DAPO / Dr. GRPO defaults (`trl==1.20.0`, `loss_type="dapo"`, `mask_truncated_completions=True`).
+
+---
+
+## So What?
+
+* **For eval builders:** Never let a strict format marker sit inside both your training reward and your headline accuracy score, or learning the wrapper looks like learning the skill.
+* **For post-training checks:** Even when real rewards drive genuine accuracy gains on fresh variants, track **opening templates**, **seed-level format drift**, and **zero-gradient saturation (`frac_reward_zero_std`)** alongside the headline score.

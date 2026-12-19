@@ -80,6 +80,19 @@ function shortBadge(tag: string, readTime: string) {
                   <circle cx="276" cy="102" r="3.5" stroke="currentColor" stroke-width="1.5" />
                 </svg>
               )}
+              {note.id === "grpo-format-and-openings" && (
+                <svg viewBox="0 0 320 180" fill="none">
+                  <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+                    <line x1="36" y1="138" x2="284" y2="138" />
+                    <line x1="36" y1="88" x2="284" y2="88" />
+                    <line x1="36" y1="38" x2="284" y2="38" />
+                  </g>
+                  <path d="M36 122 L100 66 L160 56 L220 52 L284 50" stroke="currentColor" stroke-opacity="0.9" stroke-width="2" />
+                  <path d="M36 122 L100 108 L160 110 L220 126 L284 132" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.6" stroke-dasharray="4 4" />
+                  <circle cx="284" cy="50" r="3.5" fill="currentColor" />
+                  <circle cx="284" cy="132" r="3.5" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              )}
             </div>
             <span class="note-badge">{shortBadge(note.data.tag, note.data.readTime)}</span>
             <h2>{note.data.title}</h2>
