@@ -48,7 +48,7 @@ const groups = ORDER.map((proj) => {
               {group.items.map((note) => (
                 <li>
                   <a href={`/notes/${note.id}`}>
-                    <span class="rail-pop-part">Part {note.data.part}</span>
+                    <span class="rail-pop-part">Exp {note.data.part}</span>
                     <span class="rail-pop-name">{note.data.title}</span>
                   </a>
                 </li>
@@ -159,7 +159,7 @@ const groups = ORDER.map((proj) => {
                     </svg>
                   )}
                 </div>
-                <span class="note-badge">Part {note.data.part} · {note.data.readTime}</span>
+                <span class="note-badge">Exp {note.data.part} · {note.data.readTime}</span>
                 <h2>{note.data.title}</h2>
                 <p>{note.data.summary}</p>
               </a>
