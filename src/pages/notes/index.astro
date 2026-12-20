@@ -13,7 +13,7 @@ const allNotes = await getCollection("notes");
 const groups = ORDER.map((proj) => {
   const items = allNotes
     .filter((n) => n.data.project === proj)
-    .sort((a, b) => a.data.part - b.data.part || a.data.date.localeCompare(b.data.date));
+    .sort((a, b) => b.data.part - a.data.part || b.data.date.localeCompare(a.data.date));
   return {
     project: proj,
     slug: items[0]?.data.projectSlug ?? proj,
@@ -45,7 +45,7 @@ const groups = ORDER.map((proj) => {
               </span>
             </div>
             <ul class="rail-pop-list">
-              {[...group.items].reverse().map((note) => (
+              {group.items.map((note) => (
                 <li>
                   <a href={`/notes/${note.id}`}>
                     <span class="rail-pop-part">Part {note.data.part}</span>
@@ -75,10 +75,13 @@ const groups = ORDER.map((proj) => {
       groups.map((group) => (
         <div class="notes-group" id={`group-${group.slug}`} data-group-slug={group.slug}>
           <div class="notes-group-head">
-            <a class="notes-group-title" href={`/projects#${group.slug}`}>{group.project}</a>
-            <span class="notes-group-count">
-              {group.items.length} {group.items.length === 1 ? "note" : "notes"}
-            </span>
+            <a class="notes-group-title" href={`/projects#${group.slug}`}>
+              <span class="notes-group-dot" aria-hidden="true"></span>
+              <span>{group.project}</span>
+            </a>
+            <a class="notes-group-count" href={`/projects#${group.slug}`}>
+              {group.items.length} {group.items.length === 1 ? "note" : "notes"} -&gt;
+            </a>
           </div>
           <div class="notes-grid">
             {group.items.map((note) => (
@@ -366,18 +369,31 @@ const groups = ORDER.map((proj) => {
 
   .notes-group-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    padding-bottom: 0.65rem;
-    margin-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.35rem;
+    border-bottom: 1px solid var(--border-strong);
   }
 
   .notes-group-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
     font-weight: 600;
-    font-size: 1rem;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
     color: var(--text);
     text-decoration: none;
+    transition: color 0.14s ease;
+  }
+
+  .notes-group-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    flex-shrink: 0;
   }
 
   .notes-group-title:hover {
@@ -385,7 +401,18 @@ const groups = ORDER.map((proj) => {
   }
 
   .notes-group-count {
-    font-size: 0.85rem;
+    font-family: var(--mono);
+    font-size: 0.76rem;
     color: var(--muted);
+    text-decoration: none;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .notes-group-count:hover {
+    border-color: var(--accent);
+    color: var(--text);
   }
 </style>
