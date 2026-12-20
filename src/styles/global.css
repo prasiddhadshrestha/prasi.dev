@@ -11,6 +11,7 @@
   --border-strong: rgba(250, 250, 250, 0.22);
   --hatch: rgba(250, 250, 250, 0.06);
   --accent: #f6543e;
+  --accent-text: #f6543e;
   --accent-tint: rgba(246, 84, 62, 0.16);
   --sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "Fragment Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -28,6 +29,7 @@
   --border-subtle: rgba(10, 10, 10, 0.06);
   --border-strong: rgba(10, 10, 10, 0.26);
   --hatch: rgba(10, 10, 10, 0.06);
+  --accent-text: #c2361f;
 }
 
 *,
@@ -140,17 +142,11 @@ a {
 }
 
 .kicker {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 500;
   color: var(--muted);
   margin: 0 0 1.25rem 0;
-}
-
-.kicker::before {
-  content: "| ";
-  color: var(--accent);
 }
 
 h1 {
@@ -249,11 +245,10 @@ h2 {
 }
 
 .tag {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--accent-text);
 }
 
 .meta {
@@ -319,12 +314,11 @@ h2 {
 }
 
 .layer-label {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--muted);
-  text-transform: uppercase;
-  padding-top: 0.22rem;
+  padding-top: 0.15rem;
 }
 
 .prose {
@@ -395,11 +389,10 @@ h2 {
 }
 
 .diagram-caption {
-  font-family: var(--mono);
-  font-size: 0.72rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   margin-bottom: 0.75rem;
 }
 
@@ -426,7 +419,7 @@ h2 {
   font-family: var(--mono);
   font-size: 9.5px;
   font-weight: 600;
-  fill: var(--accent);
+  fill: var(--accent-text);
 }
 
 .plot-host {
@@ -713,10 +706,9 @@ h2 {
 .proj-group-label {
   background: var(--bg);
   padding: 0.45rem 0.9rem;
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -754,9 +746,9 @@ h2 {
 }
 
 .proj-track {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  color: var(--accent-text);
 }
 
 .proj-note {
@@ -906,10 +898,9 @@ h2 {
 }
 
 .measured-kicker {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 500;
   color: var(--muted);
 }
 
