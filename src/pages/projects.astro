@@ -12,7 +12,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
   active="projects"
 >
   <section class="section">
-    <p class="kicker">Project Directory &amp; Workbench</p>
+    <p class="kicker">Projects</p>
     <h1>Projects</h1>
     <p class="lead">
       My three evaluation projects ask one question: does the number you optimize measure what you care about? Each is a small replication or audit (one GPU, one betting season, one human rater), and each panel cites the published work it lines up with. What they add is the measurement: in each one, the easy metric and the measure that matters came apart. Applied engineering projects follow.
@@ -23,22 +23,22 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <button type="button" class="proj-row active" role="tab" aria-selected="true" data-target="rlhf">
         <span class="proj-name">rlhf-mode-collapse-bench</span>
         <span class="proj-track">LLM Eval · v0.4.1</span>
-        <span class="proj-note">A cliché counter said prompt steering cut AI clichés 75.6%. One blind reader (me, 30 pairs) saw no gain in Naturalness: 10 vs. 12 on the first pass, a tie after one correction.</span>
-        <span class="proj-action">Inspect</span>
+        <span class="proj-note">A cliché counter said prompt steering cut AI clichés 75.6%. One blind reader (me, 30 pairs) went 10 vs. 12 with 8 ties on the first pass (11 vs. 11 after fixing one misclick).</span>
+        <span class="proj-action">Read more</span>
       </button>
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="jct">
         <span class="proj-name">jevons-compute-telemetry</span>
         <span class="proj-track">Hardware &amp; Econ · v0.3.0</span>
         <span class="proj-note">Counted above idle, bitsandbytes NF4 quantization used 43% less energy. Counted on the whole GPU board, idle included, it used 5.7% less, because it ran 29% longer.</span>
-        <span class="proj-action">Inspect</span>
+        <span class="proj-action">Read more</span>
       </button>
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="tailbench">
         <span class="proj-name">tailbench</span>
         <span class="proj-track">Uncertainty &amp; Risk · v0.3.0</span>
         <span class="proj-note">One season of paper bets returned +2.43%, which looks like an edge. The interval around it spans zero, and closing odds were better calibrated in all four seasons.</span>
-        <span class="proj-action">Inspect</span>
+        <span class="proj-action">Read more</span>
       </button>
 
       <div class="proj-group-label">Other Engineering &amp; Applied Systems</div>
@@ -46,21 +46,21 @@ import TailbenchLab from "../components/TailbenchLab.astro";
         <span class="proj-name">sieve</span>
         <span class="proj-track">Deterministic Infra · v0.1.0</span>
         <span class="proj-note">Plain text matchers merge math problems with identical words even when their plotted graphs differ.</span>
-        <span class="proj-action">Inspect</span>
+        <span class="proj-action">Read more</span>
       </button>
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="spadio">
         <span class="proj-name">spadio</span>
         <span class="proj-track">Web Audio · NASA Space Apps</span>
         <span class="proj-note">Browser pixel-to-pitch synthesizer paired with a teammate's Three.js 3D globe.</span>
-        <span class="proj-action">Inspect</span>
+        <span class="proj-action">Read more</span>
       </button>
 
       <button type="button" class="proj-row" role="tab" aria-selected="false" data-target="videogen">
         <span class="proj-name">video-gen-lab</span>
         <span class="proj-track">Video LoRA · Wan 2.1</span>
         <span class="proj-note">Rewriting captions to name camera direction turned a backwards-driving Porsche forward on the same seed (single-seed visual result).</span>
-        <span class="proj-action">Inspect</span>
+        <span class="proj-action">Read more</span>
       </button>
     </div>
   </section>
@@ -68,7 +68,7 @@ import TailbenchLab from "../components/TailbenchLab.astro";
   <div class="hatch"></div>
 
   <section class="section" id="workbench">
-    <p class="kicker" id="workbench-kicker">Active Workbench · rlhf-mode-collapse-bench</p>
+    <p class="kicker" id="workbench-kicker">Selected project · rlhf-mode-collapse-bench</p>
 
     <article class="work-item" id="rlhf" data-panel="rlhf">
       <div class="work-header">
@@ -115,8 +115,8 @@ import TailbenchLab from "../components/TailbenchLab.astro";
       <div class="measured-strip">
         <div class="measured-hero">
           <span class="measured-kicker">Proxy vs. Human (Qwen3-8B)</span>
-          <span class="measured-stat">-75.6% / 50.0%</span>
-          <span class="measured-scope">cliché cut vs. blind Naturalness · 30 pairs · n=1 author</span>
+          <span class="measured-stat">-75.6% / 45.5%</span>
+          <span class="measured-scope">first blind pass; 50.0% after one post-unblinding fix</span>
         </div>
         <div class="measured-ladder">
           <div class="measured-row">

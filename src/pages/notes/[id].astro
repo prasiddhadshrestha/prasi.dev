@@ -4,13 +4,20 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
   const notes = await getCollection("notes");
-  return notes.map((note) => ({
-    params: { id: note.id },
-    props: { note },
-  }));
+  return notes.map((note) => {
+    const siblings = notes
+      .filter((n) => n.data.project === note.data.project)
+      .sort((a, b) => a.data.part - b.data.part || a.data.date.localeCompare(b.data.date));
+    const idx = siblings.findIndex((n) => n.id === note.id);
+    const nextNote = idx >= 0 && idx + 1 < siblings.length ? siblings[idx + 1] : null;
+    return {
+      params: { id: note.id },
+      props: { note, totalParts: siblings.length, nextNote },
+    };
+  });
 }
 
-const { note } = Astro.props;
+const { note, totalParts, nextNote } = Astro.props;
 const { Content } = await render(note);
 const noteJsonLd = {
   "@context": "https://schema.org",
@@ -39,7 +46,7 @@ const noteJsonLd = {
     <h1>{note.data.title}</h1>
     <p class="lead">{note.data.summary}</p>
     <div class="cta-row">
-      <a class="btn btn-secondary" href="/notes">&lt;- All Field Notes</a>
+      <a class="btn btn-secondary" href="/notes">&lt;- All notes</a>
       <a class="btn btn-secondary" href={note.data.repoUrl} target="_blank" rel="noreferrer">{note.data.repo}</a>
     </div>
 
@@ -53,14 +60,18 @@ const noteJsonLd = {
         <span>{note.data.baseline}</span>
       </div>
       <div class="spec-row">
-        <span class="layer-label">What Broke</span>
+        <span class="layer-label">What broke</span>
         <span>{note.data.whatBroke}</span>
       </div>
       <div class="spec-row">
-        <span class="layer-label">What Changes</span>
+        <span class="layer-label">What changes</span>
         <span>{note.data.whatChanges}</span>
       </div>
     </div>
+
+    <p class="part-meta">
+      Part {note.data.part} of {totalParts} in <a class="inline-link" href={`/projects#${note.data.projectSlug}`}>{note.data.project}</a>{nextNote ? <> · Next: <a class="inline-link" href={`/notes/${nextNote.id}`}>{nextNote.data.title} -&gt;</a></> : ""}
+    </p>
   </section>
 
   <div class="hatch"></div>
@@ -71,3 +82,11 @@ const noteJsonLd = {
     </article>
   </section>
 </BaseLayout>
+
+<style>
+  .part-meta {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+</style>

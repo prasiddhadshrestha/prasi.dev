@@ -5,11 +5,12 @@ Personal engineering portfolio, interactive evaluation labs, and technical case 
 - **Live URL:** [https://prasi.dev](https://prasi.dev)
 - **Status:** Live in production (Astro static site + `@observablehq/plot` + Cloudflare Workers)
 - **Routes:**
-  - `/` (`Home`): Overview & recent Case Studies
-  - `/projects`: Interactive workbench (`rlhf-mode-collapse-bench`, `jevons-compute-telemetry`, `sieve`, `tailbench`, `spadio`, `video-gen-lab`)
-  - `/notes`: Technical Case Studies (`rlhf-goodhart-gap`, `sieve-visual-pdf-traps`, `tailbench-fat-tails`, `jevons-wall-plug-gap`)
-  - `/research`: Critique -> Next Test engineering log
-  - `/about`: Background & verified engineering record
+  - `/`: Overview, selected work, latest note, and other builds
+  - `/projects`: Interactive workbench (`rlhf-mode-collapse-bench`, `jevons-compute-telemetry`, `tailbench`, `sieve`, `spadio`, `video-gen-lab`)
+  - `/notes`: Five notes grouped by project (`rlhf-goodhart-gap`, `grpo-format-and-openings`, `jevons-gpu-board-gap`, `tailbench-fat-tails`, `sieve-visual-pdf-traps`)
+  - `/research`: Failure log and next tests
+  - `/archive`: Site changelog and corrections
+  - `/about`: background and contact
 
 ## Local Development
 ```bash

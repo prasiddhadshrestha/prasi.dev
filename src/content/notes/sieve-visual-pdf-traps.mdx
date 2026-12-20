@@ -1,7 +1,10 @@
 ---
-title: "Why Comparing Two Math PDFs Breaks Text Diffs (On a Controlled 6-PDF Suite)"
+title: "Text Diffs Miss Renamed Variables and Different Graphs in Math PDFs"
 date: "2026-12-05"
-tag: "Field Note 02 · Deterministic Infra"
+tag: "Part 1 · Deterministic Infra"
+project: "sieve"
+projectSlug: "sieve"
+part: 1
 summary: "Swapped variables (x^2 vs. t^2) and identical prompts with different graphs broke raw TF-IDF (0.286 F1). Here is how Sieve handled them on a 6-PDF synthetic suite."
 repo: "sieve v0.1.0"
 repoUrl: "https://github.com/prasiddhadshrestha/sieve"
@@ -12,46 +15,42 @@ whatBroke: "Raw text matching missed variable renames (x^2 vs. t^2) and falsely 
 whatChanges: "Run cross-doc boilerplate pruning, alpha-renaming, and 64-bit dHash diagram vetoes ($0, about 20 ms/page on my laptop, F1 = 1.000 on designed traps) before any Vision LLM sees the page."
 ---
 
-## Intuition
+Comparing two exam or homework PDFs to find duplicate problems sounds like a 10-line Python script: extract the text, run TF-IDF or a text diff, and flag anything above 0.85 similarity.
 
-Comparing two exam or homework PDFs to find duplicate problems sounds like a 10-line Python script: extract the text, run TF-IDF or a text diff, and flag anything above `0.85` similarity.
+In STEM documents, that naive pipeline fails in two ways at once:
 
-In STEM documents, that naive pipeline fails in two embarrassing ways at the exact same time:
-
-1. **False Negatives (Missed Duplicates):** Problem A asks you to differentiate `f(x) = x^2 + 3x`. Problem B asks you to differentiate `g(t) = t^2 + 3t`. Mathematically identical, yet raw string matching sees different characters.
-2. **False Positives (Fake Duplicates):** Two calculus problems have the *exact same sentence* ("Find the area of the shaded region below"), followed by **two completely different graphs**. Text matching says `100% match.`
+1. **False negatives (missed duplicates):** Problem A asks you to differentiate `f(x) = x^2 + 3x`. Problem B asks you to differentiate `g(t) = t^2 + 3t`. Mathematically identical, yet raw string matching sees different characters.
+2. **False positives (fake duplicates):** Two calculus problems have the *exact same sentence* ("Find the area of the shaded region below"), followed by **two different graphs**. Text matching says 100% match.
 
 ---
 
-## Complication
+## Why not send every page to a Vision LLM?
 
-Throwing a Vision LLM at every page of a 200-page PDF bank is slow, expensive, and non-deterministic. Before an LLM ever touches a document, you want a fast, deterministic gate that handles structural traps cleanly.
+Throwing a Vision LLM at every page of a 200-page PDF bank is slow, expensive, and non-deterministic. Before an LLM ever touches a document, I wanted a fast, deterministic gate that handles structural traps cleanly.
 
 ---
 
-## Mechanism (`sieve`)
+## How `sieve` works
 
-Built on `PyMuPDF`, `sieve` runs a **5-stage deterministic pipeline** (`extractor -> boilerplate -> segmenter -> normalizer -> matcher`):
+Built on `PyMuPDF`, `sieve` runs a 5-stage deterministic pipeline (`extractor -> boilerplate -> segmenter -> normalizer -> matcher`):
 
-1. **Extract (`extractor.py`):** Reads text lines, vertical `y_ratio`, raster images, and clustered vector figures (`get_drawings()`, `14.0` pt padding), flagging `< 30`-char image scans as `NEEDS_OCR`.
-2. **Prune Boilerplate (`boilerplate.py`):** Strips repeated corpus headers/footers and margin logos after `#` digit masking, while requiring `>= 3` docs for body lines so 2-document problem clones survive.
+1. **Extract (`extractor.py`):** Reads text lines, vertical `y_ratio`, raster images, and clustered vector figures (`get_drawings()`, 14.0 pt padding), flagging `< 30`-char image scans as `NEEDS_OCR`.
+2. **Prune boilerplate (`boilerplate.py`):** Strips repeated corpus headers/footers and margin logos after `#` digit masking, while requiring `>= 3` docs for body lines so 2-document problem clones survive.
 3. **Segment (`segmenter.py`):** Slices cleaned pages into atomic `ProblemBlock`s and attaches diagrams by vertical `y_ratio`.
 4. **Normalize (`normalizer.py`):** Standardizes Unicode math, repairs collapsed exponents (`3x2 -> 3x^2`), and alpha-renames single-letter variables (`x^2 + 3x` and `t^2 + 3t` -> `v0^2+3v0`), while protecting Euler's `e` and math words (`sin`, `cos`, `ln`).
-5. **Match & Visual Veto (`matcher.py`):** Blends `0.45 * text + 0.55 * math` with a `64`-bit `dHash` diagram gate. If diagrams differ by **`>= 15` bits**, `sieve` applies a multiplicative penalty (`* 0.45`) and forces `NOVEL` (`DIAGRAM_CONFLICT`) even when prose matches `100%`.
+5. **Match and visual veto (`matcher.py`):** Blends `0.45 * text + 0.55 * math` with a 64-bit dHash diagram gate. If diagrams differ by **15 bits or more**, `sieve` applies a multiplicative penalty (`* 0.45`) and forces `NOVEL` (`DIAGRAM_CONFLICT`) even when prose matches 100%.
 
 ---
 
-## Evidence
+## Results on the 6-PDF synthetic suite
 
-On a controlled **6-PDF, 7-page synthetic trap suite** (`5` positive pairs and `3` negative traps, `14/14` passing `pytest` checks, `0` ruff warnings):
+On a controlled 6-PDF, 7-page synthetic trap suite (5 positive pairs and 3 negative traps, 14/14 passing `pytest` checks, 0 `ruff` warnings):
 
-* **Raw TF-IDF baseline:** `F1 = 0.286` (missed `4` of `5` renamed or reworded pairs and matched `1` pair whose graphs differ). A naive substring matcher (`F1 = 0.25`) was the one fooled by boilerplate.
-* **`sieve`:** **`F1 = 1.000`** (`0` FPs, `0` FNs) at **about `20 ms/page` on my laptop** (`18.87-22.55 ms/page` depending on load).
+* **Raw TF-IDF baseline:** F1 = 0.286 (missed 4 of 5 renamed or reworded pairs and matched 1 pair whose graphs differ). A naive substring matcher (F1 = 0.25) was the one fooled by boilerplate.
+* **`sieve`:** **F1 = 1.000** (0 FPs, 0 FNs) at about 20 ms/page on my laptop (18.87-22.55 ms/page depending on load).
 
-*(Scope note: this is an initial controlled check on 6 synthetic PDFs (`7` pages, `5` positive pairs) whose weights and thresholds (`0.45 / 0.55`, `0.65` cut-off, `15`-bit dHash veto) were set by hand alongside the suite; it is not a held-out accuracy estimate across arbitrary real-world scanned exams or multi-column textbooks.)*
+*(Scope note: this is an initial controlled check on 6 synthetic PDFs [7 pages, 5 positive pairs] whose weights and thresholds [0.45 / 0.55, 0.65 cut-off, 15-bit dHash veto] were set by hand alongside the suite; it is not a held-out accuracy estimate across arbitrary real-world scanned exams or multi-column textbooks.)*
 
 ---
-
-## So What?
 
 Catching boilerplate, variable renames, and `DIAGRAM_CONFLICT` offline gives downstream retrieval or Vision-LLM pipelines a cleaner deterministic filter before spending inference tokens.

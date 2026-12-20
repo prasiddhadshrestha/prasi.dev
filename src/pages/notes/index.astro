@@ -2,104 +2,157 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const notes = (await getCollection("notes")).sort((a, b) => {
-  const numA = parseInt((a.data.tag.match(/Field Note\s+(\d+)/i) || ["0", "0"])[1], 10);
-  const numB = parseInt((b.data.tag.match(/Field Note\s+(\d+)/i) || ["0", "0"])[1], 10);
-  return numA - numB || a.data.date.localeCompare(b.data.date);
-});
+const ORDER = [
+  "rlhf-mode-collapse-bench",
+  "jevons-compute-telemetry",
+  "tailbench",
+  "sieve",
+];
 
-function shortBadge(tag: string, readTime: string) {
-  const num = (tag.match(/Field Note\s+(\d+)/i) || ["", "01"])[1];
-  return `Note ${num} · ${readTime}`;
-}
+const allNotes = await getCollection("notes");
+const groups = ORDER.map((proj) => {
+  const items = allNotes
+    .filter((n) => n.data.project === proj)
+    .sort((a, b) => a.data.part - b.data.part || a.data.date.localeCompare(b.data.date));
+  return {
+    project: proj,
+    slug: items[0]?.data.projectSlug ?? proj,
+    items,
+  };
+}).filter((g) => g.items.length > 0);
 ---
 
 <BaseLayout
-  title="Field Notes | prasi.dev"
-  description="Plain-English case studies from live repositories: naive assumptions, controlled experiments that falsified them, and deterministic fixes."
+  title="Notes | prasi.dev"
+  description="Case studies from my repos: what I assumed, the controlled test, and what the numbers showed."
   active="notes"
 >
   <section class="section">
-    <p class="kicker">Plain-English Engineering Investigations</p>
-    <h1>Field Notes</h1>
+    <p class="kicker">Notes</p>
+    <h1>Notes</h1>
     <p class="lead">
-      Short writeups built straight from live repos and failure logs: intuition first, what broke, what the numbers showed, and what actually changes.
+      Short write-ups from my repos: what I assumed, the test, and what the numbers showed.
     </p>
   </section>
 
   <div class="hatch"></div>
 
   <section class="section">
-    <div class="notes-grid">
-      {
-        notes.map((note) => (
-          <a class="note-card" href={`/notes/${note.id}`}>
-            <div class="note-thumb" aria-hidden="true">
-              {note.id === "rlhf-goodhart-gap" && (
-                <svg viewBox="0 0 320 180" fill="none">
-                  <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
-                    <line x1="36" y1="36" x2="284" y2="36" />
-                    <line x1="36" y1="90" x2="284" y2="90" />
-                    <line x1="36" y1="144" x2="284" y2="144" />
-                  </g>
-                  <path d="M36 132 C100 120, 180 65, 284 42" stroke="currentColor" stroke-opacity="0.85" stroke-width="2" />
-                  <path d="M36 96 L120 94 L200 98 L284 95" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" stroke-dasharray="4 4" />
-                  <circle cx="284" cy="42" r="3.5" fill="currentColor" />
-                  <circle cx="284" cy="95" r="3.5" stroke="currentColor" stroke-width="1.5" />
-                </svg>
-              )}
-              {note.id === "sieve-visual-pdf-traps" && (
-                <svg viewBox="0 0 320 180" fill="none">
-                  <rect x="44" y="36" width="92" height="108" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" />
-                  <rect x="184" y="36" width="92" height="108" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.2" />
-                  <line x1="58" y1="58" x2="120" y2="58" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
-                  <line x1="198" y1="58" x2="260" y2="58" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
-                  <path d="M62 122 Q90 78 118 122" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.6" />
-                  <path d="M202 122 L230 82 L258 122" stroke="currentColor" stroke-opacity="0.9" stroke-width="1.6" />
-                  <line x1="146" y1="90" x2="174" y2="90" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3" />
-                </svg>
-              )}
-              {note.id === "tailbench-fat-tails" && (
-                <svg viewBox="0 0 320 180" fill="none">
-                  <line x1="36" y1="138" x2="284" y2="138" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
-                  <path d="M40 137 C90 137, 120 44, 160 44 C200 44, 230 137, 280 137" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" />
-                  <path d="M36 124 C92 122, 126 54, 160 54 C194 54, 228 122, 284 124" stroke="currentColor" stroke-opacity="0.88" stroke-width="2" />
-                  <line x1="238" y1="40" x2="238" y2="144" stroke="currentColor" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="2 3" />
-                </svg>
-              )}
-              {note.id === "jevons-gpu-board-gap" && (
-                <svg viewBox="0 0 320 180" fill="none">
-                  <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
-                    <line x1="40" y1="44" x2="280" y2="44" />
-                    <line x1="40" y1="92" x2="280" y2="92" />
-                    <line x1="40" y1="140" x2="280" y2="140" />
-                  </g>
-                  <path d="M44 52 C105 90, 180 124, 276 134" stroke="currentColor" stroke-opacity="0.9" stroke-width="2" />
-                  <path d="M44 56 C105 78, 180 100, 276 102" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.6" stroke-dasharray="4 4" />
-                  <circle cx="276" cy="134" r="3.5" fill="currentColor" />
-                  <circle cx="276" cy="102" r="3.5" stroke="currentColor" stroke-width="1.5" />
-                </svg>
-              )}
-              {note.id === "grpo-format-and-openings" && (
-                <svg viewBox="0 0 320 180" fill="none">
-                  <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
-                    <line x1="36" y1="138" x2="284" y2="138" />
-                    <line x1="36" y1="88" x2="284" y2="88" />
-                    <line x1="36" y1="38" x2="284" y2="38" />
-                  </g>
-                  <path d="M36 122 L100 66 L160 56 L220 52 L284 50" stroke="currentColor" stroke-opacity="0.9" stroke-width="2" />
-                  <path d="M36 122 L100 108 L160 110 L220 126 L284 132" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.6" stroke-dasharray="4 4" />
-                  <circle cx="284" cy="50" r="3.5" fill="currentColor" />
-                  <circle cx="284" cy="132" r="3.5" stroke="currentColor" stroke-width="1.5" />
-                </svg>
-              )}
-            </div>
-            <span class="note-badge">{shortBadge(note.data.tag, note.data.readTime)}</span>
-            <h2>{note.data.title}</h2>
-            <p>{note.data.summary}</p>
-          </a>
-        ))
-      }
-    </div>
+    {
+      groups.map((group) => (
+        <div class="notes-group">
+          <div class="notes-group-head">
+            <a class="notes-group-title" href={`/projects#${group.slug}`}>{group.project}</a>
+            <span class="notes-group-count">
+              {group.items.length} {group.items.length === 1 ? "note" : "notes"}
+            </span>
+          </div>
+          <div class="notes-grid">
+            {group.items.map((note) => (
+              <a class="note-card" href={`/notes/${note.id}`}>
+                <div class="note-thumb" aria-hidden="true">
+                  {note.id === "rlhf-goodhart-gap" && (
+                    <svg viewBox="0 0 320 180" fill="none">
+                      <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+                        <line x1="36" y1="36" x2="284" y2="36" />
+                        <line x1="36" y1="90" x2="284" y2="90" />
+                        <line x1="36" y1="144" x2="284" y2="144" />
+                      </g>
+                      <path d="M36 132 C100 120, 180 65, 284 42" stroke="currentColor" stroke-opacity="0.85" stroke-width="2" />
+                      <path d="M36 96 L120 94 L200 98 L284 95" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.6" stroke-dasharray="4 4" />
+                      <circle cx="284" cy="42" r="3.5" fill="currentColor" />
+                      <circle cx="284" cy="95" r="3.5" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                  )}
+                  {note.id === "sieve-visual-pdf-traps" && (
+                    <svg viewBox="0 0 320 180" fill="none">
+                      <rect x="44" y="36" width="92" height="108" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2" />
+                      <rect x="184" y="36" width="92" height="108" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.2" />
+                      <line x1="58" y1="58" x2="120" y2="58" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+                      <line x1="198" y1="58" x2="260" y2="58" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5" />
+                      <path d="M62 122 Q90 78 118 122" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.6" />
+                      <path d="M202 122 L230 82 L258 122" stroke="currentColor" stroke-opacity="0.9" stroke-width="1.6" />
+                      <line x1="146" y1="90" x2="174" y2="90" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3" />
+                    </svg>
+                  )}
+                  {note.id === "tailbench-fat-tails" && (
+                    <svg viewBox="0 0 320 180" fill="none">
+                      <line x1="36" y1="138" x2="284" y2="138" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+                      <path d="M40 137 C90 137, 120 44, 160 44 C200 44, 230 137, 280 137" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" />
+                      <path d="M36 124 C92 122, 126 54, 160 54 C194 54, 228 122, 284 124" stroke="currentColor" stroke-opacity="0.88" stroke-width="2" />
+                      <line x1="238" y1="40" x2="238" y2="144" stroke="currentColor" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="2 3" />
+                    </svg>
+                  )}
+                  {note.id === "jevons-gpu-board-gap" && (
+                    <svg viewBox="0 0 320 180" fill="none">
+                      <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+                        <line x1="40" y1="44" x2="280" y2="44" />
+                        <line x1="40" y1="92" x2="280" y2="92" />
+                        <line x1="40" y1="140" x2="280" y2="140" />
+                      </g>
+                      <path d="M44 52 C105 90, 180 124, 276 134" stroke="currentColor" stroke-opacity="0.9" stroke-width="2" />
+                      <path d="M44 56 C105 78, 180 100, 276 102" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.6" stroke-dasharray="4 4" />
+                      <circle cx="276" cy="134" r="3.5" fill="currentColor" />
+                      <circle cx="276" cy="102" r="3.5" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                  )}
+                  {note.id === "grpo-format-and-openings" && (
+                    <svg viewBox="0 0 320 180" fill="none">
+                      <g stroke="currentColor" stroke-opacity="0.14" stroke-width="1">
+                        <line x1="36" y1="138" x2="284" y2="138" />
+                        <line x1="36" y1="88" x2="284" y2="88" />
+                        <line x1="36" y1="38" x2="284" y2="38" />
+                      </g>
+                      <path d="M36 122 L100 66 L160 56 L220 52 L284 50" stroke="currentColor" stroke-opacity="0.9" stroke-width="2" />
+                      <path d="M36 122 L100 108 L160 110 L220 126 L284 132" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.6" stroke-dasharray="4 4" />
+                      <circle cx="284" cy="50" r="3.5" fill="currentColor" />
+                      <circle cx="284" cy="132" r="3.5" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                  )}
+                </div>
+                <span class="note-badge">Part {note.data.part} · {note.data.readTime}</span>
+                <h2>{note.data.title}</h2>
+                <p>{note.data.summary}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      ))
+    }
   </section>
 </BaseLayout>
+
+<style>
+  .notes-group {
+    margin-bottom: 3rem;
+  }
+
+  .notes-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .notes-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 0.65rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .notes-group-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .notes-group-title:hover {
+    color: var(--accent);
+  }
+
+  .notes-group-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

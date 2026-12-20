@@ -8,10 +8,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   active="research"
 >
   <section class="section">
-    <p class="kicker">Lab Notebook · Negative Results &amp; Next Tests</p>
+    <p class="kicker">Failure log</p>
     <h1>Research</h1>
     <p class="lead">
-      A running failure ledger across my benchmarks. Every track logs what broke under pressure, where our current evidence stops, and the exact next test we would run.
+      A running failure ledger across my benchmarks. Each track logs what broke under pressure, where my current evidence stops, and the next test I would run.
     </p>
   </section>
 
@@ -25,14 +25,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <h2>rlhf-mode-collapse-bench <span class="ledger-sub">(Core Failure Nodes)</span></h2>
         </div>
         <div class="cta-row">
-          <a class="btn btn-secondary" href="/notes/rlhf-goodhart-gap">Read Field Note -&gt;</a>
-          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
+          <a class="btn btn-secondary" href="/notes/rlhf-goodhart-gap">Read more -&gt;</a>
+          <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench/blob/main/docs/FAILURE_LOG.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
         </div>
       </header>
       <ul class="ledger-list">
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-02 ]</span>
+            <span class="badge">FN-02</span>
             <span class="badge-sub">TTT</span>
           </div>
           <div class="ledger-body">
@@ -42,7 +42,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-03 ]</span>
+            <span class="badge">FN-03</span>
             <span class="badge-sub">DPO-50</span>
           </div>
           <div class="ledger-body">
@@ -52,7 +52,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-04 ]</span>
+            <span class="badge">FN-04</span>
             <span class="badge-sub">DPO-286</span>
           </div>
           <div class="ledger-body">
@@ -62,7 +62,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-05 ]</span>
+            <span class="badge">FN-05</span>
             <span class="badge-sub">X-Family</span>
           </div>
           <div class="ledger-body">
@@ -72,12 +72,32 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-06 ]</span>
+            <span class="badge">FN-06</span>
             <span class="badge-sub">Goodhart</span>
           </div>
           <div class="ledger-body">
-            <p><strong>What broke:</strong> Single-rater blind evaluation (n=1 author, 30 pairs) split 11 vs. 11 on Naturalness (50.0%, FAIL; initial pass 10 vs. 12) even though clichés fell 75.6% and Sentence Flow reached 65.0% (13/20, p=0.26, not significant; 61.9% initial pass).</p>
+            <p><strong>What broke:</strong> Single-rater blind evaluation (n=1 author, 30 pairs) went 10 vs. 12 on Naturalness on the first blind pass (45.5%, 8 ties, FAIL; 11 vs. 11 after one post-unblinding fix) even though clichés fell 75.6% and Sentence Flow was 13 vs. 8 (61.9% initial pass; 65.0% post-fix, p=0.26, not significant).</p>
             <p class="ledger-next"><strong>Next test:</strong> Cap rating batches at 10 pairs across multiple independent raters to remove fatigue and score Specificity directly.</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">FN-07</span>
+            <span class="badge-sub">Format</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> In a single 200-step GRPO LoRA run (Qwen3-1.7B-Base, seed 42), strict pass@1 jumped +21.2 points (0.270 to 0.482) almost entirely from #### format compliance (35.0% to 63.4%), with pass@1/format flat at 0.761 to 0.784.</p>
+            <p class="ledger-next"><strong>Next test:</strong> Removed format from both reward and scoring in v0.4.1 (tracked in FN-08).</p>
+          </div>
+        </li>
+        <li class="ledger-entry">
+          <div class="ledger-id">
+            <span class="badge">FN-08</span>
+            <span class="badge-sub">Openings</span>
+          </div>
+          <div class="ledger-body">
+            <p><strong>What broke:</strong> With format removed (v0.4.1, 3 real seeds vs. 1 coin-flip control), real reward raised lenient GSM8K-500 (+10.1 to +10.6 pts vs. -1.2) and GSM-Symbolic (+10.0 to +12.0 vs. -3.1, cluster CI below 0), but collapsed answer-opening diversity (openH 1.40 to 0.57-0.95 nats; starts_#### &lt;= 0.1%) and drifted in strict #### adoption (23% to 74% across seeds).</p>
+            <p class="ledger-next"><strong>Next test:</strong> Run a second coin-flip control seed and test whether non-saturated training items delay the frac_reward_zero_std plateau (0.54 to 0.68 at step 200).</p>
           </div>
         </li>
       </ul>
@@ -90,14 +110,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <h2>jevons-compute-telemetry <span class="ledger-sub">(Methodological Limits)</span></h2>
         </div>
         <div class="cta-row">
-          <a class="btn btn-secondary" href="/notes/jevons-gpu-board-gap">Read Field Note -&gt;</a>
+          <a class="btn btn-secondary" href="/notes/jevons-gpu-board-gap">Read more -&gt;</a>
           <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/jevons-compute-telemetry" target="_blank" rel="noreferrer">GitHub Repo</a>
         </div>
       </header>
       <ul class="ledger-list">
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ LIMIT-01 ]</span>
+            <span class="badge">LIMIT-01</span>
             <span class="badge-sub">Scope</span>
           </div>
           <div class="ledger-body">
@@ -107,7 +127,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ LIMIT-02 ]</span>
+            <span class="badge">LIMIT-02</span>
             <span class="badge-sub">Batching</span>
           </div>
           <div class="ledger-body">
@@ -125,14 +145,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <h2>sieve <span class="ledger-sub">(FN-01 to FN-03)</span></h2>
         </div>
         <div class="cta-row">
-          <a class="btn btn-secondary" href="/notes/sieve-visual-pdf-traps">Read Field Note -&gt;</a>
+          <a class="btn btn-secondary" href="/notes/sieve-visual-pdf-traps">Read more -&gt;</a>
           <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/sieve/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
         </div>
       </header>
       <ul class="ledger-list">
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-01 ]</span>
+            <span class="badge">FN-01</span>
             <span class="badge-sub">Vectors</span>
           </div>
           <div class="ledger-body">
@@ -142,7 +162,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-02 ]</span>
+            <span class="badge">FN-02</span>
             <span class="badge-sub">Axes</span>
           </div>
           <div class="ledger-body">
@@ -152,7 +172,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-03 ]</span>
+            <span class="badge">FN-03</span>
             <span class="badge-sub">Headers</span>
           </div>
           <div class="ledger-body">
@@ -170,14 +190,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           <h2>tailbench <span class="ledger-sub">(FN-01 to FN-05)</span></h2>
         </div>
         <div class="cta-row">
-          <a class="btn btn-secondary" href="/notes/tailbench-fat-tails">Read Field Note -&gt;</a>
+          <a class="btn btn-secondary" href="/notes/tailbench-fat-tails">Read more -&gt;</a>
           <a class="btn btn-secondary" href="https://github.com/prasiddhadshrestha/tailbench/blob/main/docs/pras/failure-nodes.md" target="_blank" rel="noreferrer">Raw Failure Log</a>
         </div>
       </header>
       <ul class="ledger-list">
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-01 ]</span>
+            <span class="badge">FN-01</span>
             <span class="badge-sub">Frozen</span>
           </div>
           <div class="ledger-body">
@@ -187,7 +207,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-02 ]</span>
+            <span class="badge">FN-02</span>
             <span class="badge-sub">Shrink</span>
           </div>
           <div class="ledger-body">
@@ -197,7 +217,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-03 ]</span>
+            <span class="badge">FN-03</span>
             <span class="badge-sub">Overfit</span>
           </div>
           <div class="ledger-body">
@@ -207,7 +227,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-04 ]</span>
+            <span class="badge">FN-04</span>
             <span class="badge-sub">Lag</span>
           </div>
           <div class="ledger-body">
@@ -217,7 +237,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         </li>
         <li class="ledger-entry">
           <div class="ledger-id">
-            <span class="badge">[ FN-05 ]</span>
+            <span class="badge">FN-05</span>
             <span class="badge-sub">Precision</span>
           </div>
           <div class="ledger-body">

@@ -1,36 +1,39 @@
 ---
-title: "When AI Counters Say '75.6% Fewer Cliches,' Why Did a Blind Rater Still Split 50/50?"
+title: "A Cliché Counter Said 75.6% Better. A Blind Rater Saw No Difference."
 date: "2026-12-05"
-tag: "Field Note 01 · Goodhart's Law"
-summary: "Context steering cut AI cliches 75.6%, yet in a 30-pair single-rater blind test (author), Naturalness still split 11 vs. 11. Here is what the counters missed."
+tag: "Part 1 · Goodhart's Law"
+project: "rlhf-mode-collapse-bench"
+projectSlug: "rlhf"
+part: 1
+summary: "Prompt steering cut AI clichés 75.6% on Qwen3-8B. In a 30-pair blind test with one rater (me), Naturalness went 10 vs. 12 with 8 ties. This note covers what the counter missed."
 repo: "rlhf-mode-collapse-bench v0.3.1"
 repoUrl: "https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench"
 readTime: "4 min read"
-question: "Can we recover natural prose cadence in post-trained models without tripping our 50-item reasoning guardrail (Reasoning-50)?"
+question: "Can I recover natural prose cadence in post-trained models without tripping the 50-item reasoning check (Reasoning-50)?"
 baseline: "Qwen3-4B / Qwen3-8B / Mistral-7B instruct defaults + length-matched scrambled prompt control."
-whatBroke: "DPO-286 crossed Reasoning-50 on Qwen3-4B (-3/50, within noise), dropped Qwen3-8B vocabulary (0.722), and degraded Mistral-7B (-17/50); KV steering cut cliches 75.6% yet split 11 vs. 11 in single-rater blind Naturalness."
+whatBroke: "DPO-286 crossed Reasoning-50 on Qwen3-4B (-3/50, within noise), dropped Qwen3-8B vocabulary (0.722), and degraded Mistral-7B (-17/50); KV steering cut clichés 75.6% yet went 10 vs. 12 (8 ties) on first blind pass Naturalness."
 whatChanges: "Treat automated style counters as a fast filter, not the finish line; pair them with a capability guardrail and a blind human check."
 ---
 
 import QwenSlider from "../../components/QwenSlider.astro";
 
-## Intuition
+## Why post-trained prose sounds flat
 
 If you read enough ChatGPT or Qwen essays, you start spotting the same fingerprints: *"delve"*, *"moreover"*, *"it isn't just X, it's Y"*, and sentences that all march along at the exact same length.
 
-Why? When models go through post-training (preference tuning, or for small `Qwen3` models like `4B` and `8B`, strong-to-weak distillation from preference-tuned teachers per Qwen3 Tech Report §4), they also lose diversity. On `10` public-domain essays, post-trained `Qwen3-4B` had **33.2%** lower next-token entropy (`2.9646 -> 1.9790 nats`) and half the sentence-length burstiness (`0.541 -> 0.284`) of `Qwen3-4B-Base`.
+Why? When models go through post-training (preference tuning, or for small Qwen3 models like 4B and 8B, strong-to-weak distillation from preference-tuned teachers per Qwen3 Tech Report §4), they also lose diversity. On 10 public-domain essays, post-trained Qwen3-4B had **33.2%** lower next-token entropy (2.9646 to 1.9790 nats) and half the sentence-length burstiness (0.541 to 0.284) of Qwen3-4B-Base.
 
-The obvious question was: **can we bring back natural human rhythm without crossing our deterministic `Reasoning-50` guardrail** (10 hand-written math/logic questions plus 40 GSM8K-style templated word problems; not the official `openai/gsm8k` test set)?
+My question was straightforward: **can I bring back natural rhythm without crossing the deterministic Reasoning-50 check** (10 hand-written math/logic questions plus 40 GSM8K-style templated word problems; not the official openai/gsm8k test set)?
 
 ---
 
-## Complication
+## Where the obvious fixes stalled
 
-Every "easy fix" hit a wall:
+Every easy fix hit a wall:
 
-1. **Output knobs (`Temperature`, `Min-P`, `Logit Bias`) hit a ceiling at `0.28` burstiness.** Penalizing 58 cliché tokens (`-3.0` logit bias) barely moved cliché counts (`3.03 -> 2.67` per 1k) while leaving sentence rhythm flat; in sampled outputs it swapped in near-synonyms.
-2. **Fast test-time training (`In-Place-TTT`) memorized the reference passage.** Taking 8 steps on a short chunk drove training loss down (`3.74 -> 0.0855`) while hurting held-out perplexity (`36.94 -> 63.36`) and dropping clean reasoning (`8/8 -> 6/8`).
-3. **Aggressive weight retraining (`DPO-286`) crossed guardrails or narrowed vocabulary.** On `Qwen3-4B`, it cut clichés by `46.7%` and crossed our preset `Reasoning-50` limit (`47 -> 44/50`, paired 95% CI `-16` to `+4` pts, [`FN-04`](/research)). On `Qwen3-8B`, vocabulary variety dropped (`0.863 -> 0.722`, below the `0.774` pre-1928 human reference) with visible noun-phrase repetition. On `Mistral-7B`, off-policy DPO clearly degraded `Reasoning-50` (`28 -> 11/50`, [`FN-05`](/research)).
+1. **Output knobs (Temperature, Min-P, Logit Bias) stopped at 0.28 burstiness.** Penalizing 58 cliché tokens (-3.0 logit bias) barely moved cliché counts (3.03 to 2.67 per 1k) while leaving sentence rhythm flat; in sampled outputs it swapped in near-synonyms.
+2. **Fast test-time training (In-Place-TTT) memorized the reference passage.** Taking 8 steps on a short chunk drove training loss down (3.74 to 0.0855) while hurting held-out perplexity (36.94 to 63.36) and dropping clean reasoning (8/8 to 6/8).
+3. **Aggressive weight retraining (DPO-286) crossed guardrails or narrowed vocabulary.** On Qwen3-4B, it cut clichés by 46.7% and crossed the preset Reasoning-50 limit (47 to 44/50, paired 95% CI -16 to +4 pts, [FN-04](/research)). On Qwen3-8B, vocabulary variety dropped (0.863 to 0.722, below the 0.774 pre-1928 human reference) with visible noun-phrase repetition. On Mistral-7B, off-policy DPO clearly degraded Reasoning-50 (28 to 11/50, [FN-05](/research)).
 
 <div class="diagram-box">
   <div class="diagram-caption">Style Gain vs. Reasoning-50 &amp; Vocabulary Tax Across Models (Qwen3-4B, Qwen3-8B, Mistral-7B)</div>
@@ -39,41 +42,40 @@ Every "easy fix" hit a wall:
 
 ---
 
-## Mechanism
+## Prompt steering with high-burstiness examples
 
-That left one clean winner on automated metrics: **few-shot context steering (`kv_high_burstiness`)**.
+That left one winner on automated metrics: **few-shot context steering (`kv_high_burstiness`)**.
 
-Instead of mutating weights, we placed carefully chosen high-burstiness human prose examples inside the prompt context, then ran a **token-count-matched** comparison on `Qwen3-8B` against a scrambled placebo control.
+Instead of mutating weights, I placed high-burstiness human prose examples inside the prompt context, then ran a token-count-matched comparison on Qwen3-8B against a scrambled placebo control.
 
-On `Qwen3-8B`, `kv_high_burstiness` cut clichés by **75.6%** (`2.63` vs. `10.75` per 1k words) and lifted sentence burstiness (`0.325` vs. `0.222`) while keeping `Reasoning-50` within one question (`46/50` vs. `47/50`).
+On Qwen3-8B, `kv_high_burstiness` cut clichés by **75.6%** (2.63 vs. 10.75 per 1k words) and lifted sentence burstiness (0.325 vs. 0.222) while keeping Reasoning-50 within one question (46/50 vs. 47/50).
 
-*(Audit note: To check whether the writing examples mattered and not just extra prompt length, we tested a length-matched scrambled placebo prompt of `344` vs. `348` tokens across `30` prompts x `3` runs. Real examples still beat the placebo by `-2.12` clichés per 1k words and `+0.034` burstiness, with 95% error bars clear of zero.)*
+*(Check: To test whether the writing examples mattered rather than extra prompt length, I tested a length-matched scrambled placebo prompt of 344 vs. 348 tokens across 30 prompts x 3 runs. Real examples still beat the placebo by -2.12 clichés per 1k words and +0.034 burstiness, with 95% error bars clear of zero.)*
 
 <QwenSlider />
 
 ---
 
-## Evidence (The Plot Twist)
+## The blind check
 
-Before calling that a win, we ran **Stage 5 ([`FN-06`](/research)): 30 blind, randomized pairwise comparisons** between the matched baseline and `kv_high_burstiness` on `Qwen3-8B` (`n = 1` blind rater: the author):
+Before calling that a win, I ran **Stage 5 ([FN-06](/research)): 30 blind, randomized pairwise comparisons** between the matched baseline and `kv_high_burstiness` on Qwen3-8B (n = 1 blind rater, me):
 
-* **Initial blind pass (primary preregistered analysis):** Naturalness **`10` vs. `12` (`45.5%`, `FAIL`)**, Specificity **`8` vs. `14` (`36.4%`, `FAIL`)**, Sentence Flow **`13` vs. `8` (`61.9%`, `FAIL`)**.
-* **After 1-pair post-unblinding correction (`plos_0019`, accidental wrong-option click during the fatiguing 30x2 sitting):**
-  * **Overall Naturalness (Primary):** **`11` vs. `11` (`50.0%`, `8` ties, `p = 1.0`, `FAIL`)**.
-  * **Sentence Flow:** **`13` vs. `7` (`65.0%`, `10` ties, `p = 0.26`, not distinguishable from `50%` at `n = 1`)**.
-  * **Specificity:** **`9` vs. `13` (`40.9%`, `8` ties, `FAIL`)**.
+* **First blind pass (preregistered primary):** Naturalness **10 vs. 12 (45.5%, 8 ties, FAIL)**, Specificity 8 vs. 14 (36.4%, FAIL), Sentence Flow 13 vs. 8 (61.9%, FAIL).
+* **After 1-pair post-unblinding fix (`plos_0019`, accidental wrong-option click during the fatiguing 30x2 sitting):**
+  * **Overall Naturalness:** 11 vs. 11 (50.0%, 8 ties, p = 1.0, FAIL).
+  * **Sentence Flow:** 13 vs. 7 (65.0%, 10 ties, p = 0.26, not distinguishable from 50% at n = 1).
+  * **Specificity:** 9 vs. 13 (40.9%, 8 ties, FAIL).
 
-*(Audit note: Wilson 95% CIs on the post-correction tallies are Flow `[43.3%, 81.9%]`, Specificity `[23.3%, 61.3%]`, Naturalness `[30.7%, 69.3%]`. A post-hoc fatigue split on the committed ratings showed Trials 1-20 at `66.7%` Naturalness [`10-5`, `5` ties] and `20%` Flow ties [`4/20`], vs. Trials 21-30 at `14.3%` Naturalness [`1-6`, `3` ties] and `60%` Flow ties [`6/10`].)*
+*(Wilson 95% CIs on the post-correction tallies are Flow [43.3%, 81.9%], Specificity [23.3%, 61.3%], Naturalness [30.7%, 69.3%]. A post-hoc fatigue split showed Trials 1-20 at 66.7% Naturalness [10-5, 5 ties] and 20% Flow ties [4/20], vs. Trials 21-30 at 14.3% Naturalness [1-6, 3 ties] and 60% Flow ties [6/10].)*
 
-Even worse, extreme burstiness (`0.75` on `plos_0004`) produced choppy, slogan-like sentences that the blind rater rejected across all three dimensions.
+Even worse, extreme burstiness (0.75 on `plos_0004`) produced choppy, slogan-like sentences that I rejected blind across all three dimensions.
 
 ---
 
-## So What?
+## What I'd do differently
 
-**Goodhart's Law** states: *"When a measure becomes a target, it ceases to be a good measure."* Automated style counters moved dramatically (`-75.6%` clichés) while a single blind rater saw no Naturalness gain (`50%`, CI `31%` to `69%`). One rater and 30 pairs cannot prove a universal rule, but that gap is a clear warning.
+**Goodhart's Law** states: *"When a measure becomes a target, it ceases to be a good measure."* Automated style counters moved dramatically (-75.6% clichés) while a single blind rater saw no Naturalness gain (10 vs. 12 first pass; 11 vs. 11 post-fix). One rater and 30 pairs cannot prove a universal rule, but that gap is a clear warning.
 
-* **What changes for builders:** Treat automated style counters as a fast filter, not the finish line. Before trusting a prompt or weight tweak, pair proxy counters with a task-relevant capability guardrail and a multi-rater blind human check.
+* **Treat style counters as a fast filter, not the finish line.** Pair proxy counters with a task-relevant capability guardrail and a multi-rater blind human check.
 * **Related work:** Post-training narrowing diversity and shifting style away from human prose is established (Kirk et al., ICLR 2024; Reinhart et al., PNAS 2025), and Antislop (Paech et al., 2025) documents phrase-banning limits and DPO lexical-diversity loss.
-* **Follow-up (`v0.4.0` + `v0.4.1`):** Read **[Field Note 05: When +21% Math Accuracy Was Just Formatting](/notes/grpo-format-and-openings)** for the 2,400-essay local-vs-corpus homogenization test and the preregistered 4-run format-free GRPO vs. coin-flip study (`PASS`, with opening-template collapse).
-* **Where this goes next:** Shifting the evaluation target from banning surface buzzwords to measuring **intent preservation and revision rounds** across multi-turn edits.
+* **Follow-up (v0.4.0 and v0.4.1):** Read [Part 2: A +21-Point Math Gain That Was Just Formatting](/notes/grpo-format-and-openings) for the 2,400-essay local-vs-corpus test and the preregistered 4-run format-free GRPO vs. coin-flip study.

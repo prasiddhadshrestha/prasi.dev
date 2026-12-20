@@ -1,59 +1,58 @@
 ---
-title: "Why 'Safe' Portfolios and Betting Models Snap in the Tail"
+title: "Football Odds and a 4-ETF Portfolio Fail the Same Way When Conditions Shift"
 date: "2026-12-05"
-tag: "Field Note 03 · Tail Risk & Calibration"
-summary: "Two arenas, one math trap: closing odds beat our goal model on 1,520 matches, a higher edge bar did not help on 380 matches, and 2022 broke Normal VaR and the stock-bond hedge."
+tag: "Part 1 · Tail Risk & Calibration"
+project: "tailbench"
+projectSlug: "tailbench"
+part: 1
+summary: "Closing odds beat my goal model on 1,520 matches, a higher edge bar did not help on 380 matches, and 2022 broke Normal VaR and the stock-bond hedge."
 repo: "tailbench v0.3.0"
 repoUrl: "https://github.com/prasiddhadshrestha/tailbench"
 readTime: "4 min read"
-question: "Where do smooth historical averages, aggressive bet sizing, and classic bond safety shields snap when real-world conditions shift underneath them?"
+question: "Where do smooth historical averages, aggressive bet sizing, and classic bond safety shields fail when real-world conditions shift underneath them?"
 baseline: "Frozen team ratings, textbook Normal 99% VaR on a 4-ETF portfolio, and naive flat ROI across 1,520 football matches and 10 years of SPY/QQQ/TLT/GLD."
-whatBroke: "Closing odds beat our goal model every season, quarter-Kelly flipped +2.43% flat picks to -10.5% compounded (all CIs span zero), Normal VaR broke 15 times in 2022, and the SPY/TLT hedge stopped working (-0.35 to +0.08)."
-whatChanges: "Use block-bootstrapped error bars for clustered time series, separate prediction quality from stake sizing, and pair adaptive volatility with heavy tails."
+whatBroke: "Closing odds beat my goal model every season, quarter-Kelly flipped +2.43% flat picks to -10.5% compounded (all CIs span zero), Normal VaR broke 15 times in 2022, and the SPY/TLT hedge stopped working (-0.35 to +0.08)."
+whatChanges: "Pair and cluster error bars for time series, separate prediction quality from stake sizing, and pair adaptive volatility with heavy tails."
 ---
 
 import TailbenchLab from "../../components/TailbenchLab.astro";
 
-## Intuition
+Most textbook models look calm and accurate during normal weeks, then fail in the **tail**: sudden market crashes, promoted football clubs, or noisy edges where yesterday's averages stop describing tomorrow's reality.
 
-Most textbook models look calm and accurate during normal weeks, then snap in the **tail**: sudden market crashes, promoted football clubs, or noisy edges where yesterday's averages stop describing tomorrow's reality.
-
-`tailbench` runs one shared statistical audit engine across **two completely different noisy arenas** to see if the exact same failure modes show up in both: **Premier League match odds (`1,520` matches)** and an **equal-weight, daily-rebalanced 4-ETF portfolio (`SPY`, `QQQ`, `TLT`, `GLD`, `2015-2026`)**.
+`tailbench` runs one shared statistical audit engine across two different noisy settings to see if the same failure modes show up in both: **Premier League match odds (1,520 matches)** and an **equal-weight, daily-rebalanced 4-ETF portfolio (SPY, QQQ, TLT, GLD, 2015-2026)**.
 
 ---
 
-## Complication: Arena A (Premier League, `1,520` Matches)
+## Football (Premier League, 1,520 matches)
 
-Before building anything complex, our baseline sanity check failed immediately: freezing `2023-24` ratings into `2024-25` predicted Liverpool at `75.7` points (actual Champions: `84`) and Nottingham Forest at `37.9` (actual 7th: `65`), while defaulting newly promoted clubs to average strength ([`FN-01`](/research)).
+Before building anything complex, my baseline sanity check failed immediately: freezing 2023-24 ratings into 2024-25 predicted Liverpool at 75.7 points (actual Champions: 84) and Nottingham Forest at 37.9 (actual 7th: 65), while defaulting newly promoted clubs to average strength ([FN-01](/research)).
 
-Once we switched to walk-forward Dixon-Coles goal ratings against real closing bookmaker odds (`Pinnacle` and `Bet365`), three lessons stood out:
+Once I switched to walk-forward Dixon-Coles goal ratings against real closing bookmaker odds (Pinnacle and Bet365), three lessons stood out:
 
-1. **Adapting too fast scored worse than doing nothing.** A `14`-day decay window overreacted to two weeks of match luck (`0.6040` Brier, worse than frozen ratings at `0.5974`), while a slow `180`-day memory window beat both (`0.5839`).
-2. **A higher edge bar did not help (`2024-25`, `380` matches).** Raising our minimum betting edge from `5%` to `10%` did not improve flat-stake ROI (`+2.43% -> +2.17%` on Pinnacle; `+9.25% -> +0.10%` on Bet365), and every 95% interval spans zero. (The `10%` Pinnacle row is platform-sensitive: a Windows run gives `+3.04%` because a few picks sit at the cutoff. Every interval spans zero either way.) One likely reason, not tested here: large disagreements with sharp closing odds often reflect late team news a score-only model cannot see ([`FN-03`](/research)).
-3. **Sizing changed the sign on identical picks.** On the exact same `2024-25` picks (`380` matches), flat `1`-unit bets ended slightly positive (`+2.43%` vs. Pinnacle, `+9.25%` vs. Bet365) while quarter-Kelly compounding (`5%` cap) ended negative (**`-10.5%`** vs. Pinnacle, `-3.1%` vs. Bet365). None of the four intervals is distinguishable from zero; the point is that the two estimands can disagree in sign on the exact same picks.
+1. **Adapting too fast scored worse than doing nothing.** A 14-day decay window overreacted to two weeks of match luck (0.6040 Brier, worse than frozen ratings at 0.5974), while a slow 180-day memory window beat both (0.5839).
+2. **A higher edge bar did not help (2024-25, 380 matches).** Raising my minimum betting edge from 5% to 10% did not improve flat-stake ROI (+2.43% to +2.17% on Pinnacle; +9.25% to +0.10% on Bet365), and every 95% interval spans zero. (The 10% Pinnacle row is platform-sensitive: a Windows run gives +3.04% because a few picks sit at the cutoff. Every interval spans zero either way.) One likely reason, not tested here: large disagreements with sharp closing odds often reflect late team news a score-only model cannot see ([FN-03](/research)).
+3. **Sizing changed the sign on identical picks.** On the exact same 2024-25 picks (380 matches), flat 1-unit bets ended slightly positive (+2.43% vs. Pinnacle, +9.25% vs. Bet365) while quarter-Kelly compounding (5% cap) ended negative (**-10.5%** vs. Pinnacle, -3.1% vs. Bet365). None of the four intervals is distinguishable from zero; the point is that the two estimands can disagree in sign on the exact same picks.
 
-*(Audit note: Across `4` seasons / `1,520` matches, Pinnacle closing odds beat our score-only Dixon-Coles model in every season, `0.5566` vs. `0.5744` Brier, `7d`-block 95% CI `[+0.0108, +0.0246]`. On `2024-25` paper betting, zero sits inside all four 95% CIs: flat Pinnacle `[-16.42%, +24.09%]`, compounded Kelly `[-74.0%, +203.8%]`.)*
+*(Across 4 seasons / 1,520 matches, Pinnacle closing odds beat my score-only Dixon-Coles model in every season, 0.5566 vs. 0.5744 Brier, 7d-block 95% CI [+0.0108, +0.0246]. On 2024-25 paper betting, zero sits inside all four 95% CIs: flat Pinnacle [-16.42%, +24.09%], compounded Kelly [-74.0%, +203.8%].)*
 
 ---
 
-## Mechanism: Arena B (Equal-Weight 4-ETF Portfolio, `2015-2026`)
+## Portfolio (equal-weight 4-ETF, 2015-2026)
 
-Switching from football odds to an **equal-weight, daily-rebalanced portfolio of `SPY`, `QQQ`, `TLT`, and `GLD` (`25%` each)** exposed the same regime-shift fragility. Even our Colab harvest sanity check warned us: out of `10,000` completely random `SPY` trading rules, the best-looking rule scored `+1.45` Sharpe in-sample and crashed to `-0.55` out-of-sample.
+Switching from football odds to an equal-weight, daily-rebalanced portfolio of SPY, QQQ, TLT, and GLD (25% each) exposed the same regime-shift fragility. Even my sanity check gave a warning: out of 10,000 completely random SPY trading rules, the best-looking rule scored +1.45 Sharpe in-sample and dropped to -0.55 out-of-sample.
 
-1. **The stock-bond hedge stopped working in `2022`.** In calm years (`2015-2019`), long-term Treasury bonds (`TLT`) cushioned stock drops (`SPY`), with a daily correlation of **`-0.35`**. In `2022`, rapid interest-rate hikes pushed daily correlation to about zero (**`+0.08`**).
-2. **Adaptive volatility beat Normal VaR in `2022`, yet `2020` COVID gaps broke every model.** Across `251` trading days in `2022` (`99%` VaR, `2.51` expected breaks), a textbook Normal VaR on the 4-ETF portfolio broke **`15` times**, while adaptive `EWMA + Student-t` cut breaks to **`3`** with no back-to-back breaks. Still, abrupt `2020` COVID overnight shocks broke all `4` backward-looking models (`8` to `11` breaks, [`FN-04`](/research)).
-3. **A `300`-seed synthetic sweep illustrates the known EWMA trade-off.** Across `1% -> 3% -> 1%` volatility regimes plus fake-out spikes, fast memory (`lambda = 0.80`) detected the jump in `3.8` days but over-broke (**`33.9`** vs. `15` expected), while slow memory (`0.99`) took **`48.5` days** to react. No `lambda` reached the nominal `15` breaks.
+1. **The stock-bond hedge stopped working in 2022.** In calm years (2015-2019), long-term Treasury bonds (TLT) cushioned stock drops (SPY), with a daily correlation of **-0.35**. In 2022, rapid interest-rate hikes pushed daily correlation to about zero (**+0.08**).
+2. **Adaptive volatility beat Normal VaR in 2022, yet 2020 COVID gaps broke every model.** Across 251 trading days in 2022 (99% VaR, 2.51 expected breaks), a textbook Normal VaR on the 4-ETF portfolio broke **15 times**, while adaptive EWMA + Student-t cut breaks to 3 with no back-to-back breaks. Still, abrupt 2020 COVID overnight shocks broke all 4 backward-looking models (8 to 11 breaks, [FN-04](/research)).
+3. **A 300-seed synthetic sweep illustrates the known EWMA trade-off.** Across 1% to 3% to 1% volatility regimes plus fake-out spikes, fast memory (lambda = 0.80) detected the jump in 3.8 days but over-broke (33.9 vs. 15 expected), while slow memory (0.99) took 48.5 days to react. No lambda reached the nominal 15 breaks.
 
 <TailbenchLab />
 
-*(Audit note: `2022` `EWMA (0.94) + Student-t(df=4)` passed Christoffersen conditional coverage `p_cc = 0.9214` and exact binomial `p = 0.7431`, with `n11 = 3` consecutive-break transitions across `2020-2026`. `SPY/TLT` daily correlation shifted `-0.3510 -> +0.0848`, delta `+0.4358`.)*
+*(2022 EWMA (0.94) + Student-t(df=4) passed Christoffersen conditional coverage p_cc = 0.9214 and exact binomial p = 0.7431, with n11 = 3 consecutive-break transitions across 2020-2026. SPY/TLT daily correlation shifted -0.3510 to +0.0848, delta +0.4358.)*
 
 ---
 
-## So What?
+Different settings, same math trap: smooth historical averages and aggressive sizing look calm in normal weather and fail when conditions change.
 
-Different arenas, **identical math trap**: smooth historical averages and aggressive sizing look calm in normal weather and snap the moment the regime shifts underneath them.
-
-* **Never trust un-paired or un-clustered error bars:** Resampling correlated days or matchweeks independently produces artificially narrow, overconfident confidence intervals. Group them into 7-day blocks before measuring uncertainty.
+* **Pair and cluster error bars for time series:** Resampling correlated days or matchweeks independently produces artificially narrow confidence intervals. Group them into 7-day blocks before measuring uncertainty.
 * **Separate prediction skill from stake sizing:** Two return estimands (flat vs. compounded Kelly) can disagree in sign on the exact same picks, and a diversification hedge that worked for 5 calm years can vanish in 1 rate shock.
 * **Related work:** Builds on Dixon & Coles (1997) for the goal model, Hubáček et al. (2019) on betting against bookmaker odds, Kupiec (1995), Christoffersen (1998), and Lopez (1998) on VaR backtesting and 250-day test power, and Campbell, Pflueger & Viceira (2020) on macro regimes shifting stock-bond correlations.

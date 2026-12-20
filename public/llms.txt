@@ -1,6 +1,6 @@
 # prasi.dev | Prasiddha Das Shrestha
 
-> CS & Data Science (Minor in Economics) at Knox College (Class of 2029, Sophomore Standing, 12/36 credits).
+> CS & Data Science (Minor in Economics) at Knox College (Class of 2029).
 > Empirical LLM evaluation harnesses, deterministic verification tools, and statistical tail-risk benchmarks.
 
 ## Core Pages
