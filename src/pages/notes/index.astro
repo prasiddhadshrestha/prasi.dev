@@ -27,6 +27,39 @@ const groups = ORDER.map((proj) => {
   description="Case studies from my repos: what I assumed, the controlled test, and what the numbers showed."
   active="notes"
 >
+  <nav class="notes-rail" aria-label="Jump to project notes">
+    {
+      groups.map((group, idx) => (
+        <div class={`rail-item ${idx === 0 ? "is-active" : ""}`} data-rail-target={group.slug}>
+          <button
+            type="button"
+            class={`rail-mark ${group.items.length > 1 ? "is-multi" : ""}`}
+            aria-label={`${group.project} (${group.items.length} ${group.items.length === 1 ? "note" : "notes"})`}
+            data-scroll-to={`group-${group.slug}`}
+          />
+          <div class="rail-popover" role="region" aria-label={group.project}>
+            <div class="rail-pop-head">
+              <span class="rail-pop-title">{group.project}</span>
+              <span class="rail-pop-count">
+                {group.items.length} {group.items.length === 1 ? "note" : "notes"}
+              </span>
+            </div>
+            <ul class="rail-pop-list">
+              {group.items.map((note) => (
+                <li>
+                  <a href={`/notes/${note.id}`}>
+                    <span class="rail-pop-part">Part {note.data.part}</span>
+                    <span class="rail-pop-name">{note.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))
+    }
+  </nav>
+
   <section class="section">
     <p class="kicker">Notes</p>
     <h1>Notes</h1>
@@ -40,7 +73,7 @@ const groups = ORDER.map((proj) => {
   <section class="section">
     {
       groups.map((group) => (
-        <div class="notes-group">
+        <div class="notes-group" id={`group-${group.slug}`} data-group-slug={group.slug}>
           <div class="notes-group-head">
             <a class="notes-group-title" href={`/projects#${group.slug}`}>{group.project}</a>
             <span class="notes-group-count">
@@ -122,9 +155,196 @@ const groups = ORDER.map((proj) => {
   </section>
 </BaseLayout>
 
+<script>
+  function initNotesRail() {
+    const rail = document.querySelector(".notes-rail");
+    if (!rail) return;
+
+    const buttons = rail.querySelectorAll<HTMLButtonElement>("[data-scroll-to]");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.dataset.scrollTo;
+        if (!targetId) return;
+        const el = document.getElementById(targetId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    const groups = Array.from(document.querySelectorAll<HTMLElement>("[data-group-slug]"));
+    const items = new Map<string, Element>();
+    rail.querySelectorAll<HTMLElement>("[data-rail-target]").forEach((el) => {
+      const slug = el.dataset.railTarget;
+      if (slug) items.set(slug, el);
+    });
+
+    const setActive = (slug: string) => {
+      items.forEach((el, key) => {
+        el.classList.toggle("is-active", key === slug);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const slug = (visible[0].target as HTMLElement).dataset.groupSlug;
+          if (slug) setActive(slug);
+        }
+      },
+      { rootMargin: "-15% 0px -60% 0px", threshold: 0 }
+    );
+
+    groups.forEach((g) => observer.observe(g));
+  }
+
+  document.addEventListener("astro:page-load", initNotesRail);
+</script>
+
 <style>
+  .notes-rail {
+    position: fixed;
+    left: max(1rem, calc(50% - 480px - 3.25rem));
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    z-index: 40;
+  }
+
+  .rail-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 2px 10px;
+  }
+
+  .rail-mark {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--muted);
+    opacity: 0.42;
+    cursor: pointer;
+    transition: opacity 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  }
+
+  .rail-mark.is-multi {
+    height: 24px;
+    width: 8px;
+  }
+
+  .rail-item:hover .rail-mark,
+  .rail-item:focus-within .rail-mark {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+
+  .rail-item.is-active .rail-mark {
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  .rail-popover {
+    position: absolute;
+    left: calc(100% + 4px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-6px);
+    width: 280px;
+    padding: 0.85rem 0.95rem;
+    background: var(--bg-soft, #141414);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .rail-item:hover .rail-popover,
+  .rail-item:focus-within .rail-popover {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .rail-pop-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .rail-pop-title {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--text);
+  }
+
+  .rail-pop-count {
+    font-size: 0.74rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .rail-pop-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .rail-pop-list a {
+    display: flex;
+    gap: 0.55rem;
+    align-items: baseline;
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    padding: 0.25rem 0.3rem;
+    border-radius: 6px;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .rail-pop-list a:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+  }
+
+  .rail-pop-part {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .rail-pop-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (max-width: 1120px) {
+    .notes-rail {
+      display: none;
+    }
+  }
+
   .notes-group {
     margin-bottom: 3rem;
+    scroll-margin-top: 2rem;
   }
 
   .notes-group:last-child {
