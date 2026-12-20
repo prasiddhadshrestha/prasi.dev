@@ -1,0 +1,57 @@
+---
+title: "AWQ-Marlin in vLLM Cut GPU Energy per Correct Answer by 59-63%"
+date: "2026-12-17"
+tag: "Part 2 · Kernel & Engine Ablation"
+project: "jevons-compute-telemetry"
+projectSlug: "jct"
+part: 2
+summary: "In a 24-cell L4 ablation (3 repeats), AWQ-Marlin in vLLM 0.35.0 ran 2.6-2.9x faster than BF16 at the same 72 W limit, cutting GPU-board energy per correct answer by 58.8-62.9%."
+repo: "jevons-compute-telemetry v0.3.0"
+repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
+readTime: "3 min read"
+question: "Does switching from Hugging Face static batching and bitsandbytes NF4 to vLLM 0.35.0 and AWQ-Marlin change the GPU-board energy answer on the same NVIDIA L4?"
+baseline: "BF16 Qwen3-4B in vLLM 0.35.0 (c = 1, 4, 16 concurrent prompts) and Hugging Face static batching (B = 1, 16), 40 GSM8K questions, greedy decoding, 3 timing/energy repeats."
+whatBroke: "bitsandbytes could not be loaded in vLLM 0.35.0 (Pydantic validation error), so quantizer, kernel, and engine changed together and could not be separated against v0.2."
+whatChanges: "Measure quantization inside the serving engine you actually deploy; report accuracy alongside energy when n = 40 cannot resolve a 2-3 item gap."
+---
+
+In [Part 1](/notes/jevons-gpu-board-gap), `bitsandbytes` NF4 in Hugging Face static batching ran 29% slower than BF16 at batch size 1 and used more total GPU-board energy at every batch size above 1. That raised an obvious next question: **was 4-bit inherently slower on an L4, or was it the `bitsandbytes` kernel and static Hugging Face engine?**
+
+---
+
+## 24-cell L4 ablation in vLLM 0.35.0
+
+To test a different quantization checkpoint, fused kernel, and serving engine on the same NVIDIA L4 (72 W board limit, Qwen3-4B, 40 GSM8K questions, greedy decoding, 3 timing/energy repeats with precision order alternated), I ran a 24-cell ablation comparing Qwen/Qwen3-4B (BF16) against Qwen/Qwen3-4B-AWQ (`MarlinLinearKernel` verified on all 144 linear layers in `vllm` 0.35.0; `embed_tokens` and `lm_head` stayed BF16) at c = 1, 4, 16 concurrent prompts (offline), plus HF static BF16 at B = 1, 16.
+
+<div class="diagram-box">
+  <div class="diagram-caption">v0.3.0 NVIDIA L4 Ablation (3 repeats): AWQ-Marlin vs. BF16 in vLLM 0.35.0 (click to enlarge)</div>
+  <a href="/images/jevons-v030-awq-vs-bf16.webp" target="_blank" rel="noreferrer">
+    <img src="/images/jevons-v030-awq-vs-bf16.webp" alt="GPU-board energy per correct answer and throughput for AWQ-Marlin vs BF16 in vLLM 0.35.0 on NVIDIA L4" width="1600" height="645" loading="lazy" style="width:100%;height:auto;display:block;" />
+  </a>
+</div>
+
+| Concurrency (c) | BF16 Gross J/correct | AWQ-Marlin Gross J/correct | Gross J/correct Cut | Raw Gross J Cut | Speedup | Accuracy (AWQ vs. BF16, n=40) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 732.84 J | 301.77 J | **-58.8%** | -61.2% | 2.58x | 33/40 vs. 35/40 |
+| 4 | 210.03 J | 80.87 J | **-61.5%** | -63.7% | 2.75x | 33/40 vs. 35/40 |
+| 16 | 79.57 J | 29.52 J | **-62.9%** | -66.0% | 2.93x | 33/40 vs. 36/40 |
+
+* **Same power, less time:** Both configs sat right at the L4's 72 W board limit (71.7-72.0 W), so energy dropped because runtime dropped (2.58x-2.93x faster; spread under 0.3 points across 3 repeats). With both at 72 W, above-idle (-59.0% to -63.2%) and gross savings coincide.
+* **Accuracy not resolved at n = 40:** AWQ answered 33/40 correctly vs. 35-36/40 for BF16. Decoding was deterministic, so accuracy is a single 40-question sample, too small to confirm or rule out a real gap.
+
+---
+
+## Engine stack comparison (BF16 only)
+
+On the same L4 and questions, keeping precision fixed at BF16:
+* **Batch / concurrency = 1 (engine stack):** vLLM used **35.1% less** GPU-board energy per correct answer than Hugging Face `generate` (1,128.54 to 732.84 J; 1.70x throughput).
+* **Batch / concurrency = 16 (engine + scheduling):** vLLM used **53.7% less** than Hugging Face static batching (171.83 to 79.57 J; 2.24x throughput). Hugging Face measured 41.4% padding waste (the vLLM 0.0 value in the manifest was hardcoded, not measured).
+
+---
+
+## Why I cannot isolate the kernel alone against v0.2
+
+* v0.2 found `bitsandbytes` NF4 under Hugging Face static batching used more GPU-board energy than BF16 at B >= 2 (consistent with Poddar et al., NAACL 2025).
+* v0.3.0 found the opposite for Qwen's AWQ checkpoint with `MarlinLinearKernel` under `vllm` (consistent with Frantar et al., MARLIN, PPoPP 2025 for the speedup mechanism, Chung et al., ML.ENERGY, NeurIPS 2025 for batching as a dominant lever, and Yu et al., Orca, OSDI 2022 for static padding waste).
+* Because `bitsandbytes` failed Pydantic validation inside `vllm` 0.35.0 (`Unknown quantization method: bitsandbytes`), quantizer, kernel, and engine all changed at once. This run does not show which single change drove the reversal against v0.2.
+* *(System boundary: NVML GPU-board energy only; CPU, host RAM, storage, and cooling excluded. Steady-state generation only. Idle baseline [~18 W in v0.3] is measured differently from v0.2 [~34.8 W], so above-idle numbers are not comparable across versions.)*

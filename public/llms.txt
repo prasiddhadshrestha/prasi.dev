@@ -16,7 +16,7 @@
 ## Core Public Flagships & Case Studies
 1. rlhf-mode-collapse-bench (v0.4.1): https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench | Case Studies: https://prasi.dev/notes/rlhf-goodhart-gap (v0.3.1), https://prasi.dev/notes/grpo-format-and-openings (v0.4.0-v0.4.1)
 2. tailbench (v0.3.0): https://github.com/prasiddhadshrestha/tailbench | Case Study: https://prasi.dev/notes/tailbench-fat-tails
-3. jevons-compute-telemetry (v0.3.0): https://github.com/prasiddhadshrestha/jevons-compute-telemetry | Case Study: https://prasi.dev/notes/jevons-gpu-board-gap
+3. jevons-compute-telemetry (v0.3.0): https://github.com/prasiddhadshrestha/jevons-compute-telemetry | Case Studies: https://prasi.dev/notes/jevons-gpu-board-gap (v0.2), https://prasi.dev/notes/jevons-awq-marlin-vllm (v0.3)
 4. sieve (v0.1.0): https://github.com/prasiddhadshrestha/sieve | Case Study: https://prasi.dev/notes/sieve-visual-pdf-traps
 5. spadio (NASA Space Apps 2026): https://github.com/prasiddhadshrestha/spadio | Live: https://prasiddhadshrestha.github.io/spadio/
 6. video-gen-lab (Wan 2.1 LoRA): https://github.com/prasiddhadshrestha/video-gen-lab | Workbench: https://prasi.dev/projects#videogen
