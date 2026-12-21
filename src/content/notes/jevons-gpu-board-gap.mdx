@@ -1,7 +1,7 @@
 ---
 title: "4-Bit Saved 43% Above Idle, but Only 5.7% Counting the Whole GPU Board"
 date: "2026-12-06"
-tag: "Part 1 · Hardware Telemetry & Econ"
+tag: "Exp 1 · Hardware Telemetry & Econ"
 project: "jevons-compute-telemetry"
 projectSlug: "jct"
 part: 1
@@ -33,14 +33,14 @@ If a "more efficient" mode runs slower, the GPU stays awake longer drawing idle 
 
 ## Five-pair measurements on NVIDIA L4 (600 evals)
 
-To keep leftover heat or boost-clock drift from spoiling the next run, every block had to pass a cooldown check (`evaluate_stability`) first (20s of polling showing temperature slope ≤ 0.1 C/s and idle power spread ≤ 5%), across 10 alternating BF16 vs. `bitsandbytes` NF4 blocks (60 unique math questions answered 5 times per precision = 600 evaluations) on Qwen3-4B:
+To keep leftover heat or boost-clock drift from spoiling the next run, every block had to pass a 20-second cooldown check first (temperature slope ≤ 0.1 C/s and idle power spread ≤ 5%), across 10 alternating BF16 vs. `bitsandbytes` NF4 blocks (60 unique math questions answered 5 times per precision = 600 evaluations) on Qwen3-4B:
 
 * **Accuracy (GSM8K-40 + MATH-20):** Tied at **76.7%** (230/300 correct answers per precision, which did not show the expected 4-bit accuracy drop in this run).
 * **Compute energy:** Dropped **42.8%** (925 J to 530 J per correct answer).
 * **Runtime (batch=1):** Unpacking `bitsandbytes` NF4 weights one question at a time ran **29.1% slower**.
 * **Gross GPU energy (idle-inclusive):** Because the GPU stayed awake drawing idle power longer, gross GPU savings shrank to **5.7%** (1,792 J to 1,690 J per correct answer).
 
-*(Audit totals across all 5 pairs: 6,449.1s vs 8,322.8s runtime; 412.24 kJ vs 388.63 kJ gross GPU energy; `r_e` = 0.5725 compute ratio vs 0.9427 gross GPU ratio; 21/21 local `pytest` checks and 0 `ruff` issues.)*
+*(Audit totals across all 5 pairs: 6,449.1s vs 8,322.8s runtime; 412.24 kJ vs 388.63 kJ gross GPU energy; `r_e` = 0.5725 compute ratio vs 0.9427 gross GPU ratio.)*
 
 ---
 
@@ -55,7 +55,7 @@ To test whether batching rescues `bitsandbytes` NF4, I ran a single-pass static-
   </a>
 </div>
 
-1. **`bitsandbytes` NF4 used more gross GPU energy than BF16 at every B >= 2 in this sweep (despite drawing less power):** I expected batching to widen NF4's small B=1 gross lead. Instead, once B >= 2, BF16 carries its heavier weights once and runs for multiple prompts, while `bitsandbytes` NF4 drew lower average power (60.8 W vs 69.0 W at B=16) yet ran so much longer that it used **more total energy** (274.9 J vs 133.3 J at B = 16). Poddar et al. (NAACL 2025) already reported this total-energy penalty for `bitsandbytes` 4-bit at fixed batch sizes.
+1. **`bitsandbytes` NF4 used more gross GPU energy than BF16 at every B >= 2 in this sweep (despite drawing less power):** I expected batching to widen NF4's small B=1 gross lead. Instead, once B >= 2, BF16 carries its heavier weights once and runs for multiple prompts, while `bitsandbytes` NF4 drew lower average power (60.8 W vs 69.0 W at B=16) yet ran so much longer that it used **more gross GPU-board energy** (274.9 J vs 133.3 J at B = 16). Poddar et al. (NAACL 2025) already reported this energy penalty for `bitsandbytes` 4-bit at fixed batch sizes.
 2. **Batching BF16 cut gross GPU energy by 89.5%:** I expected quantization to be the bigger lever than batching. Instead, consistent with ML.ENERGY (Chung et al., NeurIPS 2025), scaling BF16 from B = 1 (n=40) to B = 16 (n=32) dropped gross GPU energy from 1,272.5 J to 133.3 J per correct answer (9.5x less energy) and boosted throughput 9.8x (15.2 to 149.2 tok/s). That used 9.1x less energy than `bitsandbytes` NF4 at B=1 (batching plus precision), and 2.06x less than `bitsandbytes` NF4 at equal B=16.
 3. **`bitsandbytes` NF4 used more peak VRAM than BF16 at B = 16 (13.1 GB vs 11.3 GB):** I expected 4-bit weights to keep peak VRAM strictly lower at every batch size. Instead, picture a 16-lane tollbooth where 15 cars finish in 100 tokens while 1 slow NF4 straggler drags to 768 tokens. Static batching forced all 16 lanes to stay open (56.6% dead waiting slots vs 33.0% on BF16), likely because the longest sequence keeps the whole batch's KV cache allocated (the static-batching waste that continuous batching removes; Yu et al., Orca, OSDI 2022).
 
@@ -63,7 +63,7 @@ To test whether batching rescues `bitsandbytes` NF4, I ran a single-pass static-
 
 ## Follow-up: v0.3.0 in vLLM 0.35.0
 
-In [Part 2: AWQ-Marlin in vLLM Cut GPU Energy per Correct Answer by 59-63%](/notes/jevons-awq-marlin-vllm), I tested Qwen's AWQ checkpoint with `MarlinLinearKernel` inside `vllm` 0.35.0 on the same L4 (24-cell ablation, 3 repeats), plus a BF16 engine comparison against Hugging Face static batching.
+In [Exp 2: AWQ-Marlin in vLLM Cut GPU Energy per Correct Answer by 59-63%](/notes/jevons-awq-marlin-vllm), I tested Qwen's AWQ checkpoint with `MarlinLinearKernel` inside `vllm` 0.35.0 on the same L4 (24-cell ablation, 3 repeats), plus a BF16 engine comparison against Hugging Face static batching.
 
 ---
 
@@ -71,7 +71,7 @@ In [Part 2: AWQ-Marlin in vLLM Cut GPU Energy per Correct Answer by 59-63%](/not
 
 Measuring the GPU only tells me the energy cost per answer. As a sensitivity check (inspired by Jevons Paradox, where efficiency gains can be offset by higher usage), the break-even identity `m* = 1 / r_e` reports how much demand growth would cancel the batch=1 saving:
 
-* **Compute-only view (-42.8%):** Usage would have to grow **+74.7% (1.75x)** before all savings disappear (eps* = 0.8047 at a 50% price cut).
-* **Gross GPU view (-5.7%):** Just **+6.1% extra usage (1.06x, eps* = 0.085 at a 50% price cut)** wipes out the entire win, and at every batch size B >= 2 in the v0.2 sweep, `bitsandbytes` NF4 starts behind from prompt #1.
+* **Compute-only view (-42.8%):** Usage would have to grow **+74.7% (1.75x)** before all savings disappear.
+* **Gross GPU view (-5.7%):** Just **+6.1% extra usage (1.06x)** wipes out the entire win, and at every batch size B >= 2 in the v0.2 sweep, `bitsandbytes` NF4 starts behind from prompt #1.
 
-*(Boundary note: GPU-board energy from NVML on one NVIDIA L4 [72 W limit], Qwen3-4B, 40 GSM8K questions, greedy decoding, vLLM 0.35.0; steady-state generation only [CPU, host RAM, storage, and cooling excluded]. AWQ uses Qwen's published AWQ checkpoint, not on-the-fly quantization. bitsandbytes could not be loaded in vLLM 0.35.0, so kernel and engine effects are not separated. Idle baseline [~18 W in v0.3] is measured differently from v0.2 [~34.8 W]; above-idle numbers are not comparable across versions. The break-even demand multiplier `m* = 1 / r_e` is an algebraic sensitivity identity, not an empirical measurement of market-wide AI demand.)*
+*(Boundary note: GPU-board energy from NVML on one NVIDIA L4, Qwen3-4B, Hugging Face static batching, v0.1-v0.2; CPU, host RAM, storage, and cooling excluded. Idle baseline [~34.8 W in v0.2] is measured differently from v0.3 [~18 W], so above-idle numbers are not comparable across versions. The break-even demand multiplier `m* = 1 / r_e` is an algebraic sensitivity identity, not an empirical measurement of market-wide AI demand.)*
