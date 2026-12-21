@@ -5,7 +5,7 @@ tag: "Part 2 · RLVR & Evaluation"
 project: "rlhf-mode-collapse-bench"
 projectSlug: "rlhf"
 part: 2
-summary: "A strict grader made a 200-step GRPO run look +21 pts smarter even though it only learned to emit ####. Removing format from reward and score beat a coin-flip control by +11.5 pts on GSM8K-500."
+summary: "A strict grader made a 200-step reinforcement learning (GRPO) run look +21 pts smarter via format-sensitive reward gaming (emitting ####). Removing format from reward and score beat a coin-flip control by +11.5 pts on GSM8K-500."
 repo: "rlhf-mode-collapse-bench v0.4.1"
 repoUrl: "https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench"
 readTime: "5 min read"
@@ -18,7 +18,7 @@ whatChanges: "Strip format markers out of both reward and scoring, always run a 
 Earlier in [Part 1](/notes/rlhf-goodhart-gap), automated style counters celebrated a -75.6% drop in AI clichés that a blind human reader did not feel. Two follow-up questions remained:
 
 1. **Why can a post-trained model look *more* lexically varied inside a single essay while 20 runs on the same prompt sound like clones?**
-2. **When I train a small base model with RL (GRPO) on math word problems, does it get better at math, or just better at putting the answer in the box the grader wants?**
+2. **When I train a small base model with reinforcement learning (GRPO) on math word problems, does it get better at math, or just game the box the grader wants?**
 
 ---
 
