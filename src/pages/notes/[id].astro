@@ -42,7 +42,7 @@ const noteJsonLd = {
   jsonLd={noteJsonLd}
 >
   <section class="section">
-    <p class="kicker">{note.data.tag} · {note.data.readTime}</p>
+    <p class="kicker">{note.data.tag.replace(/^Part\s+/, "Exp ")} · {note.data.readTime}</p>
     <h1>{note.data.title}</h1>
     <p class="lead">{note.data.summary}</p>
     <div class="cta-row">
@@ -70,7 +70,7 @@ const noteJsonLd = {
     </div>
 
     <p class="part-meta">
-      Part {note.data.part} of {totalParts} in <a class="inline-link" href={`/projects#${note.data.projectSlug}`}>{note.data.project}</a>{nextNote ? <> · Next: <a class="inline-link" href={`/notes/${nextNote.id}`}>{nextNote.data.title} -&gt;</a></> : ""}
+      Exp {note.data.part} of {totalParts} in <a class="inline-link" href={`/projects#${note.data.projectSlug}`}>{note.data.project}</a>{nextNote ? <> · Next: <a class="inline-link" href={`/notes/${nextNote.id}`}>{nextNote.data.title} -&gt;</a></> : ""}
     </p>
   </section>
 

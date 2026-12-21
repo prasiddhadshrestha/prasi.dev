@@ -388,6 +388,15 @@ h2 {
   border: 1px solid var(--border);
 }
 
+.diagram-box img {
+  border-radius: 4px;
+  filter: invert(0.95) hue-rotate(180deg);
+}
+
+[data-theme="light"] .diagram-box img {
+  filter: none;
+}
+
 .diagram-caption {
   font-family: var(--sans);
   font-size: 0.8rem;
