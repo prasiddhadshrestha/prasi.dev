@@ -224,6 +224,7 @@ h2 {
 }
 
 @media (max-width: 820px) {
+  .grid-2,
   .grid-3 {
     grid-template-columns: 1fr;
   }
