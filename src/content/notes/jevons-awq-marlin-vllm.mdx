@@ -55,4 +55,8 @@ On the same L4 and questions, keeping precision fixed at BF16:
 * v0.2 found `bitsandbytes` NF4 under Hugging Face static batching used more GPU-board energy than BF16 at B >= 2 (consistent with Poddar et al., NAACL 2025).
 * v0.3.0 found the opposite for Qwen's AWQ checkpoint with `MarlinLinearKernel` under `vllm` (consistent with Frantar et al., MARLIN, PPoPP 2025 for the speedup mechanism, Chung et al., ML.ENERGY, NeurIPS 2025 for batching as a dominant lever, and Yu et al., Orca, OSDI 2022 for static padding waste).
 * Because `bitsandbytes` failed Pydantic validation inside `vllm` 0.35.0 (`Unknown quantization method: bitsandbytes`), quantizer, kernel, and engine all changed at once. This run does not show which single change drove the reversal against v0.2.
-* *(System boundary: NVML GPU-board energy only; CPU, host RAM, storage, and cooling excluded. Steady-state generation only. Idle baseline [~18 W in v0.3] is measured differently from v0.2 [~34.8 W], so above-idle numbers are not comparable across versions.)*
+<aside class="fence">
+
+**System boundary.** NVML GPU-board energy only; CPU, host RAM, storage, and cooling excluded. Steady-state generation only. Idle baseline [~18 W in v0.3] is measured differently from v0.2 [~34.8 W], so above-idle numbers are not comparable across versions.
+
+</aside>

@@ -16,6 +16,7 @@ whatChanges: "Never judge AI efficiency by above-idle compute alone: at batch=1,
 ---
 
 > "It is wholly a confusion of ideas to suppose that the economical use of fuel is equivalent to a diminished consumption. The very contrary is the truth."
+>
 > William Stanley Jevons, *The Coal Question* (1865)
 
 A GPU bills like a taxi meter: a charge for every second it is on, plus a charge for the work. I shrank Qwen3-4B from 16-bit (BF16) to 4-bit (`bitsandbytes` NF4), and the work charge fell 42.8%. But the 4-bit model ran 29% longer while the L4 drew about 31 W just being on, so the whole-board saving was only 5.7%. **Count the whole meter, not just the work.**
@@ -30,7 +31,11 @@ When an AI model runs, there are two completely different GPU energy bills:
 
 If a "more efficient" mode runs slower, the GPU stays awake longer drawing idle power.
 
-*(System boundary: all energy numbers are NVML GPU-board energy only; CPU, host RAM, storage, and datacenter cooling/PUE are excluded.)*
+<aside class="fence">
+
+**System boundary.** All energy numbers are NVML GPU-board energy only; CPU, host RAM, storage, and datacenter cooling/PUE are excluded.
+
+</aside>
 
 ---
 
@@ -43,7 +48,11 @@ Each block started only after the GPU had cooled and settled for 20 seconds (tem
 * **Runtime (batch=1):** Unpacking `bitsandbytes` NF4 weights one question at a time ran **29.1% slower**.
 * **Gross GPU energy (idle-inclusive):** Because the GPU stayed awake drawing idle power longer, gross GPU savings shrank to **5.7%** (1,792 J to 1,690 J per correct answer).
 
-*(Audit totals across all 5 pairs: 6,449.1s vs 8,322.8s runtime; 412.24 kJ vs 388.63 kJ gross GPU energy; 4-bit used 57.3% of the work energy and 94.3% of the gross GPU-board energy.)*
+<aside class="fence">
+
+**Audit totals across all 5 pairs.** 6,449.1s vs 8,322.8s runtime; 412.24 kJ vs 388.63 kJ gross GPU energy; 4-bit used 57.3% of the work energy and 94.3% of the gross GPU-board energy.
+
+</aside>
 
 ---
 
@@ -77,4 +86,8 @@ Jevons' point is that cheaper use invites more use. So how much more use would e
 * **Compute-only view (-42.8%):** Usage would have to grow **+74.7% (1.75x)** before all savings disappear.
 * **Gross GPU view (-5.7%):** Just **+6.1% extra usage (1.06x)** wipes out the entire win, and at every batch size B >= 2 in the v0.2 sweep, `bitsandbytes` NF4 starts behind from prompt #1.
 
-*(Boundary note: GPU-board energy from NVML on one NVIDIA L4, Qwen3-4B, Hugging Face static batching, v0.1-v0.2; CPU, host RAM, storage, and cooling excluded. Idle baseline was ~31.5 W per block in Phase 1 (27.6-33.6 W), ~34.8 W in v0.2 and ~18 W in v0.3 (measured after a warm-up, one process per cell), so above-idle numbers are not comparable across versions. The 5.7% gross figure does not depend on idle; the 42.8% above-idle figure does, and with an 18 W idle it would be about 19%. The break-even demand multiplier `m* = 1 / r_e` is an algebraic sensitivity identity, not an empirical measurement of market-wide AI demand.)*
+<aside class="fence">
+
+**Boundary note.** GPU-board energy from NVML on one NVIDIA L4, Qwen3-4B, Hugging Face static batching, v0.1-v0.2; CPU, host RAM, storage, and cooling excluded. Idle baseline was ~31.5 W per block in Phase 1 (27.6-33.6 W), ~34.8 W in v0.2 and ~18 W in v0.3 (measured after a warm-up, one process per cell), so above-idle numbers are not comparable across versions. The 5.7% gross figure does not depend on idle; the 42.8% above-idle figure does, and with an 18 W idle it would be about 19%. The break-even demand multiplier `m* = 1 / r_e` is an algebraic sensitivity identity, not an empirical measurement of market-wide AI demand.
+
+</aside>
