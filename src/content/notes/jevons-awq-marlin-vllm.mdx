@@ -11,17 +11,17 @@ repoUrl: "https://github.com/prasiddhadshrestha/jevons-compute-telemetry"
 readTime: "3 min read"
 question: "Does switching from Hugging Face static batching and bitsandbytes NF4 to vLLM 0.35.0 and AWQ-Marlin change the GPU-board energy answer on the same NVIDIA L4?"
 baseline: "BF16 Qwen3-4B in vLLM 0.35.0 (c = 1, 4, 16 concurrent prompts) and Hugging Face static batching (B = 1, 16), 40 GSM8K questions, greedy decoding, 3 timing/energy repeats."
-whatBroke: "bitsandbytes could not be loaded in vLLM 0.35.0 (Pydantic validation error), so quantizer, kernel, and engine changed together and could not be separated against v0.2."
-whatChanges: "Measure quantization inside the serving engine you actually deploy; report accuracy alongside energy when n = 40 cannot resolve a 2-3 item gap."
+whatBroke: "vLLM 0.35.0 does not accept bitsandbytes, so Exp 1's 4-bit format could not run in the new engine. The 4-bit format, its kernel and the engine all changed at once, and this run cannot say which one mattered."
+whatChanges: "Measure quantization inside the serving engine you actually deploy, and print accuracy and n next to every energy number: at 40 questions, a 2-3 answer gap is too small to call."
 ---
 
-In [Exp 1](/notes/jevons-gpu-board-gap), `bitsandbytes` NF4 in Hugging Face static batching ran 29% slower than BF16 at batch size 1 and used more gross GPU-board energy at every batch size above 1. That raised an obvious next question: **was 4-bit inherently slower on an L4, or was it the `bitsandbytes` kernel and static Hugging Face engine?**
+In [Exp 1](/notes/jevons-gpu-board-gap), `bitsandbytes` NF4 in Hugging Face static batching ran 29% slower than BF16 at batch size 1 and used more gross GPU-board energy at every batch size above 1. **So is 4-bit just slow on an L4, or was it the `bitsandbytes` format and Hugging Face's engine?**
 
 ---
 
 ## 24-cell L4 ablation in vLLM 0.35.0
 
-To test a different quantization checkpoint, fused kernel, and serving engine on the same NVIDIA L4 (72 W board limit, Qwen3-4B, 40 GSM8K questions, greedy decoding, 3 timing/energy repeats with precision order alternated), I ran a 24-cell ablation comparing Qwen/Qwen3-4B (BF16) against Qwen/Qwen3-4B-AWQ (`MarlinLinearKernel` verified on all 144 linear layers in `vllm` 0.35.0; `embed_tokens` and `lm_head` stayed BF16) at c = 1, 4, 16 concurrent prompts (offline), plus HF static BF16 at B = 1, 16.
+Same L4 (72 W board limit), same 40 GSM8K questions, greedy decoding, both models run by vLLM 0.35.0. Only the weights changed: full-precision Qwen3-4B (BF16) vs. Qwen's own 4-bit AWQ checkpoint, which vLLM ran on its fast Marlin kernel (checked in the log on all 144 linear layers; the embedding and output layers stayed BF16). I tested 1, 4 and 16 concurrent prompts (offline), 3 timing/energy repeats each with the order alternated, plus Hugging Face BF16 at batch 1 and 16 for the engine comparison: 24 cells in all.
 
 <div class="diagram-box">
   <div class="diagram-caption">v0.3.0 NVIDIA L4 Ablation (3 repeats): AWQ-Marlin vs. BF16 in vLLM 0.35.0 (click to enlarge)</div>
@@ -30,14 +30,14 @@ To test a different quantization checkpoint, fused kernel, and serving engine on
   </a>
 </div>
 
-| Concurrency (c) | BF16 Gross J/correct | AWQ-Marlin Gross J/correct | Gross J/correct Cut | Raw Gross J Cut | Speedup | Accuracy (AWQ vs. BF16, n=40) |
+| Concurrent prompts | BF16 J per correct answer | AWQ-Marlin J per correct answer | Cut per correct answer | Cut in whole-run energy | Speedup | Correct (AWQ vs. BF16, of 40) |
 |---:|---:|---:|---:|---:|---:|---:|
 | 1 | 732.84 J | 301.77 J | **-58.8%** | -61.2% | 2.58x | 33/40 vs. 35/40 |
 | 4 | 210.03 J | 80.87 J | **-61.5%** | -63.7% | 2.75x | 33/40 vs. 35/40 |
 | 16 | 79.57 J | 29.52 J | **-62.9%** | -66.0% | 2.93x | 33/40 vs. 36/40 |
 
 * **Same power, less time:** Both configs sat right at the L4's 72 W board limit (71.7-72.0 W), so energy dropped because runtime dropped (2.58x-2.93x faster; gross energy-per-correct cut spread under 0.3 points across 3 repeats). With both at 72 W, above-idle (-59.0% to -63.2%) and gross savings coincide.
-* **Raw vs. per-correct energy:** `Raw Gross J Cut` compares total run energy; `Gross J/correct Cut` divides by correct answers (33 vs. 35-36/40), which narrows the gap slightly.
+* **Whole-run vs. per-correct energy:** the whole-run cut compares total energy for the 40 questions; the per-correct cut divides by correct answers (33 vs. 35-36), which narrows the gap slightly because AWQ got fewer right.
 * **Accuracy not resolved at n = 40:** AWQ answered 33/40 correctly vs. 35-36/40 for BF16. Decoding was deterministic, so accuracy is a single 40-question sample, too small to confirm or rule out a real gap.
 
 ---

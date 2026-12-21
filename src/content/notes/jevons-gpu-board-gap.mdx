@@ -36,7 +36,7 @@ If a "more efficient" mode runs slower, the GPU stays awake longer drawing idle 
 
 ## Five-pair measurements on NVIDIA L4 (600 evals)
 
-To keep leftover heat or boost-clock drift from spoiling the next run, every block had to pass a 20-second cooldown check first (temperature slope ≤ 0.1 C/s and idle power spread ≤ 5%), across 10 alternating BF16 vs. `bitsandbytes` NF4 blocks (60 unique math questions answered 5 times per precision = 600 evaluations) on Qwen3-4B:
+Each block started only after the GPU had cooled and settled for 20 seconds (temperature changing ≤ 0.1 C/s, idle power within 5%), so heat from one run couldn't skew the next. I alternated BF16 and `bitsandbytes` NF4 over 10 blocks on Qwen3-4B: 60 math questions, 5 times each per precision, 600 answers in all:
 
 * **Accuracy (GSM8K-40 + MATH-20):** 46/60 for both (76.7%). Decoding was greedy, so all 5 repeats gave the same answers; NF4 missed 1 more GSM8K question and got 1 more MATH question right. 60 questions are too few to rule out a small accuracy drop.
 * **Compute energy:** Dropped **42.8%** (925 J to 530 J per correct answer).
@@ -49,7 +49,7 @@ To keep leftover heat or boost-clock drift from spoiling the next run, every blo
 
 ## Batch-size crossover sweep (v0.2.0, B = 1..16)
 
-To test whether batching rescues `bitsandbytes` NF4, I ran a single-pass static-batching sweep (1 block per precision per batch size, n = 1 per cell, no confidence intervals) across B = 1, 2, 4, 8 (n = 40 GSM8K items) and B = 16 (n = 32 items) on NVIDIA L4. These results match published findings that `bitsandbytes` 4-bit is slower and uses more energy at a fixed batch size, and that batching is the dominant lever (Poddar et al., NAACL 2025; Chung et al., ML.ENERGY, NeurIPS 2025); what this run adds is the gross-vs.-incremental accounting flip on the same stability-gated hardware run.
+Does batching rescue `bitsandbytes` NF4? I ran each batch size once per precision on the L4, with Hugging Face static batching: B = 1, 2, 4, 8 on 40 GSM8K questions and B = 16 on 32 (one run per cell, so no confidence intervals). The direction matches published work: `bitsandbytes` 4-bit is slower and costlier at a fixed batch size, and batching is the bigger lever (Poddar et al., NAACL 2025; Chung et al., ML.ENERGY, NeurIPS 2025). What this run adds is the flip between above-idle and whole-board accounting, on the same stability-gated hardware.
 
 <div class="diagram-box">
   <div class="diagram-caption">Measured NVIDIA L4 Sweep (B = 1..16): Gross GPU Energy per Correct Answer &amp; Throughput (click to enlarge)</div>
@@ -58,7 +58,7 @@ To test whether batching rescues `bitsandbytes` NF4, I ran a single-pass static-
   </a>
 </div>
 
-1. **`bitsandbytes` NF4 used more gross GPU energy than BF16 at every B >= 2 in this sweep (despite drawing less power):** I expected batching to widen NF4's small B=1 gross lead. Instead, once B >= 2, BF16 carries its heavier weights once and runs for multiple prompts, while `bitsandbytes` NF4 drew lower average power (60.8 W vs 69.0 W at B=16) yet ran so much longer that it used **more gross GPU-board energy** (274.9 J vs 133.3 J at B = 16). Poddar et al. (NAACL 2025) already reported this energy penalty for `bitsandbytes` 4-bit at fixed batch sizes.
+1. **`bitsandbytes` NF4 used more gross GPU energy than BF16 at every B >= 2 in this sweep (despite drawing less power):** I expected batching to widen NF4's small B=1 gross lead. Instead, NF4 stayed slower at every batch size (0.53-0.83x BF16's speed). At B = 1 its lower power just covered that; from B = 2 on it didn't. At B = 16 NF4 drew less power (60.8 W vs 69.0 W) but ran about twice as long (118 s vs 56 s), so it used **more gross GPU-board energy** (274.9 J vs 133.3 J per correct answer). Poddar et al. (NAACL 2025) already reported this energy penalty for `bitsandbytes` 4-bit at fixed batch sizes.
 2. **Batching BF16 cut gross GPU energy by 89.5%:** I expected quantization to be the bigger lever than batching. Instead, consistent with ML.ENERGY (Chung et al., NeurIPS 2025), scaling BF16 from B = 1 (n=40) to B = 16 (n=32) dropped gross GPU energy from 1,272.5 J to 133.3 J per correct answer (9.5x less energy) and boosted throughput 9.8x (15.2 to 149.2 tok/s). That used 9.1x less energy per correct answer than `bitsandbytes` NF4 at B=1 (batching plus precision), and 2.06x less per correct answer than `bitsandbytes` NF4 at equal B=16 (1.85x raw run energy; NF4 got 26/32 vs. BF16 29/32).
 3. **`bitsandbytes` NF4 showed more peak GPU memory than BF16 at B = 16 (13.1 GB vs 11.3 GB):** I expected 4-bit weights to keep memory lower at every batch size. This is NVML device memory, which includes PyTorch's cached blocks, and I did not measure what filled it. Separately, static batching makes every answer in a batch wait for the longest one, like a 16-lane tollbooth that stays open until the last car leaves: one NF4 answer ran to the 768-token cap, and 56.6% of NF4's generation slots were waiting slots vs. 33.0% for BF16 (the waste continuous batching removes; Yu et al., Orca, OSDI 2022).
 
@@ -72,7 +72,7 @@ In [Exp 2: AWQ-Marlin in vLLM Cut GPU Energy per Correct Answer by 59-63%](/note
 
 ## Break-even demand sensitivity
 
-Measuring the GPU only tells me the energy cost per answer. As a sensitivity check (inspired by Jevons Paradox, where efficiency gains can be offset by higher usage), the break-even identity `m* = 1 / r_e` reports how much demand growth would cancel the batch=1 saving:
+Jevons' point is that cheaper use invites more use. So how much more use would erase this saving? If 4-bit needs a fraction `r_e` of BF16's energy per correct answer, usage can grow by a factor of `m* = 1 / r_e` before total energy is back where it started (a sensitivity check at batch = 1, not a market forecast):
 
 * **Compute-only view (-42.8%):** Usage would have to grow **+74.7% (1.75x)** before all savings disappear.
 * **Gross GPU view (-5.7%):** Just **+6.1% extra usage (1.06x)** wipes out the entire win, and at every batch size B >= 2 in the v0.2 sweep, `bitsandbytes` NF4 starts behind from prompt #1.
