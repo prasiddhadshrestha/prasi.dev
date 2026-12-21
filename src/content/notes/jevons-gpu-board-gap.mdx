@@ -15,6 +15,9 @@ whatBroke: "At batch=1, unpacking bitsandbytes NF4 weights ran 29% slower and ke
 whatChanges: "Never judge AI efficiency by above-idle compute alone: at batch=1, just +6.1% extra usage cancels all bitsandbytes NF4 gross GPU savings, while batching BF16 cuts gross GPU energy by 89.5%."
 ---
 
+> "It is wholly a confusion of ideas to suppose that the economical use of fuel is equivalent to a diminished consumption. The very contrary is the truth."
+> William Stanley Jevons, *The Coal Question* (1865)
+
 A GPU bills like a taxi meter: a charge for every second it is on, plus a charge for the work. I shrank Qwen3-4B from 16-bit (BF16) to 4-bit (`bitsandbytes` NF4), and the work charge fell 42.8%. But the 4-bit model ran 29% longer while the L4 drew about 31 W just being on, so the whole-board saving was only 5.7%. **Count the whole meter, not just the work.**
 
 ---
