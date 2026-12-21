@@ -36,7 +36,7 @@ To test a different quantization checkpoint, fused kernel, and serving engine on
 | 4 | 210.03 J | 80.87 J | **-61.5%** | -63.7% | 2.75x | 33/40 vs. 35/40 |
 | 16 | 79.57 J | 29.52 J | **-62.9%** | -66.0% | 2.93x | 33/40 vs. 36/40 |
 
-* **Same power, less time:** Both configs sat right at the L4's 72 W board limit (71.7-72.0 W), so energy dropped because runtime dropped (2.58x-2.93x faster; spread under 0.3 points across 3 repeats). With both at 72 W, above-idle (-59.0% to -63.2%) and gross savings coincide.
+* **Same power, less time:** Both configs sat right at the L4's 72 W board limit (71.7-72.0 W), so energy dropped because runtime dropped (2.58x-2.93x faster; gross energy-per-correct cut spread under 0.3 points across 3 repeats). With both at 72 W, above-idle (-59.0% to -63.2%) and gross savings coincide.
 * **Raw vs. per-correct energy:** `Raw Gross J Cut` compares total run energy; `Gross J/correct Cut` divides by correct answers (33 vs. 35-36/40), which narrows the gap slightly.
 * **Accuracy not resolved at n = 40:** AWQ answered 33/40 correctly vs. 35-36/40 for BF16. Decoding was deterministic, so accuracy is a single 40-question sample, too small to confirm or rule out a real gap.
 
