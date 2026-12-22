@@ -5,7 +5,7 @@ tag: "Exp 1 · Goodhart's Law"
 project: "rlhf-mode-collapse-bench"
 projectSlug: "rlhf"
 part: 1
-summary: "Prompt steering cut AI clichés 75.6% on Qwen3-8B. In a 30-pair blind test with one rater (me), Naturalness went 10 vs. 12 with 8 ties. This note covers what the counter missed."
+summary: "Prompt steering cut AI clichés 75.6% on Qwen3-8B. In a 30-pair blind test with one rater (me), my steered text won 10 pairs on Naturalness, the plain model won 12, and 8 tied. This note covers what the counter missed."
 repo: "rlhf-mode-collapse-bench v0.3.1"
 repoUrl: "https://github.com/prasiddhadshrestha/rlhf-mode-collapse-bench"
 readTime: "4 min read"
@@ -23,7 +23,7 @@ If you read enough ChatGPT or Qwen essays, you start spotting the same fingerpri
 
 Why? When models go through post-training (preference tuning, or for small Qwen3 models like 4B and 8B, strong-to-weak distillation from preference-tuned teachers per Qwen3 Tech Report §4), they also lose diversity. On 10 public-domain essays, post-trained Qwen3-4B had **33.2%** lower next-token entropy (2.9646 to 1.9790 nats) and half the sentence-length burstiness (0.541 to 0.284) of Qwen3-4B-Base.
 
-My question was straightforward: **can I bring back natural rhythm without crossing the deterministic Reasoning-50 check** (10 hand-written math/logic questions plus 40 GSM8K-style templated word problems; not the official openai/gsm8k test set)?
+So my question: **can I bring back natural rhythm without breaking the model's reasoning?** To catch breakage I used Reasoning-50, my own 50-question check: 10 hand-written logic and math questions plus 40 templated word problems in the style of GSM8K (not the official test set).
 
 ---
 
@@ -33,7 +33,7 @@ Every easy fix hit a wall:
 
 1. **Output knobs (Temperature, Min-P, Logit Bias) stopped at 0.28 burstiness.** Penalizing 58 cliché tokens (-3.0 logit bias) barely moved cliché counts (3.03 to 2.67 per 1k) while leaving sentence rhythm flat; in sampled outputs it swapped in near-synonyms.
 2. **Fast test-time training (In-Place-TTT) memorized the reference passage.** Taking 8 steps on a short chunk drove training loss down (3.74 to 0.0855) while hurting held-out perplexity (36.94 to 63.36) and dropping clean reasoning (8/8 to 6/8).
-3. **Aggressive weight retraining (DPO-286) crossed guardrails or narrowed vocabulary.** On Qwen3-4B, it cut clichés by 46.7% and crossed the preset Reasoning-50 limit (47 to 44/50, paired 95% CI -16 to +4 pts, [FN-04](/research)). On Qwen3-8B, vocabulary variety dropped (0.863 to 0.722, below the 0.774 pre-1928 human reference) with visible noun-phrase repetition. On Mistral-7B, off-policy DPO clearly degraded Reasoning-50 (28 to 11/50, [FN-05](/research)).
+3. **Aggressive weight retraining (DPO-286) crossed guardrails or narrowed vocabulary.** On Qwen3-4B, it cut clichés by 46.7% and crossed the preset Reasoning-50 limit (47 to 44/50, paired 95% CI -16 to +4 pts, [FN-04](/research#rlhf-fn-04)). On Qwen3-8B, vocabulary variety dropped (0.863 to 0.722, below the 0.774 pre-1928 human reference) with visible noun-phrase repetition. On Mistral-7B, off-policy DPO clearly degraded Reasoning-50 (28 to 11/50, [FN-05](/research#rlhf-fn-05)).
 
 <div class="diagram-box">
   <div class="diagram-caption">Style Gain vs. Reasoning-50 &amp; Vocabulary Tax Across Models (Qwen3-4B, Qwen3-8B, Mistral-7B)</div>
@@ -48,9 +48,13 @@ That left one winner on automated metrics: **few-shot context steering (`kv_high
 
 Instead of mutating weights, I placed high-burstiness human prose examples inside the prompt context, then ran a token-count-matched comparison on Qwen3-8B against a scrambled placebo control.
 
-On Qwen3-8B, `kv_high_burstiness` cut clichés by **75.6%** (2.63 vs. 10.75 per 1k words) and lifted sentence burstiness (0.325 vs. 0.222) while keeping Reasoning-50 within one question (46/50 vs. 47/50).
+On Qwen3-8B, `kv_high_burstiness` cut clichés by **75.6%** (2.63 vs. 10.75 per 1k words) and lifted sentence burstiness (0.325 vs. 0.222) while keeping Reasoning-50 within one question (46/50 vs. 47/50). It did not carry over to Mistral-7B: there, clichés rose 21.8% and Reasoning-50 fell from 28 to 21/50 (CI includes zero), so this is a Qwen result, not a general one.
 
-*(Check: To test whether the writing examples mattered rather than extra prompt length, I tested a length-matched scrambled placebo prompt of 344 vs. 348 tokens across 30 prompts x 3 runs. Real examples still beat the placebo by -2.12 clichés per 1k words and +0.034 burstiness, with 95% error bars clear of zero.)*
+<aside class="fence">
+
+**Placebo check.** Was it the writing examples, or just a longer prompt? I swapped in a scrambled prompt of the same length (344 vs. 348 tokens) across 30 prompts x 3 runs. The real examples still won: 2.12 fewer clichés per 1k words and +0.034 burstiness, with 95% error bars clear of zero.
+
+</aside>
 
 <QwenSlider />
 
@@ -58,15 +62,19 @@ On Qwen3-8B, `kv_high_burstiness` cut clichés by **75.6%** (2.63 vs. 10.75 per 
 
 ## The blind check
 
-Before calling that a win, I ran **Stage 5 ([FN-06](/research)): 30 blind, randomized pairwise comparisons** between the matched baseline and `kv_high_burstiness` on Qwen3-8B (n = 1 blind rater, me):
+Before calling that a win, I read **30 pairs blind ([FN-06](/research#rlhf-fn-06))**: each pair was the plain Qwen3-8B answer and the steered one, in random order, and I judged which read more naturally, which was more specific and which flowed better, with ties allowed. One rater, me. Each tally is steered wins vs. plain wins:
 
 * **First blind pass (preregistered primary):** Naturalness **10 vs. 12 (45.5%, 8 ties, FAIL)**, Specificity 8 vs. 14 (36.4%, FAIL), Sentence Flow 13 vs. 8 (61.9%, FAIL).
-* **After 1-pair post-unblinding fix (`plos_0019`, accidental wrong-option click during the fatiguing 30x2 sitting):**
+* **After fixing one misclick I found after unblinding (pair `plos_0019`):**
   * **Overall Naturalness:** 11 vs. 11 (50.0%, 8 ties, p = 1.0, FAIL).
-  * **Sentence Flow:** 13 vs. 7 (65.0%, 10 ties, p = 0.26, not distinguishable from 50% at n = 1).
+  * **Sentence Flow:** 13 vs. 7 (65.0%, 10 ties, p = 0.26, not distinguishable from a coin flip).
   * **Specificity:** 9 vs. 13 (40.9%, 8 ties, FAIL).
 
-*(Wilson 95% CIs on the post-correction tallies are Flow [43.3%, 81.9%], Specificity [23.3%, 61.3%], Naturalness [30.7%, 69.3%]. A post-hoc fatigue split showed Trials 1-20 at 66.7% Naturalness [10-5, 5 ties] and 20% Flow ties [4/20], vs. Trials 21-30 at 14.3% Naturalness [1-6, 3 ties] and 60% Flow ties [6/10].)*
+<aside class="fence">
+
+**Fatigue, checked after the fact.** In my first 20 trials the steered text led on Naturalness 10-5 (5 ties); in the last 10 it went 1-6 (3 ties), and Flow ties rose from 4/20 to 6/10. Wilson 95% CIs on the corrected tallies: Flow [43.3%, 81.9%], Specificity [23.3%, 61.3%], Naturalness [30.7%, 69.3%].
+
+</aside>
 
 Even worse, extreme burstiness (0.75 on `plos_0004`) produced choppy, slogan-like sentences that I rejected blind across all three dimensions.
 
@@ -74,7 +82,7 @@ Even worse, extreme burstiness (0.75 on `plos_0004`) produced choppy, slogan-lik
 
 ## What I'd do differently
 
-**Goodhart's Law** states: *"When a measure becomes a target, it ceases to be a good measure."* Automated style counters moved dramatically (-75.6% clichés) while a single blind rater saw no Naturalness gain (10 vs. 12 first pass; 11 vs. 11 post-fix). One rater and 30 pairs cannot prove a universal rule, but that gap is a clear warning.
+**Goodhart's Law**, in Marilyn Strathern's phrasing: *"When a measure becomes a target, it ceases to be a good measure."* Automated style counters moved dramatically (-75.6% clichés) while a single blind rater saw no Naturalness gain (10 vs. 12 first pass; 11 vs. 11 post-fix). One rater and 30 pairs cannot prove a universal rule, but that gap is a clear warning.
 
 * **Treat style counters as a fast filter, not the finish line.** Pair proxy counters with a task-relevant capability guardrail and a multi-rater blind human check.
 * **Related work:** Post-training narrowing diversity and shifting style away from human prose is established (Kirk et al., ICLR 2024; Reinhart et al., PNAS 2025), and Antislop (Paech et al., 2025) documents phrase-banning limits and DPO lexical-diversity loss.

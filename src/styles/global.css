@@ -440,6 +440,12 @@ h2 {
 }
 
 @media (max-width: 640px) {
+  #qwen-lab .plot-host svg {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 640px) {
   .topbar {
     padding: 0.6rem 1rem;
     gap: 0.5rem;
@@ -1134,4 +1140,8 @@ h2 {
 
 .note-nav .next {
   text-align: right;
+}
+
+.badge[id] {
+  scroll-margin-top: 5rem;
 }

@@ -49,8 +49,8 @@
       name: "8B KV Prompt",
       short: "8B: KV Prompt",
       cutPct: 75.6,
-      tag: "Rater 50/50",
-      summary: "Cut cliches 75.6% with no clear Reasoning-50 loss (-1/50), yet a single blind rater still split 11 vs. 11 on Naturalness.",
+      tag: "No blind win",
+      summary: "Cut cliches 75.6% with no clear Reasoning-50 loss (-1/50), yet in my blind check it won 10 pairs on Naturalness to the plain model's 12 (11 vs. 11 after one fix).",
     },
   ];
 
@@ -78,11 +78,13 @@
       selected: i === activeIdx ? "Selected" : "Other",
     }));
 
+    const w = Math.min(640, host.clientWidth || 640);
+    const narrow = w < 520;
     const plot = Plot.plot({
-      width: 640,
+      width: w,
       height: 190,
-      marginLeft: 112,
-      marginRight: 132,
+      marginLeft: narrow ? 92 : 112,
+      marginRight: narrow ? 110 : 132,
       marginTop: 18,
       marginBottom: 32,
       style: {
